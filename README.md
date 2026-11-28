@@ -221,7 +221,31 @@ plugin-shop.zip
 4. 如需建表，在 `install.php` 里执行 SQL；在 `uninstall.php` 里清理。
 5. 后台“模块中心”刷新即可看到；打包时保持“demo/plugin.json”的顶层结构。
 
-## 安全建议
+## 在线更新
+
+后台 **系统 → 在线更新**（`/admin/update`）可以从 GitHub 或 Gitee 拉取主程序核心更新，不用再登录服务器解压覆盖。
+
+更新范围固定为 `app`、`route`、`config`、`extend`、`error`、`public/static/admin` 和 `version.json`。不会覆盖 `.env`、`uploads/`、`themes/`、`plugins/`、`modules/`、`vendor/`、数据库和运行时数据。
+
+**发布一次新版本**
+
+1. 改完代码后修改 `version.json`：`version` 递增，`release` 写成当天日期（如 `2026-11-28`）。
+2. 同时推送到 GitHub 和 Gitee 的 `main` 分支，确认远端 `version.json` 能访问。
+3. 后台进入“在线更新”，选更新源和分支，点 **检查更新**。
+4. 先点 **试运行差异**，确认“待更新文件”清单没有意外文件。
+5. 再点 **立即更新**。系统会先把旧文件打包到 `runtime/update/backup-日期-时间.zip`，然后逐个替换；失败会自动回滚。
+6. 页面有异常时，在同一页点 **回滚上次更新** 恢复。
+
+**安全限制**
+
+- 远端提交日期早于本地 `version.json` 的 `release` 时会拒绝更新，防止远端分支落后把本地新功能覆盖掉。
+- 远端 `version` 低于本地版本时拒绝更新。
+- ZIP 路径穿越、超大包（120MB 上限）、并发更新都会被拒绝；更新过程使用 `flock` 锁。
+- 下载支持内置 Mozilla CA（`app/service/cacert.pem`），Windows PHP 没有配置 `curl.cainfo` 也能访问 GitHub。
+
+**注意**
+
+在线更新只适合更新程序核心。主题、插件、模块请继续走“模板主题 / 模块中心”安装；本地二次开发过的 `app`、`route` 文件会被远端同名文件覆盖，更新前先看试运行清单，必要时先提交到 Git。
 
 - 不要提交 `.env`、数据库密码、后台账号密码、`runtime/` 日志和 `uploads/` 用户文件。
 - 上线后把 `APP_DEBUG` 设为 `false`。

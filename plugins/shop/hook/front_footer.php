@@ -41,6 +41,21 @@ if (($cfg['enabled'] ?? '1') !== '1') {
 .sw-mobile-in > a.shop-nav-link .shop-nav-ico svg{width:15px;height:15px;display:block}
 .sw-mobile-in > a.shop-nav-link .shop-nav-dot{display:none}
 .shop-nav-item > a .shop-nav-dot{width:5px;height:5px;border-radius:50%;background:#ffd34d;flex:0 0 auto;margin-left:1px}
+/* 墨白 ink：直接挂到 .site-nav */
+.site-nav > a.shop-nav-link{display:inline-flex!important;align-items:center;gap:7px;white-space:nowrap;text-decoration:none}
+.site-nav > a.shop-nav-link .shop-nav-ico{display:inline-flex;flex:0 0 auto}
+.site-nav > a.shop-nav-link .shop-nav-ico svg{width:16px;height:16px;display:block}
+.site-nav > a.shop-nav-link .shop-nav-label{display:inline-block;white-space:nowrap}
+/* 智敏 zhineng：桌面 .nav + 手机 .mobile-nav */
+.site-header .nav > a.shop-nav-link{display:inline-flex!important;align-items:center;gap:6px;white-space:nowrap}
+.site-header .nav > a.shop-nav-link .shop-nav-ico{display:inline-flex;flex:0 0 auto}
+.site-header .nav > a.shop-nav-link .shop-nav-ico svg{width:15px;height:15px;display:block}
+.site-header .nav > a.shop-nav-link .shop-nav-label{display:inline-block;white-space:nowrap}
+.mobile-nav > a.shop-nav-link{justify-content:flex-start!important;gap:8px}
+.mobile-nav > a.shop-nav-link .shop-nav-ico{display:inline-flex;flex:0 0 auto}
+.mobile-nav > a.shop-nav-link .shop-nav-ico svg{width:18px;height:18px;display:block}
+.mobile-nav > a.shop-nav-link .shop-nav-label{font-size:20px!important;color:#fff!important;letter-spacing:0!important}
+.mobile-nav > a.shop-nav-link .shop-nav-dot{display:none}
 /* 1366 及以下：只压缩商城入口自身和导航左右内边距，不改主题结构 */
 @media (min-width:981px) and (max-width:1366px){
   .shop-nav-item > a{padding-left:11px!important;padding-right:11px!important;font-size:14px!important}
@@ -67,12 +82,13 @@ if (($cfg['enabled'] ?? '1') !== '1') {
   window.__shopNavMounted = true;
 
   var path = location.pathname || '/';
-  var active = path === '/shop' || path.indexOf('/shop/') === 0 ? ' on' : '';
+  var isShop = path === '/shop' || path.indexOf('/shop/') === 0;
+  var active = isShop ? ' on' : '';
 
-  function makeLink(cls) {
+  function makeLink(cls, activeCls) {
     var a = document.createElement('a');
     a.href = '/shop';
-    a.className = cls;
+    a.className = cls + (activeCls || '');
     a.setAttribute('aria-label', '企业商城');
     var ico = document.createElement('span');
     ico.className = 'shop-nav-ico';
@@ -129,6 +145,31 @@ if (($cfg['enabled'] ?? '1') !== '1') {
     var firstA = tz.querySelector('a');
     if (firstA && firstA.nextSibling) tz.insertBefore(a, firstA.nextSibling);
     else tz.appendChild(a);
+  }
+
+  // 墨白 ink：插到 .site-nav 第二个位置
+  var inkNav = document.querySelector('.site-nav');
+  if (inkNav && !inkNav.querySelector('.shop-nav-link')) {
+    var inkFirst = inkNav.querySelector('a');
+    var inkLink = makeLink('shop-nav-link', isShop ? ' now' : '');
+    if (inkFirst && inkFirst.nextSibling) inkNav.insertBefore(inkLink, inkFirst.nextSibling);
+    else inkNav.appendChild(inkLink);
+  }
+
+  // 智敏 zhineng：桌面导航与手机菜单各插一个
+  var zNav = document.querySelector('.site-header .nav');
+  if (zNav && !zNav.querySelector('.shop-nav-link')) {
+    var zFirst = zNav.querySelector('a');
+    var zLink = makeLink('shop-nav-link', isShop ? ' active' : '');
+    if (zFirst && zFirst.nextSibling) zNav.insertBefore(zLink, zFirst.nextSibling);
+    else zNav.appendChild(zLink);
+  }
+  var zMob = document.querySelector('.mobile-nav');
+  if (zMob && !zMob.querySelector('.shop-nav-link')) {
+    var zMFirst = zMob.querySelector('a');
+    var zMLink = makeLink('shop-nav-link', '');
+    if (zMFirst && zMFirst.nextSibling) zMob.insertBefore(zMLink, zMFirst.nextSibling);
+    else zMob.appendChild(zMLink);
   }
 })();
 </script>

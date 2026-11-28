@@ -91,3 +91,10 @@ a{color:var(--sp-blue);text-decoration:none}
   .sp-nav .user{display:none}
   .sp-row{display:block}
 }
+@media(max-width:640px){
+  .sp-nav .in{height:auto;min-height:54px;padding:10px 14px;flex-wrap:wrap;gap:6px 14px}
+  .sp-logo{font-size:16px;line-height:1.3}
+  .sp-nav .links{margin-left:0;width:100%;gap:6px 16px;white-space:normal;flex-wrap:wrap;line-height:1.9}
+  .sp-nav .links a{font-size:13px}
+  .sp-wrap{padding-left:14px;padding-right:14px}
+}
