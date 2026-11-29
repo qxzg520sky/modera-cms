@@ -1,7 +1,7 @@
 {
   "name": "Modera Module Market",
   "version": 1,
-  "updated_at": "2026-11-28 11:26:55",
+  "updated_at": "2026-11-30 02:25:17",
   "base": "https://gitee.com/51iqx/modera-cms/raw/market/",
   "items": [
     {
@@ -46,11 +46,11 @@
       "title": "企业会员管理",
       "version": "1.1.2",
       "author": "某某实业",
-      "description": "独立会员中台：会员资料、等级折扣、余额、积分、收货地址、业务员归属、Excel 导入导出、累计消费自动升级。商城/其它插件只通过签名 API 或服务调用会员资产，不直接操作会员表。前台入口全部由插件钩子输出，停用即隐藏；登录态由 /member/status 动态读取，兼容整页缓存。已适配墨白 ink 的 header 动作区与智敏 zhineng 的 header-side、手机菜单，不再悬浮遮挡头部 CTA。",
+      "description": "独立会员中台：会员资料、等级折扣、余额、积分、收货地址、业务员归属、Excel 导入导出、累计消费自动升级。商城/其它插件只通过签名 API 或服务调用会员资产，不直接操作会员表。前台入口全部由插件钩子输出，停用即隐藏；登录态由 /member/status 动态读取，兼容整页缓存。桌面入口已适配桃花苑 thy、维京 wj 主题，手机抽屉同步显示会员中心。",
       "file": "plugins/plugin-member.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-member.zip",
-      "size": 79969,
-      "sha256": "e4673674d660ae6057369d4c6a9370a5f352d8350121ba15f30224aacad24e56"
+      "size": 79392,
+      "sha256": "dbbf63166a9e96ee1996cfb9e34a657d95f988f99efbff941a3e5fe555af6894"
     },
     {
       "type": "plugin",
@@ -70,11 +70,11 @@
       "title": "企业商城",
       "version": "1.0.2",
       "author": "某某实业",
-      "description": "独立商城插件：商品/分类/SKU/购物车/订单/售后/优惠券/订单日志。会员资料、等级折扣、余额、积分、地址、累计消费全部通过会员插件服务类或签名 API 调用，商城不读写任何 member_* 表。支持余额支付、积分抵扣、后台改价发货、订单 Excel 导出、业务员仅看自己客户订单。前台导航入口已兼容墨白 ink、智敏 zhineng、钢铁、视维、投资等模板，桌面与手机菜单均自动挂载。",
+      "description": "独立商城插件：商品/分类/SKU/购物车/订单/售后/优惠券/订单日志。会员资料、等级折扣、余额、积分、地址、累计消费全部通过会员插件服务类或签名 API 调用，商城不读写任何 member_* 表。支持余额支付、积分抵扣、后台改价发货、订单 Excel 导出、业务员仅看自己客户订单。前台导航入口已兼容墨白 ink、智敏 zhineng、钢铁、视维、投资、桃花苑 thy、维京 wj 等模板，桌面与手机菜单均自动挂载。 安装包已内置 sql/install.sql，修复启用后因缺表导致 /shop 500 的问题。",
       "file": "plugins/plugin-shop.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-shop.zip",
-      "size": 85169,
-      "sha256": "857753b29d1b6f60d39d23d63f01477fb838f5698d3e7e6a551ca0a0c03eea3b",
+      "size": 86067,
+      "sha256": "28680abd5f7cf9847a9724eb5d3ddf35952cc987733eaa41243fa830d35125e9",
       "requires": [
         "member"
       ]
@@ -270,6 +270,30 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-jiankong.zip",
       "size": 1972073,
       "sha256": "43e33cd487dc5ad524bd80009dd9654bb7486b34f8bd1443cd21b8f35c4ee8c3"
+    },
+    {
+      "type": "theme",
+      "name": "taohuayuan",
+      "title": "桃花苑东方山居",
+      "version": "1.1.0",
+      "author": "Modera CMS",
+      "description": "东方度假民宿主题：暖纸、松绿与陶土色，宋体大标题、全屏园林主视觉、预订栏、山野体验、深绿客房区、手记与转化区；含首页、分类/搜索、文章详情、关于、理念、联系页与移动端抽屉导航，适合精品民宿、景区、度假村与文旅品牌。已适配多语言切换、会员登录注册、商城入口与在线客服。",
+      "file": "themes/theme-taohuayuan.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-taohuayuan.zip",
+      "size": 1269828,
+      "sha256": "7384ad9309d5b64bfc7ae48f65d33de159fe6f516130f9f2e8aed35bb10c719d"
+    },
+    {
+      "type": "theme",
+      "name": "weijing",
+      "title": "维京游轮欧洲河轮",
+      "version": "1.1.0",
+      "author": "Modera CMS",
+      "description": "欧洲河轮旅行主题：深海蓝、米白与黄铜色，衬线大标题、全屏河轮主视觉、航次查询栏、编辑式航线列表、四列目的地、深色船上体验、旅行手记与转化区；含首页、分类/搜索、文章详情、河轮体验、品牌理念、联系页与移动端抽屉导航，适合游轮、出境游、高端旅行与文旅品牌。已适配多语言切换、会员登录注册、商城入口与在线客服。",
+      "file": "themes/theme-weijing.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-weijing.zip",
+      "size": 2871715,
+      "sha256": "1a2bc91aff4491bbb04aa8b39429a6ea8cced4b06fcc9cdcd89adcdaf8d13735"
     }
   ]
 }
