@@ -21,6 +21,8 @@ if ($userName === '') {
     $userName = $admin['username'] ?? '管理员';
 }
 $active = $active ?? '';
+$adminCssFile = root_path() . 'public/static/admin/admin.css';
+$adminCssVer  = is_file($adminCssFile) ? (string) filemtime($adminCssFile) : '1';
 
 $groups = [
     '概览' => [
@@ -64,7 +66,7 @@ if ($pluginMenus) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($pageTitle ?? '后台') ?> - <?= e($siteName) ?></title>
-<link rel="stylesheet" href="/static/admin/admin.css">
+<link rel="stylesheet" href="/static/admin/admin.css?v=<?= e($adminCssVer) ?>">
 </head>
 <body>
 <aside class="sidebar">
