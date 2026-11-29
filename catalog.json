@@ -1,9 +1,21 @@
 {
   "name": "Modera Module Market",
   "version": 1,
-  "updated_at": "2026-11-30 02:25:17",
+  "updated_at": "2026-11-30 05:36:00",
   "base": "https://gitee.com/51iqx/modera-cms/raw/market/",
   "items": [
+    {
+      "type": "plugin",
+      "name": "ai",
+      "title": "AI 写作与知识库",
+      "version": "1.0.0",
+      "author": "Modera",
+      "description": "接入本机 Ollama 或任意 OpenAI 兼容大模型，后台生成文章、产品介绍、润色摘要，复用 CMS 文章服务入库（栏目、slug、SEO、状态、缓存清理全走系统流程）；前台提供 /ai 站内私有知识库问答与写稿入口。依赖最新 main 分支的 ArticleService。",
+      "file": "plugins/plugin-ai.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
+      "size": 41513,
+      "sha256": "44380a178f0227c5df1fdb1303b4ee192d3dec15aa478d85f4b0a2f379dfc6ed"
+    },
     {
       "type": "plugin",
       "name": "cache",

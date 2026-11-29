@@ -32,6 +32,7 @@
 
 | 模块 | 文件 | 下载 |
 | --- | --- | --- |
+| AI 写作与知识库 `ai` | `plugins/plugin-ai.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/plugins/plugin-ai.zip) |
 | 缓存优化 `cache` | `plugins/plugin-cache.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-cache.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/plugins/plugin-cache.zip) |
 | 数据库备份 `dbbackup` | `plugins/plugin-dbbackup.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-dbbackup.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/plugins/plugin-dbbackup.zip) |
 | 在线客服 `kefu` | `plugins/plugin-kefu.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-kefu.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/plugins/plugin-kefu.zip) |
@@ -45,6 +46,8 @@
 > 商城 `shop` 依赖会员 `member`，请先安装并启用会员插件。
 
 > 编辑器切换 `editor` 依赖主程序 `rich_editor()` 的插件分发能力；最新 `main` 已内置。旧版本需先更新 `app/common.php`，否则启用插件后编辑页仍显示内置 WangEditor。
+
+> AI 写作与知识库 `ai` 依赖主程序 `app/service/ArticleService.php`；请先把主程序更新到 `0888b68` 或更新版本，再安装插件。
 
 模板：
 
