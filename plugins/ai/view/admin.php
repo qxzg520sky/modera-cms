@@ -1,0 +1,588 @@
+<?php
+$cfg = $cfg ?? [];
+$kb = $kb ?? [];
+$logs = $logs ?? [];
+$articleOptions = [];
+foreach (($articles ?? []) as $a) {
+    $articleOptions[(int) $a['id']] = (string) $a['title'];
+}
+?>
+<?php include root_path() . 'app/view/admin/_header.php'; ?>
+<style>
+.ai-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.ai-tab{border:1px solid #d8dee6;background:#fff;border-radius:8px;padding:8px 14px;font-size:13px;color:#4b5563;cursor:pointer}
+.ai-tab.on{background:#14212b;border-color:#14212b;color:#fff}
+.ai-grid{display:grid;grid-template-columns:1fr 330px;gap:16px;align-items:start}
+@media(max-width:1080px){.ai-grid{grid-template-columns:1fr}}
+.ai-panel{display:none}
+.ai-panel.on{display:block}
+#genForm,.ai-settings-form{display:block!important}
+.ai-status{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:760px){.ai-status{grid-template-columns:1fr}}
+.ai-stat{background:#fff;border:1px solid #e5e9ee;border-radius:10px;padding:14px 16px}
+.ai-stat .k{font-size:11px;color:#6b7280;letter-spacing:.04em}
+.ai-stat .v{font-size:17px;font-weight:600;margin-top:5px;word-break:break-all}
+.ai-stat .s{font-size:12px;color:#8a949e;margin-top:4px}
+.ai-tip{background:#f7f9fc;border:1px solid #e5e9ee;border-radius:10px;padding:13px 15px;font-size:12px;line-height:1.8;color:#4b5563}
+.ai-tip b{color:#14212b}
+.ai-actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ai-result{margin-top:16px;display:none}
+.ai-result.on{display:block}
+.ai-result .content-edit{min-height:260px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:12px;line-height:1.6}
+#testResult{white-space:pre-wrap}
+.ai-badge{display:inline-block;padding:3px 9px;border-radius:99px;font-size:11px;background:#f1f3f5;color:#6b7280}
+.ai-badge.ok{background:#e7f5ec;color:#14724a}
+.ai-badge.err{background:#fdeceb;color:#a12318}
+.ai-log{font-size:12px;color:#4b5563;word-break:break-all}
+.ai-mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px}
+.ai-inline{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:700px){.ai-inline{grid-template-columns:1fr}}
+.ai-label{font-size:12px;font-weight:600;color:#4b5563;margin-bottom:7px;display:block}
+</style>
+
+<?php if (!empty($flash)): ?>
+<div class="alert alert-ok"><?= e($flash) ?></div>
+<?php endif; ?>
+
+<div class="ai-status">
+    <div class="ai-stat">
+        <div class="k">模型服务</div>
+        <div class="v"><?= e($cfg['provider']) ?> · <?= e($cfg['model']) ?></div>
+        <div class="s"><?= e($cfg['base_url']) ?></div>
+    </div>
+    <div class="ai-stat">
+        <div class="k">站内知识库</div>
+        <div class="v"><?= (int) ($kb['sources'] ?? 0) ?> 篇 / <?= (int) ($kb['chunks'] ?? 0) ?> 段</div>
+        <div class="s"><?= !empty($kb['built_at']) ? '索引更新：' . e(date('m-d H:i', (int) $kb['built_at'])) : '尚未建立索引' ?></div>
+    </div>
+    <div class="ai-stat">
+        <div class="k">前台入口</div>
+        <div class="v"><?= $cfg['front_enabled'] === '1' ? '已开启 /ai' : '已关闭' ?></div>
+        <div class="s"><?= $cfg['front_write'] === '1' ? '问答 + 写稿' : '仅问答' ?> · 每 IP <?= e($cfg['rate_limit']) ?> 次/时</div>
+    </div>
+</div>
+
+<div class="ai-tabs">
+    <button class="ai-tab on" type="button" data-panel="work">智能写作</button>
+    <button class="ai-tab" type="button" data-panel="settings">模型设置</button>
+    <button class="ai-tab" type="button" data-panel="kb">知识库</button>
+    <button class="ai-tab" type="button" data-panel="logs">调用日志</button>
+</div>
+
+<!-- 智能写作 -->
+<section class="ai-panel on" id="panel-work">
+  <div class="ai-grid">
+    <div class="card">
+      <div class="card-head"><span>生成内容</span><span style="font-size:12px;color:#8a949e">AI 只产出草稿，入库统一走 ArticleService</span></div>
+      <div class="card-body">
+        <form id="genForm">
+          <div class="form-row">
+            <div class="form-item">
+              <label>动作</label>
+              <select name="action" id="actionSel">
+                <?php foreach ($actions as $key => $label): ?>
+                <option value="<?= e($key) ?>"><?= e($label) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="form-item">
+              <label>目标栏目</label>
+              <select name="category_id" id="catSel">
+                <?php foreach ($categories as $cat): ?>
+                <option value="<?= (int) $cat['id'] ?>"><?= e($cat['name']) ?>（<?= e($cat['slug']) ?>）</option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+          </div>
+
+          <div id="fields-article">
+            <div class="form-item">
+              <label>文章主题</label>
+              <input type="text" name="topic" value="" placeholder="例如：精密加工如何控制批量一致性">
+            </div>
+            <div class="form-row">
+              <div class="form-item">
+                <label>关键词（逗号分隔）</label>
+                <input type="text" name="keywords" value="" placeholder="精密加工, 批量一致性, 检测">
+              </div>
+              <div class="form-item">
+                <label>语气</label>
+                <select name="tone" id="toneArticle">
+                  <option value="专业可信">专业可信</option>
+                  <option value="务实简洁">务实简洁</option>
+                  <option value="亲和自然">亲和自然</option>
+                  <option value="营销转化">营销转化</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-item">
+              <label>篇幅</label>
+              <select name="length">
+                <option value="short">短篇（约 500 字）</option>
+                <option value="medium" selected>中篇（约 900 字）</option>
+                <option value="long">长篇（约 1500 字）</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="fields-product" style="display:none">
+            <div class="form-item">
+              <label>产品名称</label>
+              <input type="text" name="product_name" value="" placeholder="例如：智能视觉检测设备">
+            </div>
+            <div class="form-item">
+              <label>产品资料 / 卖点</label>
+              <textarea name="product_info" placeholder="参数、适用场景、交付方式、客户痛点……"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-item">
+                <label>关键词</label>
+                <input type="text" name="keywords_product" value="" placeholder="视觉检测, 缺陷识别, 在线质检">
+              </div>
+              <div class="form-item">
+                <label>语气</label>
+                <select name="tone_product" id="toneProduct">
+                  <option value="专业可信">专业可信</option>
+                  <option value="务实简洁">务实简洁</option>
+                  <option value="亲和自然">亲和自然</option>
+                  <option value="营销转化">营销转化</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div id="fields-polish" style="display:none">
+            <div class="form-item">
+              <label>选择已有文章（可选）</label>
+              <select name="article_id">
+                <option value="0">不选择，直接粘贴文本</option>
+                <?php foreach ($articleOptions as $id => $title): ?>
+                <option value="<?= (int) $id ?>">#<?= (int) $id ?> · <?= e($title) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+            <div class="form-item">
+              <label>或粘贴需要处理的文本</label>
+              <textarea name="source_text" style="min-height:150px" placeholder="把需要润色的正文粘贴到这里；选择了上面的文章可留空"></textarea>
+            </div>
+            <div class="form-row">
+              <div class="form-item">
+                <label>处理方式</label>
+                <select name="mode">
+                  <option value="polish">润色正文</option>
+                  <option value="summary">只重写摘要与 SEO</option>
+                </select>
+              </div>
+              <div class="form-item">
+                <label>额外要求（可选）</label>
+                <input type="text" name="instruction" placeholder="例如：压缩到 600 字，突出售后响应">
+              </div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-item">
+              <label>模型覆盖（留空用默认）</label>
+              <input type="text" name="model" value="" placeholder="<?= e($cfg['model']) ?>">
+            </div>
+            <div class="form-item">
+              <label>温度（0-1，越低越稳）</label>
+              <input type="number" step="0.1" min="0" max="1.5" name="temperature" value="<?= e($cfg['temperature']) ?>">
+            </div>
+            <div class="form-item">
+              <label>入库状态</label>
+              <select name="status">
+                <option value="0" selected>草稿（推荐先校对）</option>
+                <option value="1">直接发布</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" data-save="0">生成预览</button>
+            <button class="btn" type="submit" data-save="1">生成并直接入库</button>
+            <span class="ai-badge" id="genBadge">等待生成</span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <div class="card-head"><span>入库规则</span></div>
+        <div class="card-body ai-tip">
+          <b>不会直接写库</b><br>
+          AI 生成后由 <span class="ai-mono">ArticleService::save()</span> 统一处理：栏目校验、slug 去重、摘要与 SEO 默认值、状态、时间字段，以及页面缓存和知识库缓存清理。<br><br>
+          <b>建议流程</b><br>
+          先生成预览 → 人工改标题/摘要/正文 → 再入库。产品参数类内容务必核对，不要让模型编造。
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-head"><span>小提示</span></div>
+        <div class="card-body ai-tip">
+          本机 Ollama 的 <span class="ai-mono">qwen2.5-coder:3b</span> 偏代码，写文案可换 <span class="ai-mono">qwen2.5:7b</span> 或更小的 <span class="ai-mono">qwen2.5:3b</span>。生成慢时把最大输出降到 1024。
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="card ai-result" id="resultCard">
+    <div class="card-head"><span>预览与修改</span><span class="ai-badge" id="resultBadge"></span></div>
+    <div class="card-body">
+      <div class="form-item">
+        <label>标题</label>
+        <input type="text" id="pTitle" value="">
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label>栏目</label>
+          <select id="pCat">
+            <?php foreach ($categories as $cat): ?>
+            <option value="<?= (int) $cat['id'] ?>"><?= e($cat['name']) ?></option>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="form-item">
+          <label>状态</label>
+          <select id="pStatus"><option value="0" selected>草稿</option><option value="1">已发布</option></select>
+        </div>
+        <div class="form-item">
+          <label>文章 ID（0 表示新建）</label>
+          <input type="number" id="pId" value="0">
+        </div>
+      </div>
+      <div class="form-item">
+        <label>摘要</label>
+        <textarea id="pSummary" style="min-height:70px"></textarea>
+      </div>
+      <div class="form-item">
+        <label>正文 HTML（可直接改）</label>
+        <textarea id="pContent" class="content-edit"></textarea>
+      </div>
+      <div class="form-row">
+        <div class="form-item">
+          <label>SEO 标题</label>
+          <input type="text" id="pSeoTitle">
+        </div>
+        <div class="form-item">
+          <label>SEO 关键词</label>
+          <input type="text" id="pSeoKeywords">
+        </div>
+      </div>
+      <div class="form-item">
+        <label>SEO 描述</label>
+        <input type="text" id="pSeoDesc">
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" id="saveDraftBtn" type="button">保存到文章库</button>
+        <span class="ai-badge" id="saveBadge"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 模型设置 -->
+<section class="ai-panel" id="panel-settings">
+  <div class="ai-grid">
+    <div class="card">
+      <div class="card-head"><span>模型服务</span><span style="font-size:12px;color:#8a949e">密钥只保存在服务端</span></div>
+      <div class="card-body">
+        <form method="post" action="/admin/plugin/ai/config" class="ai-settings-form">
+          <div class="form-row">
+            <div class="form-item">
+              <label>服务类型</label>
+              <select name="provider">
+                <option value="ollama" <?= $cfg['provider'] === 'ollama' ? 'selected' : '' ?>>本机 / 内网 Ollama</option>
+                <option value="openai" <?= $cfg['provider'] === 'openai' ? 'selected' : '' ?>>OpenAI 兼容 API</option>
+              </select>
+            </div>
+            <div class="form-item">
+              <label>模型名称</label>
+              <input type="text" name="model" value="<?= e($cfg['model']) ?>" placeholder="qwen2.5:7b / gpt-4o-mini">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-item">
+              <label>接口地址</label>
+              <input type="text" name="base_url" value="<?= e($cfg['base_url']) ?>" placeholder="http://127.0.0.1:11434 或 https://api.deepseek.com">
+            </div>
+            <div class="form-item">
+              <label>接口路径（留空自动判断）</label>
+              <input type="text" name="api_path" value="<?= e($cfg['api_path']) ?>" placeholder="/api/chat 或 /v1/chat/completions">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-item">
+              <label>API Key</label>
+              <input type="password" name="api_key" value="" placeholder="<?= e($cfg['api_key_hint'] ?: 'Ollama 可留空') ?>" autocomplete="new-password">
+            </div>
+            <div class="form-item">
+              <label>清空已保存的 Key</label>
+              <select name="__clear_key"><option value="0">不清理</option><option value="1">清空</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-item">
+              <label>超时（秒）</label>
+              <input type="number" name="timeout" value="<?= e($cfg['timeout']) ?>" min="5" max="600">
+            </div>
+            <div class="form-item">
+              <label>默认温度</label>
+              <input type="number" step="0.1" name="temperature" value="<?= e($cfg['temperature']) ?>" min="0" max="2">
+            </div>
+            <div class="form-item">
+              <label>最大输出</label>
+              <input type="number" name="max_tokens" value="<?= e($cfg['max_tokens']) ?>" min="128" max="8192">
+            </div>
+          </div>
+          <div class="form-item">
+            <label>系统提示词</label>
+            <textarea name="system_prompt" style="min-height:90px"><?= e($cfg['system_prompt']) ?></textarea>
+          </div>
+          <div class="form-item">
+            <label>知识库栏目过滤（逗号分隔栏目 ID，空表示全部）</label>
+            <input type="text" name="kb_categories" value="<?= e($cfg['kb_categories']) ?>" placeholder="1,2,5">
+          </div>
+          <div class="form-row">
+            <div class="form-item">
+              <label>知识库检索</label>
+              <select name="kb_enabled"><option value="1" <?= $cfg['kb_enabled'] === '1' ? 'selected' : '' ?>>开启</option><option value="0" <?= $cfg['kb_enabled'] === '0' ? 'selected' : '' ?>>关闭</option></select>
+            </div>
+            <div class="form-item">
+              <label>每次片段数</label>
+              <input type="number" name="kb_limit" value="<?= e($cfg['kb_limit']) ?>" min="1" max="12">
+            </div>
+            <div class="form-item">
+              <label>写作时注入资料</label>
+              <select name="kb_write"><option value="0" <?= $cfg['kb_write'] === '0' ? 'selected' : '' ?>>关闭（推荐，防串题）</option><option value="1" <?= $cfg['kb_write'] === '1' ? 'selected' : '' ?>>开启</option></select>
+            </div>
+            <div class="form-item">
+              <label>前台 /ai 入口</label>
+              <select name="front_enabled"><option value="1" <?= $cfg['front_enabled'] === '1' ? 'selected' : '' ?>>开启</option><option value="0" <?= $cfg['front_enabled'] === '0' ? 'selected' : '' ?>>关闭</option></select>
+            </div>
+            <div class="form-item">
+              <label>前台写稿</label>
+              <select name="front_write"><option value="1" <?= $cfg['front_write'] === '1' ? 'selected' : '' ?>>开启</option><option value="0" <?= $cfg['front_write'] === '0' ? 'selected' : '' ?>>关闭</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-item">
+              <label>每 IP 每小时次数</label>
+              <input type="number" name="rate_limit" value="<?= e($cfg['rate_limit']) ?>" min="0" max="200">
+            </div>
+            <div class="form-item">
+              <label>调用日志</label>
+              <select name="log_enabled"><option value="1" <?= $cfg['log_enabled'] === '1' ? 'selected' : '' ?>>记录</option><option value="0" <?= $cfg['log_enabled'] === '0' ? 'selected' : '' ?>>不记录</option></select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit">保存设置</button>
+            <button class="btn" id="testBtn" type="button">测试模型连接</button>
+            <span class="ai-badge" id="testBadge">未测试</span>
+          </div>
+          <div class="ai-tip" id="testResult" style="margin-top:12px;display:none"></div>
+        </form>
+      </div>
+    </div>
+    <aside>
+      <div class="card">
+        <div class="card-head"><span>常见配置</span></div>
+        <div class="card-body ai-tip">
+          <b>本机 Ollama</b><br>
+          <span class="ai-mono">http://127.0.0.1:11434</span><br>
+          路径留空，自动走 <span class="ai-mono">/api/chat</span>。<br><br>
+          <b>DeepSeek</b><br>
+          <span class="ai-mono">https://api.deepseek.com</span><br>
+          自动补 <span class="ai-mono">/v1/chat/completions</span>。<br><br>
+          <b>通义 / 智谱 / Moonshot</b><br>
+          地址填到 <span class="ai-mono">/v1</span> 或完整 <span class="ai-mono">/chat/completions</span>，都能识别。
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<!-- 知识库 -->
+<section class="ai-panel" id="panel-kb">
+  <div class="card">
+    <div class="card-head"><span>站内知识库索引</span><span class="ai-badge"><?= (int) ($kb['sources'] ?? 0) ?> 篇 / <?= (int) ($kb['chunks'] ?? 0) ?> 段</span></div>
+    <div class="card-body">
+      <div class="ai-tip">
+        索引来源：已发布单页（<?= (int) ($kb['pages'] ?? 0) ?> 段）与已发布文章（<?= (int) ($kb['articles'] ?? 0) ?> 段）。<br>
+        文章入库、栏目修改后索引会自动失效；也可以手动重建。当前未接向量库，按关键词 2 字滑窗检索，适合中小站点。
+      </div>
+      <div class="ai-actions">
+        <button class="btn btn-primary" id="rebuildBtn" type="button">立即重建索引</button>
+        <span class="ai-badge" id="kbBadge"><?= !empty($kb['built_at']) ? '索引时间 ' . e(date('Y-m-d H:i', (int) $kb['built_at'])) : '尚未索引' ?></span>
+      </div>
+      <div style="margin-top:16px" class="ai-tip">
+        前台入口：<a href="/ai" target="_blank"><b>/ai</b></a>　接口：<span class="ai-mono">POST /ai/ask</span>、<span class="ai-mono">POST /ai/write</span><br>
+        如需把知识库限定在“产品中心”和“服务支持”，在模型设置里填栏目 ID：<b>1,6</b>。
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 日志 -->
+<section class="ai-panel" id="panel-logs">
+  <div class="card">
+    <div class="card-head"><span>最近 20 次 AI 调用</span><span style="font-size:12px;color:#8a949e">日志可在模型设置里关闭</span></div>
+    <div class="card-body" style="padding:0">
+      <?php if (!$logs): ?>
+      <div style="padding:18px;color:#8a949e;font-size:13px">暂无日志。启用插件并调用一次模型后会出现在这里。</div>
+      <?php else: ?>
+      <table class="table">
+        <thead><tr><th>时间</th><th>类型</th><th>模型</th><th>状态</th><th>耗时</th><th>提示 / 错误</th></tr></thead>
+        <tbody>
+        <?php foreach ($logs as $log): ?>
+          <tr>
+            <td class="ai-log"><?= e($log['create_time'] ?? '') ?></td>
+            <td class="ai-log"><?= e($log['kind'] ?? '') ?></td>
+            <td class="ai-log ai-mono"><?= e($log['model'] ?? '') ?></td>
+            <td><?= ($log['status'] ?? '') === 'ok' ? '<span class="ai-badge ok">成功</span>' : '<span class="ai-badge err">失败</span>' ?></td>
+            <td class="ai-log">—</td>
+            <td class="ai-log"><?= e(mb_substr(($log['error'] ?? '') !== '' ? $log['error'] : ($log['prompt'] ?? ''), 0, 120)) ?></td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function setBadge(el, text, cls) {
+    el.textContent = text;
+    el.className = 'ai-badge' + (cls ? ' ' + cls : '');
+  }
+  document.querySelectorAll('.ai-tab').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      document.querySelectorAll('.ai-tab').forEach(function (t) { t.classList.remove('on'); });
+      document.querySelectorAll('.ai-panel').forEach(function (p) { p.classList.remove('on'); });
+      tab.classList.add('on');
+      $('panel-' + tab.getAttribute('data-panel')).classList.add('on');
+    });
+  });
+
+  var actionSel = $('actionSel');
+  function syncAction() {
+    var v = actionSel.value;
+    $('fields-article').style.display = v === 'article' ? '' : 'none';
+    $('fields-product').style.display = v === 'product' ? '' : 'none';
+    $('fields-polish').style.display = v === 'polish' ? '' : 'none';
+  }
+  actionSel.addEventListener('change', syncAction);
+  syncAction();
+
+  var result = $('resultCard');
+  function fillPreview(d, saved) {
+    $('pTitle').value = d.title || '';
+    $('pSummary').value = d.summary || '';
+    $('pContent').value = d.content_html || '';
+    $('pSeoTitle').value = d.seo_title || '';
+    $('pSeoKeywords').value = d.seo_keywords || '';
+    $('pSeoDesc').value = d.seo_description || '';
+    $('pId').value = d.article_id || 0;
+    if (d.category_id) { $('pCat').value = String(d.category_id); }
+    result.classList.add('on');
+    if (saved) {
+      setBadge($('saveBadge'), '已入库 #' + saved.id, 'ok');
+      $('saveBadge').innerHTML = '已入库 #' + saved.id + ' <a href="' + saved.url + '" target="_blank">编辑</a> · <a href="' + saved.view + '" target="_blank">查看</a>';
+    } else {
+      setBadge($('saveBadge'), '未入库');
+    }
+  }
+
+  var genForm = $('genForm');
+  var genBtns = genForm.querySelectorAll('button[type="submit"]');
+  genForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var save = e.submitter ? e.submitter.getAttribute('data-save') : '0';
+    var fd = new FormData(genForm);
+    fd.set('save', save);
+    // 产品/润色表单里有重复的 tone，这里统一成后端字段
+    var toneEl = actionSel.value === 'product' ? $('toneProduct') : $('toneArticle');
+    fd.set('tone', toneEl ? toneEl.value : '专业可信');
+    if (actionSel.value !== 'article') {
+      fd.delete('keywords');
+    }
+    fd.set('keywords', actionSel.value === 'product' ? (fd.get('keywords_product') || '') : (fd.get('keywords') || ''));
+
+    genBtns.forEach(function (b) { b.disabled = true; });
+    setBadge($('genBadge'), '生成中…');
+    fetch('/admin/plugin/ai/generate', { method: 'POST', body: fd })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.code !== 0) {
+          setBadge($('genBadge'), res.msg || '生成失败', 'err');
+          if (res.draft) fillPreview(res.draft, null);
+          return;
+        }
+        setBadge($('genBadge'), (res.msg || '完成') + ' · ' + (res.latency || 0) + 's', 'ok');
+        fillPreview(res.draft, res.saved);
+      })
+      .catch(function (err) { setBadge($('genBadge'), err.message || '请求失败', 'err'); })
+      .finally(function () { genBtns.forEach(function (b) { b.disabled = false; }); });
+  });
+
+  $('saveDraftBtn').addEventListener('click', function () {
+    var btn = $('saveDraftBtn');
+    btn.disabled = true;
+    var body = new URLSearchParams();
+    body.set('article_id', $('pId').value || '0');
+    body.set('category_id', $('pCat').value || '0');
+    body.set('title', $('pTitle').value);
+    body.set('summary', $('pSummary').value);
+    body.set('content', $('pContent').value);
+    body.set('seo_title', $('pSeoTitle').value);
+    body.set('seo_keywords', $('pSeoKeywords').value);
+    body.set('seo_description', $('pSeoDesc').value);
+    body.set('status', $('pStatus').value || '1');
+    fetch('/admin/plugin/ai/save', { method: 'POST', body: body })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.code !== 0) { setBadge($('saveBadge'), res.msg || '入库失败', 'err'); return; }
+        setBadge($('saveBadge'), res.msg, 'ok');
+        $('saveBadge').innerHTML = res.msg + ' <a href="' + res.url + '" target="_blank">编辑</a> · <a href="' + res.view + '" target="_blank">查看</a>';
+      })
+      .catch(function (err) { setBadge($('saveBadge'), err.message || '请求失败', 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('testBtn').addEventListener('click', function () {
+    var btn = $('testBtn');
+    btn.disabled = true;
+    setBadge($('testBadge'), '测试中…');
+    $('testResult').style.display = 'none';
+    fetch('/admin/plugin/ai/test', { method: 'POST', body: new URLSearchParams() })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        setBadge($('testBadge'), res.code === 0 ? '连接成功' : '连接失败', res.code === 0 ? 'ok' : 'err');
+        $('testResult').style.display = 'block';
+        $('testResult').textContent = (res.msg || '') + (res.endpoint ? '\n接口：' + res.endpoint + '\n模型：' + res.model + ' · HTTP ' + res.http + ' · ' + res.latency + 's' : '');
+      })
+      .catch(function (err) { setBadge($('testBadge'), err.message || '请求失败', 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  $('rebuildBtn').addEventListener('click', function () {
+    var btn = $('rebuildBtn');
+    btn.disabled = true;
+    setBadge($('kbBadge'), '重建中…');
+    fetch('/admin/plugin/ai/kb-rebuild', { method: 'POST', body: new URLSearchParams() })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        if (res.code !== 0) { setBadge($('kbBadge'), res.msg || '失败', 'err'); return; }
+        var s = res.stats || {};
+        setBadge($('kbBadge'), '已重建：' + (s.sources || 0) + ' 篇 / ' + (s.chunks || 0) + ' 段', 'ok');
+      })
+      .catch(function (err) { setBadge($('kbBadge'), err.message || '请求失败', 'err'); })
+      .finally(function () { btn.disabled = false; });
+  });
+})();
+</script>
+
+<?php include root_path() . 'app/view/admin/_footer.php'; ?>

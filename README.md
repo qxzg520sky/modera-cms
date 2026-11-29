@@ -100,7 +100,7 @@ http://你的域名/admin
 
 ## 插件下载
 
-9 个插件都已经打成后台模块中心可直接安装的 zip 包，放在仓库的 [`modules/store/`](modules/store/) 目录，**每个都能单独下载**：
+10 个插件都已经打成后台模块中心可直接安装的 zip 包，放在仓库的 [`modules/store/`](modules/store/) 目录，**每个都能单独下载**：
 
 | 插件 | 版本 | 功能 | 下载 |
 | --- | --- | --- | --- |
@@ -112,6 +112,7 @@ http://你的域名/admin
 | 企业商城 `shop` | 1.0.0 | 商品、分类、SKU、购物车、订单、售后、优惠券、余额支付、积分抵扣 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-shop.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-shop.zip) |
 | 首页轮播 `slider` | 1.0.0 | 后台维护首页大图、标题、按钮、链接、排序与启停 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-slider.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-slider.zip) |
 | 访问统计 `stats` | 1.0.0 | UV/PV、访问趋势、来路来源、热门文章与页面排行、最近访客 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-stats.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-stats.zip) |
+| AI 写作与知识库 `ai` | 1.0.0 | 后台接 Ollama/OpenAI 兼容模型生成文章、产品介绍、润色摘要并走 ArticleService 入库；前台 `/ai` 站内知识库问答与写稿 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-ai.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-ai.zip) |
 | 示例插件 `example` | 1.0.0 | 后台菜单、配置项、独立控制器和前台路由的开发脚手架 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-example.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-example.zip) |
 
 ### 安装插件（两种方式）

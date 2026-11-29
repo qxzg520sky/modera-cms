@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\controller\admin;
 
+use app\service\ArticleService;
 use think\facade\Db;
 
 class Article extends Base
@@ -68,6 +69,7 @@ class Article extends Base
     {
         $id   = (int) $this->request->post('id', 0);
         $data = [
+            'id'              => $id,
             'category_id'     => (int) $this->request->post('category_id', 0),
             'title'           => trim((string) $this->request->post('title', '')),
             'slug'            => trim((string) $this->request->post('slug', '')),
@@ -81,21 +83,17 @@ class Article extends Base
             'seo_title'       => trim((string) $this->request->post('seo_title', '')),
             'seo_keywords'    => trim((string) $this->request->post('seo_keywords', '')),
             'seo_description' => trim((string) $this->request->post('seo_description', '')),
-            'update_time'     => date('Y-m-d H:i:s'),
         ];
 
-        if ($data['title'] === '') {
-            return $this->back('/admin/article', '标题不能为空');
+        try {
+            ArticleService::save($data, [
+                'author' => (string) ($this->admin['nickname'] ?? $this->admin['username'] ?? '管理员'),
+            ]);
+        } catch (\Throwable $e) {
+            return $this->back('/admin/article', $e->getMessage());
         }
 
-        if ($id) {
-            Db::name('article')->where('id', $id)->update($data);
-            return $this->back('/admin/article', '文章已更新');
-        }
-
-        $data['create_time'] = date('Y-m-d H:i:s');
-        Db::name('article')->insert($data);
-        return $this->back('/admin/article', '文章已发布');
+        return $this->back('/admin/article', $id ? '文章已更新' : '文章已发布');
     }
 
     public function delete()

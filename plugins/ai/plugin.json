@@ -1,0 +1,28 @@
+{
+    "title": "AI 写作与知识库",
+    "version": "1.0.0",
+    "author": "Modera",
+    "description": "接入本机 Ollama 或任意 OpenAI 兼容大模型，提供文章/产品介绍/润色摘要生成，并复用 CMS 文章服务入库；前台提供基于本站帮助文档与产品资料的私有知识库问答。",
+    "admin_menu": [
+        { "title": "AI 写作与知识库", "url": "/admin/plugin/ai", "ico": "✨" }
+    ],
+    "config": [
+        { "name": "provider", "label": "模型服务类型（ollama / openai）", "type": "select", "default": "ollama" },
+        { "name": "base_url", "label": "接口地址", "type": "text", "default": "http://127.0.0.1:11434" },
+        { "name": "api_path", "label": "接口路径（留空自动判断）", "type": "text", "default": "" },
+        { "name": "model", "label": "模型名称", "type": "text", "default": "qwen2.5-coder:3b" },
+        { "name": "api_key", "label": "API Key（Ollama 可留空）", "type": "password", "default": "" },
+        { "name": "timeout", "label": "请求超时（秒）", "type": "number", "default": "120" },
+        { "name": "temperature", "label": "默认温度（0-1）", "type": "number", "default": "0.7" },
+        { "name": "max_tokens", "label": "最大输出长度", "type": "number", "default": "2048" },
+        { "name": "system_prompt", "label": "系统提示词", "type": "textarea", "default": "你是甘肃智敏企业的内容助手。回答要准确、具体、克制，优先使用提供的本站资料；资料没有的内容不要编造。" },
+        { "name": "kb_enabled", "label": "启用站内知识库检索（1/0）", "type": "select", "default": "1" },
+        { "name": "kb_limit", "label": "每次检索片段数", "type": "number", "default": "5" },
+        { "name": "kb_categories", "label": "知识库栏目过滤（逗号分隔栏目ID，空为全部）", "type": "text", "default": "" },
+        { "name": "kb_write", "label": "写作时注入站内资料（1/0，默认关闭防串题）", "type": "select", "default": "0" },
+        { "name": "front_enabled", "label": "启用前台 /ai 入口（1/0）", "type": "select", "default": "1" },
+        { "name": "front_write", "label": "前台允许 AI 写稿（1/0）", "type": "select", "default": "1" },
+        { "name": "rate_limit", "label": "前台每 IP 每小时次数", "type": "number", "default": "15" },
+        { "name": "log_enabled", "label": "记录 AI 调用日志（1/0）", "type": "select", "default": "1" }
+    ]
+}

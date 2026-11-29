@@ -1,10 +1,11 @@
 # modules/store
 
-主仓库默认只放一个模块包：
+主仓库的模块包目录。当前提供：
 
 - `plugin-example.zip`：示例插件，安装后用于开发参考。
+- `plugin-ai.zip`：AI 写作与知识库，接 Ollama/OpenAI 兼容模型，前台 `/ai` 站内问答。
 
-其余插件和模板不再随主程序打包，统一放在独立的 `market` 下载分支：
+其余插件和模板也会以 zip 形式放在本目录，或统一放在独立的 `market` 下载分支：
 
 - 模块目录：<https://gitee.com/51iqx/modera-cms/raw/market/catalog.json>
 - 单独下载与安装说明：<https://gitee.com/51iqx/modera-cms/blob/market/README.md>
