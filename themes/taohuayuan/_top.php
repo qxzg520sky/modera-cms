@@ -1,4 +1,21 @@
 <?php
+if (!function_exists('thy_en_filter')) {
+    function thy_en_filter(string $html): string {
+        return preg_replace_callback('/>([^<>]*)</u', static function (array $m): string {
+            $text = $m[1];
+            $trim = trim($text);
+            if ($trim === '' || !preg_match('/\p{Han}/u', $trim)) { return $m[0]; }
+            $en = lang($trim);
+            if ($en === $trim) { return $m[0]; }
+            $pos = strpos($text, $trim);
+            return '>' . substr($text, 0, $pos) . $en . substr($text, $pos + strlen($trim)) . '<';
+        }, $html);
+    }
+}
+if (current_lang() === 'en' && !isset($GLOBALS['__themeOb'])) {
+    ob_start('thy_en_filter');
+    $GLOBALS['__themeOb'] = ob_get_level();
+}
 include __DIR__ . '/_helpers.php';
 
 $siteName = thy_site_name();
@@ -13,7 +30,7 @@ $isHome   = !isset($cat) && !isset($row);
 $active   = $active ?? '';
 ?>
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="<?= e(str_replace('_', '-', current_lang() ?: 'zh-CN')) ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -23,7 +40,7 @@ $active   = $active ?? '';
 <meta name="theme-color" content="#1f3a32">
 <link rel="icon" href="/theme/bamboo.jpg">
 <link rel="preload" as="image" href="/theme/hero.jpg">
-<link rel="stylesheet" href="/theme/style.css?v=1.0.0">
+<link rel="stylesheet" href="/theme/style.css?v=1.1.0">
 <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}.thy-hero-bg{opacity:1!important}</style></noscript>
 </head>
 <body class="<?= $isHome ? 'thy-home' : 'thy-sub' ?>">
@@ -45,6 +62,7 @@ $active   = $active ?? '';
     </nav>
 
     <div class="thy-header-tools">
+      <?= lang_switcher('thy-lang') ?>
       <?php if ($phone !== ''): ?>
       <a class="thy-phone" href="tel:<?= e(preg_replace('/[^0-9\-+]/', '', $phone)) ?>">
         <span>预订热线</span>

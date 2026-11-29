@@ -567,6 +567,14 @@ button{cursor:pointer}
 }
 
 /* 会员插件与客服按钮融入河轮主题 */
-.mbf-dock,.mbf-fab{display:none!important}
+.mbf-fab,.mbf-dock{display:none!important}
+#wjMobileNav nav > a.shop-nav-link{justify-content:flex-start!important}
+#mbfNavMount.mbf-theme-tools .mbf-guest .mbf-reg{background:var(--brass,#c4a46a);border-color:var(--brass,#c4a46a);color:var(--navy,#0b1b2a)}
+#mbfNavMount.mbf-theme-tools .mbf-guest .mbf-login:hover{background:var(--navy,#0b1b2a);border-color:var(--navy,#0b1b2a);color:#fff!important}
+#mbfNavMount.mbf-theme-tools .mbf-nav-trigger:hover{color:var(--brass,#c4a46a)!important}
+.wj-lang{display:flex;align-items:center;gap:2px;margin-right:6px;font:500 10px/1 var(--sans);letter-spacing:.12em}
+.wj-lang a{padding:5px 4px;color:inherit;opacity:.5;text-decoration:none;border-bottom:1px solid transparent}
+.wj-lang a.active{opacity:.9;border-bottom-color:var(--brass,#c4a46a)}
+@media(max-width:1180px){.wj-lang{display:none}}
 .kefu-root .kf-launcher{background:linear-gradient(135deg,#0b1b2a,#173f52)!important;box-shadow:0 10px 24px rgba(11,27,42,.3)!important}
 .kefu-root .kf-head{background:linear-gradient(135deg,#0b1b2a,#173f52)!important}

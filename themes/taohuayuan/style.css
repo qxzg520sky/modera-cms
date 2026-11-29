@@ -549,6 +549,13 @@ button{cursor:pointer}
 }
 
 /* 会员插件与客服按钮融入旅行主题 */
-.mbf-dock,.mbf-fab{display:none!important}
+.mbf-fab,.mbf-dock{display:none!important}
+#thyMobileNav nav > a.shop-nav-link{justify-content:flex-start!important}
+#mbfNavMount.mbf-theme-tools .mbf-guest .mbf-reg{background:var(--clay,#b45f45);border-color:var(--clay,#b45f45)}
+#mbfNavMount.mbf-theme-tools .mbf-guest .mbf-login:hover{background:var(--pine,#1f3a32);border-color:var(--pine,#1f3a32)}
+.thy-lang{display:flex;align-items:center;gap:2px;margin-right:6px;font:500 10px/1 var(--sans);letter-spacing:.12em}
+.thy-lang a{padding:5px 4px;color:inherit;opacity:.5;text-decoration:none;border-bottom:1px solid transparent}
+.thy-lang a.active{opacity:.9;border-bottom-color:var(--clay,#b45f45)}
+@media(max-width:1180px){.thy-lang{display:none}}
 .kefu-root .kf-launcher{background:linear-gradient(135deg,#1f3a32,#2c5247)!important;box-shadow:0 10px 24px rgba(31,58,50,.28)!important}
 .kefu-root .kf-head{background:linear-gradient(135deg,#1f3a32,#2c5247)!important}

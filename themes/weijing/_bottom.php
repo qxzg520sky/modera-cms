@@ -71,5 +71,6 @@ $navItems = wj_nav();
 
 <?= plugin_hook('front_footer') ?>
 <script src="/theme/theme.js?v=1.0.0"></script>
+<?php if (!empty($GLOBALS['__themeOb']) && ob_get_level() >= $GLOBALS['__themeOb']) { ob_end_flush(); $GLOBALS['__themeOb'] = null; } ?>
 </body>
 </html>

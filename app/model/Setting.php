@@ -29,7 +29,12 @@ class Setting extends Model
             $lang = function_exists('current_lang') ? current_lang() : 'zh-cn';
             if ($lang !== 'zh-cn') {
                 $col = 'value_' . str_replace('-', '_', $lang);
+                // 主题、运行开关等系统配置不属于可翻译内容，否则切换语言会换掉整站模板
+                $skip = ['theme'];
                 foreach ($rows as $row) {
+                    if (in_array($row['name'], $skip, true)) {
+                        continue;
+                    }
                     if (!empty($row[$col])) {
                         $cache[$row['name']] = $row[$col];
                     }

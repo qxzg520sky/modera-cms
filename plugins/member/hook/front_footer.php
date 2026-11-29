@@ -49,6 +49,16 @@ if (($cfg['enabled'] ?? '1') !== '1' || ($cfg['footer_link'] ?? '1') !== '1') {
 #mbfNavMount.mbf-topbar .mbf-guest .mbf-login:hover{background:#fff;color:#111!important}
 #mbfNavMount.mbf-topbar .mbf-guest .mbf-reg{background:var(--org,#ff5e14)}
 #mbfNavMount.mbf-topbar .mbf-menu{top:calc(100% + 12px)}
+/* 桃花苑 / 维京：挂到右侧工具区，跟随主题墨色 */
+#mbfNavMount.mbf-theme-tools{align-items:center;margin-right:4px}
+#mbfNavMount.mbf-theme-tools .mbf-nav-trigger{height:40px;padding:0 8px;color:inherit;font-size:13px;font-weight:600}
+#mbfNavMount.mbf-theme-tools .mbf-nav-trigger:hover{background:transparent;color:var(--clay,#b45f45)!important}
+#mbfNavMount.mbf-theme-tools .mbf-guest{padding:0;gap:8px}
+#mbfNavMount.mbf-theme-tools .mbf-guest a{height:36px;padding:0 12px;font-size:12px;letter-spacing:.04em}
+#mbfNavMount.mbf-theme-tools .mbf-guest .mbf-login{color:inherit;border-color:currentColor;opacity:.75}
+#mbfNavMount.mbf-theme-tools .mbf-guest .mbf-login:hover{background:var(--pine,#1f3a32);border-color:var(--pine,#1f3a32);color:#fff!important}
+#mbfNavMount.mbf-theme-tools .mbf-guest .mbf-reg{background:var(--clay,#b45f45)}
+#mbfNavMount.mbf-theme-tools .mbf-menu{top:calc(100% + 10px)}
 .g2-menu > li > a{white-space:nowrap}
 .tz-nav > a,.tz-nav-drop > a{white-space:nowrap}
 .mbf-fab{display:none;position:fixed;left:14px;bottom:16px;z-index:9998}
@@ -197,11 +207,17 @@ if (($cfg['enabled'] ?? '1') !== '1' || ($cfg['footer_link'] ?? '1') !== '1') {
     var nav = buildNav(logged, d);
 
     var desk = document.querySelector('.tz-nav');
+    var themeTools = document.querySelector('.thy-header-tools') || document.querySelector('.wj-header-tools');
     var g2Top = document.querySelector('.g2-tb-right');
     var g2Act = document.querySelector('.g2-nav-act');
     mount.className = '';
     if (desk) {
       desk.appendChild(mount);
+    } else if (themeTools) {
+      mount.className = 'mbf-theme-tools';
+      var cta = themeTools.querySelector('.thy-head-cta, .wj-head-cta');
+      if (cta) themeTools.insertBefore(mount, cta);
+      else themeTools.insertBefore(mount, themeTools.firstChild);
     } else if (g2Top) {
       mount.className = 'mbf-topbar';
       g2Top.insertBefore(mount, g2Top.firstChild);
@@ -226,6 +242,13 @@ if (($cfg['enabled'] ?? '1') !== '1' || ($cfg['footer_link'] ?? '1') !== '1') {
       if (foot) mob.insertBefore(buildTzMobile(logged, d), foot);
       else mob.appendChild(buildTzMobile(logged, d));
     }
+    ['#thyMobileNav nav', '#wjMobileNav nav'].forEach(function (sel) {
+      var box = document.querySelector(sel);
+      if (!box) return;
+      var oldTheme = box.querySelector('.mbf-mobile-group');
+      if (oldTheme) oldTheme.remove();
+      box.appendChild(buildTzMobile(logged, d));
+    });
     buildG2Mobile(logged);
   }
 

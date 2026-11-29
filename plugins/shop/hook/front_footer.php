@@ -18,6 +18,25 @@ if (($cfg['enabled'] ?? '1') !== '1') {
 .shop-nav-item > a,
 .tz-nav > a.shop-nav-link,
 .sw-nav > a.shop-nav-link{display:flex!important;align-items:center;gap:6px;line-height:1.2!important}
+/* 桃花苑 / 维京：桌面导航与手机抽屉 */
+.thy-nav > a.shop-nav-link,
+.wj-nav > a.shop-nav-link{display:inline-flex!important;align-items:center;gap:6px;line-height:1.2!important;white-space:nowrap;text-decoration:none}
+.thy-nav > a.shop-nav-link .shop-nav-ico,
+.wj-nav > a.shop-nav-link .shop-nav-ico{display:inline-flex;flex:0 0 auto}
+.thy-nav > a.shop-nav-link .shop-nav-ico svg,
+.wj-nav > a.shop-nav-link .shop-nav-ico svg{width:14px;height:14px;display:block}
+.thy-nav > a.shop-nav-link .shop-nav-dot,
+.wj-nav > a.shop-nav-link .shop-nav-dot{display:none}
+#thyMobileNav nav > a.shop-nav-link,
+#wjMobileNav nav > a.shop-nav-link{display:flex!important;align-items:center;gap:10px}
+#thyMobileNav nav > a.shop-nav-link .shop-nav-ico,
+#wjMobileNav nav > a.shop-nav-link .shop-nav-ico{display:inline-flex;flex:0 0 auto;margin-left:0!important}
+#thyMobileNav nav > a.shop-nav-link .shop-nav-label,
+#wjMobileNav nav > a.shop-nav-link .shop-nav-label{margin-left:0!important}
+#thyMobileNav nav > a.shop-nav-link .shop-nav-ico svg,
+#wjMobileNav nav > a.shop-nav-link .shop-nav-ico svg{width:17px;height:17px;display:block}
+#thyMobileNav nav > a.shop-nav-link .shop-nav-dot,
+#wjMobileNav nav > a.shop-nav-link .shop-nav-dot{display:none}
 /* 工业橙固定按钮宽度：白色主导航的「获取报价」不能被 flex 压成竖排 */
 .g2-cta{white-space:nowrap!important;flex:0 0 auto!important}
 .g2-nav-act{flex:0 0 auto}
@@ -171,5 +190,15 @@ if (($cfg['enabled'] ?? '1') !== '1') {
     if (zMFirst && zMFirst.nextSibling) zMob.insertBefore(zMLink, zMFirst.nextSibling);
     else zMob.appendChild(zMLink);
   }
+  // 桃花苑 / 维京：桌面主导航末尾与手机抽屉各插一个
+  var themeNav = document.querySelector('.thy-nav') || document.querySelector('.wj-nav');
+  if (themeNav && !themeNav.querySelector('.shop-nav-link')) {
+    themeNav.appendChild(makeLink('shop-nav-link' + (isShop ? ' on' : ''), isShop ? ' active' : ''));
+  }
+  ['#thyMobileNav nav', '#wjMobileNav nav'].forEach(function (sel) {
+    var mob = document.querySelector(sel);
+    if (!mob || mob.querySelector('.shop-nav-link')) return;
+    mob.appendChild(makeLink('shop-nav-link', ''));
+  });
 })();
 </script>
