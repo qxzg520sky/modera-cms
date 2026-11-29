@@ -23,6 +23,11 @@ if ($userName === '') {
 $active = $active ?? '';
 $adminCssFile = root_path() . 'public/static/admin/admin.css';
 $adminCssVer  = is_file($adminCssFile) ? (string) filemtime($adminCssFile) : '1';
+$adminCssUrl  = '/static/admin/admin.css';
+$docRoot      = rtrim(str_replace('\\', '/', (string) ($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+if ($docRoot !== '' && is_file($docRoot . '/public/static/admin/admin.css')) {
+    $adminCssUrl = '/public/static/admin/admin.css';
+}
 
 $groups = [
     '概览' => [
@@ -66,7 +71,7 @@ if ($pluginMenus) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($pageTitle ?? '后台') ?> - <?= e($siteName) ?></title>
-<link rel="stylesheet" href="/static/admin/admin.css?v=<?= e($adminCssVer) ?>">
+<link rel="stylesheet" href="<?= e($adminCssUrl) ?>?v=<?= e($adminCssVer) ?>">
 </head>
 <body>
 <aside class="sidebar">
