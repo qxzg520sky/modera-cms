@@ -17,6 +17,16 @@ if (!function_exists('setting')) {
     }
 }
 
+if (!function_exists('asset_public_url')) {
+    /** public 资源地址：兼容「项目根目录」与「public 为站点根」两种部署 */
+    function asset_public_url(string $path): string
+    {
+        $root = rtrim(str_replace('\\', '/', (string) ($_SERVER['DOCUMENT_ROOT'] ?? '')), '/');
+        $base = ($root !== '' && is_dir($root . '/public')) ? '/public' : '';
+        return $base . '/' . ltrim($path, '/');
+    }
+}
+
 if (!function_exists('admin_url')) {
     function admin_url(string $path = ''): string
     {

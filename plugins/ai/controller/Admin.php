@@ -11,6 +11,7 @@ use plugins\ai\service\Generator;
 use plugins\ai\service\Knowledge;
 use plugins\ai\service\Llm;
 use plugins\ai\service\Logger;
+use plugins\ai\service\SourceFile;
 use think\facade\Db;
 
 class Admin extends Base
@@ -91,6 +92,18 @@ class Admin extends Base
             'status'       => (int) $this->request->post('status', 0),
         ];
 
+        $source = null;
+        $sourceFile = $this->request->file('source_file');
+        if ($sourceFile) {
+            try {
+                $source = SourceFile::extract($sourceFile);
+                $input['source_file_text'] = $source['text'];
+                $input['source_file_name'] = $source['name'];
+            } catch (\Throwable $e) {
+                return json(['code' => 1, 'msg' => '资料读取失败：' . $e->getMessage()]);
+            }
+        }
+
         $ret = Generator::generate(
             $action,
             $input,
@@ -98,7 +111,7 @@ class Admin extends Base
             (int) ($this->admin['id'] ?? 0)
         );
         if (!$ret['ok']) {
-            return json(['code' => 1, 'msg' => $ret['error']]);
+            return json(['code' => 1, 'msg' => $ret['error'], 'source' => $source]);
         }
 
         $saved = null;
@@ -124,6 +137,7 @@ class Admin extends Base
             'model'         => $ret['model'],
             'latency'       => $ret['latency'],
             'context_count' => $ret['context_count'],
+            'source'        => $source,
         ]);
     }
 

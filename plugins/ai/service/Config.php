@@ -30,7 +30,6 @@ class Config
             'kb_write'      => '0',
             'kb_categories' => '',
             'front_enabled' => '1',
-            'front_write'   => '1',
             'rate_limit'    => '15',
             'log_enabled'   => '1',
         ];
@@ -81,9 +80,9 @@ class Config
             Db::name('plugin')->insert([
                 'name'        => self::NAME,
                 'title'       => 'AI 写作与知识库',
-                'version'     => '1.0.0',
+                'version'     => '1.1.0',
                 'author'      => 'Modera',
-                'description' => 'Ollama / OpenAI 兼容模型写作与站内知识库问答',
+                'description' => '前台站内问答，后台支持上传 txt / Word / Excel / PPT 资料写作',
                 'enabled'     => 0,
                 'config'      => json_encode($new, JSON_UNESCAPED_UNICODE),
             ]);
@@ -120,7 +119,7 @@ class Config
         $cfg['max_tokens'] = (string) max(128, min(8192, (int) ($cfg['max_tokens'] ?? 2048)));
         $cfg['kb_limit'] = (string) max(1, min(12, (int) ($cfg['kb_limit'] ?? 5)));
         $cfg['rate_limit'] = (string) max(0, min(200, (int) ($cfg['rate_limit'] ?? 15)));
-        foreach (['kb_enabled', 'kb_write', 'front_enabled', 'front_write', 'log_enabled'] as $flag) {
+        foreach (['kb_enabled', 'kb_write', 'front_enabled', 'log_enabled'] as $flag) {
             $cfg[$flag] = ((string) ($cfg[$flag] ?? '1')) === '0' ? '0' : '1';
         }
         $cfg['system_prompt'] = trim((string) ($cfg['system_prompt'] ?? ''));

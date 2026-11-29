@@ -32,13 +32,14 @@ $active   = $active ?? '';
 <!DOCTYPE html>
 <html lang="<?= e(str_replace('_', '-', current_lang() ?: 'zh-CN')) ?>">
 <head>
+<link rel="icon" type="image/svg+xml" href="<?= asset_public_url('favicon.svg') ?>?v=20261130">
+<link rel="alternate icon" href="<?= asset_public_url('favicon.ico') ?>?v=20261130">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title><?= e($seoTitle) ?></title>
 <meta name="keywords" content="<?= e($seoKeywords ?? '维京游轮,欧洲河轮,莱茵河,多瑙河,塞纳河,杜罗河,内河游轮') ?>">
 <meta name="description" content="<?= e($seoDesc) ?>">
 <meta name="theme-color" content="#0b1b2a">
-<link rel="icon" href="/theme/hero.jpg">
 <link rel="preload" as="image" href="/theme/hero.jpg">
 <link rel="stylesheet" href="/theme/style.css?v=1.1.0">
 <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}.wj-hero-bg{opacity:1!important}</style></noscript>

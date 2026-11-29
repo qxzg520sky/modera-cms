@@ -32,13 +32,14 @@ $active   = $active ?? '';
 <!DOCTYPE html>
 <html lang="<?= e(str_replace('_', '-', current_lang() ?: 'zh-CN')) ?>">
 <head>
+<link rel="icon" type="image/svg+xml" href="<?= asset_public_url('favicon.svg') ?>?v=20261130">
+<link rel="alternate icon" href="<?= asset_public_url('favicon.ico') ?>?v=20261130">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title><?= e($seoTitle) ?></title>
 <meta name="keywords" content="<?= e($seoKeywords ?? '桃花苑,山居度假,精品民宿,竹海,园林,东方美学') ?>">
 <meta name="description" content="<?= e($seoDesc) ?>">
 <meta name="theme-color" content="#1f3a32">
-<link rel="icon" href="/theme/bamboo.jpg">
 <link rel="preload" as="image" href="/theme/hero.jpg">
 <link rel="stylesheet" href="/theme/style.css?v=1.1.0">
 <noscript><style>[data-reveal]{opacity:1!important;transform:none!important}.thy-hero-bg{opacity:1!important}</style></noscript>

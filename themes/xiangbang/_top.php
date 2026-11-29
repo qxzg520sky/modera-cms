@@ -82,13 +82,14 @@ $brandLogo = $logo !== '' ? $logo : '/theme/logo.png';
 <!DOCTYPE html>
 <html lang="<?= e(str_replace('_', '-', $curLang ?: 'zh-CN')) ?>">
 <head>
+<link rel="icon" type="image/svg+xml" href="<?= asset_public_url('favicon.svg') ?>?v=20261130">
+<link rel="alternate icon" href="<?= asset_public_url('favicon.ico') ?>?v=20261130">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title><?= e($seoTitle) ?></title>
 <meta name="keywords" content="<?= e($seoKeywords ?? setting('site_keywords', '')) ?>">
 <meta name="description" content="<?= e($seoDesc ?? setting('site_description', '')) ?>">
 <meta name="theme-color" content="#15251b">
-<link rel="icon" href="<?= e($brandLogo) ?>">
 <link rel="stylesheet" href="/theme/style.css?v=1.1.4">
 <noscript><style>[data-reveal]{opacity:1;transform:none}</style></noscript>
 <?php if (!empty(multilang_config()['langs'])): ?>

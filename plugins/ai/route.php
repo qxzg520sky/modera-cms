@@ -16,7 +16,6 @@ Route::post('admin/plugin/ai/save', 'plugins\ai\controller\Admin@save')
 Route::post('admin/plugin/ai/kb-rebuild', 'plugins\ai\controller\Admin@rebuild')
     ->middleware(\app\middleware\AdminAuth::class);
 
-// 前台：问答页、问答接口、写稿接口
+// 前台：问答页、问答接口（不开放前台写稿）
 Route::get('ai', 'plugins\ai\controller\Front@index');
 Route::post('ai/ask', 'plugins\ai\controller\Front@ask');
-Route::post('ai/write', 'plugins\ai\controller\Front@write');

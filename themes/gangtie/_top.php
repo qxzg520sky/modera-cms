@@ -12,6 +12,8 @@ $phone     = setting('site_phone', '');
 <!DOCTYPE html>
 <html lang="<?= e(str_replace('_', '-', $curLang)) ?>">
 <head>
+<link rel="icon" type="image/svg+xml" href="<?= asset_public_url('favicon.svg') ?>?v=20261130">
+<link rel="alternate icon" href="<?= asset_public_url('favicon.ico') ?>?v=20261130">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($seoTitle) ?></title>

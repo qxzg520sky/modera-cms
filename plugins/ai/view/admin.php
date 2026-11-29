@@ -38,6 +38,9 @@ foreach (($articles ?? []) as $a) {
 .ai-inline{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @media(max-width:700px){.ai-inline{grid-template-columns:1fr}}
 .ai-label{font-size:12px;font-weight:600;color:#4b5563;margin-bottom:7px;display:block}
+.ai-source{display:none;margin-top:8px;padding:9px 11px;border-radius:8px;background:#f0f7ff;border:1px solid #d6e7fb;color:#315b86;font-size:12px;line-height:1.7;word-break:break-all}
+.ai-source.on{display:block}
+.ai-upload-tip{font-size:12px;color:#6b7280;line-height:1.8;margin-top:6px}
 </style>
 
 <?php if (!empty($flash)): ?>
@@ -58,7 +61,7 @@ foreach (($articles ?? []) as $a) {
     <div class="ai-stat">
         <div class="k">前台入口</div>
         <div class="v"><?= $cfg['front_enabled'] === '1' ? '已开启 /ai' : '已关闭' ?></div>
-        <div class="s"><?= $cfg['front_write'] === '1' ? '问答 + 写稿' : '仅问答' ?> · 每 IP <?= e($cfg['rate_limit']) ?> 次/时</div>
+        <div class="s">仅面向访客问答 · 每 IP <?= e($cfg['rate_limit']) ?> 次/时</div>
     </div>
 </div>
 
@@ -75,7 +78,7 @@ foreach (($articles ?? []) as $a) {
     <div class="card">
       <div class="card-head"><span>生成内容</span><span style="font-size:12px;color:#8a949e">AI 只产出草稿，入库统一走 ArticleService</span></div>
       <div class="card-body">
-        <form id="genForm">
+        <form id="genForm" enctype="multipart/form-data">
           <div class="form-row">
             <div class="form-item">
               <label>动作</label>
@@ -95,10 +98,19 @@ foreach (($articles ?? []) as $a) {
             </div>
           </div>
 
+          <div class="form-item">
+            <label>写作参考资料（推荐上传，txt / Word / Excel / PPT）</label>
+            <input type="file" name="source_file" id="sourceFile" accept=".txt,.md,.csv,.docx,.xlsx,.pptx">
+            <div class="ai-upload-tip">
+              支持 .txt、.md、.csv、.docx、.xlsx、.pptx，单个文件不超过 20MB。上传后 AI 会先读取里面的文字，再按资料写作；旧版 .doc / .xls / .ppt 请先在 Office 里另存为新格式。
+            </div>
+            <div class="ai-source" id="sourceInfo"></div>
+          </div>
+
           <div id="fields-article">
             <div class="form-item">
-              <label>文章主题</label>
-              <input type="text" name="topic" value="" placeholder="例如：精密加工如何控制批量一致性">
+              <label>文章主题（上传资料后可留空）</label>
+              <input type="text" name="topic" value="" placeholder="例如：精密加工如何控制批量一致性；上传资料后可不填">
             </div>
             <div class="form-row">
               <div class="form-item">
@@ -127,8 +139,8 @@ foreach (($articles ?? []) as $a) {
 
           <div id="fields-product" style="display:none">
             <div class="form-item">
-              <label>产品名称</label>
-              <input type="text" name="product_name" value="" placeholder="例如：智能视觉检测设备">
+              <label>产品名称（上传资料后可留空）</label>
+              <input type="text" name="product_name" value="" placeholder="例如：智能视觉检测设备；上传资料后可不填">
             </div>
             <div class="form-item">
               <label>产品资料 / 卖点</label>
@@ -360,10 +372,6 @@ foreach (($articles ?? []) as $a) {
               <label>前台 /ai 入口</label>
               <select name="front_enabled"><option value="1" <?= $cfg['front_enabled'] === '1' ? 'selected' : '' ?>>开启</option><option value="0" <?= $cfg['front_enabled'] === '0' ? 'selected' : '' ?>>关闭</option></select>
             </div>
-            <div class="form-item">
-              <label>前台写稿</label>
-              <select name="front_write"><option value="1" <?= $cfg['front_write'] === '1' ? 'selected' : '' ?>>开启</option><option value="0" <?= $cfg['front_write'] === '0' ? 'selected' : '' ?>>关闭</option></select>
-            </div>
           </div>
           <div class="form-row">
             <div class="form-item">
@@ -416,7 +424,7 @@ foreach (($articles ?? []) as $a) {
         <span class="ai-badge" id="kbBadge"><?= !empty($kb['built_at']) ? '索引时间 ' . e(date('Y-m-d H:i', (int) $kb['built_at'])) : '尚未索引' ?></span>
       </div>
       <div style="margin-top:16px" class="ai-tip">
-        前台入口：<a href="/ai" target="_blank"><b>/ai</b></a>　接口：<span class="ai-mono">POST /ai/ask</span>、<span class="ai-mono">POST /ai/write</span><br>
+        前台入口：<a href="/ai" target="_blank"><b>/ai</b></a>　接口：<span class="ai-mono">POST /ai/ask</span>（前台仅问答，不开放写稿）<br>
         如需把知识库限定在“产品中心”和“服务支持”，在模型设置里填栏目 ID：<b>1,6</b>。
       </div>
     </div>
@@ -497,6 +505,30 @@ foreach (($articles ?? []) as $a) {
   }
 
   var genForm = $('genForm');
+  var sourceInfo = $('sourceInfo');
+  var sourceFile = $('sourceFile');
+  function showSource(source) {
+    if (!source) {
+      sourceInfo.classList.remove('on');
+      sourceInfo.textContent = '';
+      return;
+    }
+    var msg = '已读取：' + (source.name || '资料') + ' · ' + (source.ext || '').toUpperCase()
+      + ' · 提取 ' + (source.chars || 0) + ' 字';
+    if (source.truncated) {
+      msg += '（超出上下文，已截取前 ' + (source.used_chars || 12000) + ' 字）';
+    }
+    sourceInfo.textContent = msg;
+    sourceInfo.classList.add('on');
+  }
+  if (sourceFile) {
+    sourceFile.addEventListener('change', function () {
+      var f = sourceFile.files && sourceFile.files[0];
+      if (!f) { showSource(null); return; }
+      sourceInfo.textContent = '已选择：' + f.name + '（' + Math.round(f.size / 1024) + ' KB），生成时读取';
+      sourceInfo.classList.add('on');
+    });
+  }
   var genBtns = genForm.querySelectorAll('button[type="submit"]');
   genForm.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -517,10 +549,12 @@ foreach (($articles ?? []) as $a) {
       .then(function (r) { return r.json(); })
       .then(function (res) {
         if (res.code !== 0) {
+          showSource(res.source);
           setBadge($('genBadge'), res.msg || '生成失败', 'err');
           if (res.draft) fillPreview(res.draft, null);
           return;
         }
+        showSource(res.source);
         setBadge($('genBadge'), (res.msg || '完成') + ' · ' + (res.latency || 0) + 's', 'ok');
         fillPreview(res.draft, res.saved);
       })

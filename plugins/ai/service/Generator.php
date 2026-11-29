@@ -44,19 +44,40 @@ class Generator
         $productName = trim((string) ($input['product_name'] ?? ''));
         $productInfo = trim((string) ($input['product_info'] ?? ''));
         $sourceText = (string) ($input['source_text'] ?? '');
+        $sourceFileText = trim((string) ($input['source_file_text'] ?? ''));
+        $sourceFileName = trim((string) ($input['source_file_name'] ?? ''));
+
+        // 上传资料后，主题/产品名可以留空：优先用文件名，其次用资料首行。
+        if ($action === 'article' && $topic === '' && $sourceFileText !== '') {
+            $fallback = $sourceFileName !== '' ? (string) pathinfo($sourceFileName, PATHINFO_FILENAME) : '根据上传资料撰写';
+            $topic = Text::guessTitle(Text::plain($sourceFileText), $fallback);
+            $topic = mb_substr(trim($topic), 0, 80);
+        }
+        if ($action === 'product' && $productName === '' && $sourceFileText !== '') {
+            $productName = $sourceFileName !== ''
+                ? (string) pathinfo($sourceFileName, PATHINFO_FILENAME)
+                : '上传资料中的产品';
+            $productName = mb_substr(trim($productName), 0, 80);
+        }
+
         if ($action === 'article' && $topic === '') {
-            return self::fail('请填写文章主题');
+            return self::fail('请填写文章主题，或上传一份资料让 AI 按资料写作');
         }
         if ($action === 'product' && $productName === '') {
-            return self::fail('请填写产品名称');
+            return self::fail('请填写产品名称，或上传一份产品资料');
+        }
+        if ($action === 'product' && $productInfo === '' && $sourceFileText === '') {
+            return self::fail('请上传产品资料（txt/Word/Excel/PPT），或在“产品资料 / 卖点”里填写参数');
         }
         if ($action === 'polish') {
-            if ($articleId <= 0 && trim($sourceText) === '') {
-                return self::fail('请选择要润色的文章，或粘贴需要处理的文本');
+            if ($articleId <= 0 && trim($sourceText) === '' && $sourceFileText === '') {
+                return self::fail('请选择要润色的文章，或上传/粘贴需要处理的文本');
             }
             if ($articleId > 0) {
                 $sourceText = (string) ($existing['content'] ?? '');
                 $topic = (string) ($existing['title'] ?? '');
+            } elseif (trim($sourceText) === '') {
+                $sourceText = $sourceFileText;
             }
         }
 
@@ -77,8 +98,11 @@ class Generator
             $system = '你是企业网站内容助手。内容必须准确、具体，不编造本站没有的事实。';
         }
         $system .= "\n你必须只输出一个合法的 JSON 对象，不要输出 Markdown 代码块，不要输出解释文字。";
-        $system .= "\n写作时只围绕用户给出的主题；资料里的其他主题、产品和案例不要移植进正文。";
+        $system .= "\n写作时只围绕用户给出的主题和上传资料；资料之外的其他主题、产品和案例不要移植进正文。";
         $system .= "\n严禁编造具体数字、精度、节拍、价格、寿命、客户名称；资料没有给出的数字一律不写。";
+        if ($sourceFileText !== '') {
+            $system .= "\n用户上传了写作资料，必须主要依据这份资料的事实和结构写作；不要引入资料之外的产品、案例和数字。资料不足时宁可写得简洁，也不要补编。";
+        }
 
         $user = self::buildPrompt($action, [
             'topic'        => $topic,
@@ -91,6 +115,8 @@ class Generator
             'product_name' => $productName,
             'product_info' => $productInfo,
             'source_text'  => $sourceText,
+            'source_file_text' => $sourceFileText,
+            'source_file_name' => $sourceFileName,
             'context'      => $kbChunks ? Knowledge::context($kbChunks) : '',
             'site'         => (string) setting('site_name', '本站'),
         ]);
@@ -207,17 +233,26 @@ class Generator
         $contextBlock = $context !== ''
             ? "\n以下是本站资料，只用于补充事实。资料里出现的其他产品、案例、数字，如果和本次主题无关，不要写进正文；没有提到的参数不要编造：\n" . $context . "\n"
             : '';
+        $fileText = trim((string) ($v['source_file_text'] ?? ''));
+        $fileName = trim((string) ($v['source_file_name'] ?? ''));
+        $fileBlock = $fileText !== ''
+            ? "\n【用户上传的写作资料" . ($fileName !== '' ? '：' . $fileName : '') . "】\n"
+                . $fileText
+                . "\n【资料结束】\n"
+                . "请把这份资料作为主要事实来源：先理解资料的结构和要点，再改写成适合网站发布的内容；资料里没有的产品、参数、案例、数字不要补写。\n"
+            : '';
 
         $jsonSpec = '只输出 JSON，字段：title（标题）、summary（摘要，120字内）、content（正文 HTML）、seo_title（SEO 标题）、seo_keywords（逗号分隔关键词）、seo_description（SEO 描述，150字内）。';
 
         if ($action === 'product') {
             return '请为本站生成一篇产品介绍。' . $jsonSpec . "\n"
                 . '产品名称：' . $v['product_name'] . "\n"
-                . '产品资料/卖点：' . ($v['product_info'] !== '' ? $v['product_info'] : '无额外资料') . "\n"
+                . '产品资料/卖点：' . ($v['product_info'] !== '' ? $v['product_info'] : '见下方上传资料') . "\n"
                 . '所属栏目：' . ($v['category'] !== '' ? $v['category'] : '产品中心') . "\n"
                 . '语气：' . $v['tone'] . '；篇幅：' . $lengthText . "\n"
                 . '正文结构：一句产品定位 → 核心功能/参数 → 适用场景 → 服务与交付 → 轻量行动引导。使用 h2、p、ul 标签。' . "\n"
                 . '硬性要求：只介绍“' . $v['product_name'] . '”，不要写资料里其他产品；没给出的参数不要编造，宁可只写功能，也不要做未经资料确认的参数表。' . "\n"
+                . $fileBlock
                 . $contextBlock;
         }
         if ($action === 'polish') {
@@ -226,13 +261,15 @@ class Generator
                     . '只输出 JSON，字段：title（保留原标题）、summary（80-120字摘要）、content（原样返回正文）、seo_title、seo_keywords、seo_description。' . "\n"
                     . '标题：' . $v['topic'] . "\n"
                     . ($v['instruction'] !== '' ? '额外要求：' . $v['instruction'] . "\n" : '')
-                    . "正文：\n" . Text::plain($v['source_text']);
+                    . "正文：\n" . Text::plain($v['source_text'])
+                    . $fileBlock;
             }
             return '请润色下面这篇文章，保留原意与事实，去掉空话和重复表达，让结构更清楚。' . $jsonSpec . "\n"
                 . '标题：' . $v['topic'] . "\n"
                 . '语气：' . $v['tone'] . '；篇幅：保持与原文接近' . "\n"
                 . ($v['instruction'] !== '' ? '额外要求：' . $v['instruction'] . "\n" : '')
-                . "原文：\n" . Text::plain($v['source_text']);
+                . "原文：\n" . Text::plain($v['source_text'])
+                . $fileBlock;
         }
 
         return '请为本站写一篇可直接发布的文章。' . $jsonSpec . "\n"
@@ -242,6 +279,7 @@ class Generator
             . '语气：' . $v['tone'] . '；篇幅：' . $lengthText . "\n"
             . '硬性要求：全文必须围绕“' . $v['topic'] . '”；资料只能补充事实，不得把资料里的其他产品/案例改写成文章主体；资料不足时不要编具体参数。' . "\n"
             . '结构：开头直接进入问题；正文使用 h2/p/ul 标签，2-4 个小节；结尾给出可执行建议，不要写“综上所述”。' . "\n"
+            . $fileBlock
             . $contextBlock;
     }
 
