@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.0.3",
-  "release": "2026-11-28",
-  "notes": "修复宝塔 open_basedir 下 CA 报错，并改用仓库预打包核心更新包",
+  "version": "1.0.4",
+  "release": "2026-11-30",
+  "notes": "新增 ArticleService 统一文章写入服务，后台文章保存与 AI 插件共用同一套栏目、slug、SEO、状态和缓存清理逻辑",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",

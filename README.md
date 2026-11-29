@@ -9,7 +9,7 @@
 ## 为什么用它
 
 - **不依赖第三方模板引擎**：主题就是一组 PHP 文件，复制目录、改 `theme.json` 就能开发新模板。
-- **插件即模块包**：插件以 zip 包放在 `modules/store/`，后台“模块中心”识别后一键安装、启用、停用、卸载。
+- **插件即模块包**：插件以 zip 模块包分发，核心示例放在 `modules/store/`，其余通过后台“应用市场”按需安装。
 - **自带企业级功能**：文章、无限级栏目、单页、SEO、轮播、多语言、在线客服、访问统计、数据库备份、会员、商城。
 - **前台后台同一套数据**：栏目、文章、单页、导航、设置和插件数据全部来自后台，不写死页面。
 - **响应式主题**：PC、平板、手机共用一套模板，内置 10 套企业主题。
@@ -98,33 +98,27 @@ http://你的域名/admin
 3. 不要重复访问安装页；已有数据时再次安装不会清空数据，但也没有必要。
 4. 生产环境关闭目录列表，定期备份数据库。
 
-## 插件下载
+## 插件与主题下载
 
-10 个插件都已经打成后台模块中心可直接安装的 zip 包，放在仓库的 [`modules/store/`](modules/store/) 目录，**每个都能单独下载**：
+主仓库的 `modules/store/` 只保留两个核心包，避免克隆主程序时一次带走全部模块：
 
-| 插件 | 版本 | 功能 | 下载 |
-| --- | --- | --- | --- |
-| 缓存优化 `cache` | 1.0.0 | 首页/文章页 HTML 静态缓存、静态资源长过期头、后台一键清缓存 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-cache.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-cache.zip) |
-| 数据库备份 `dbbackup` | 1.0.0 | 一键备份/下载/还原 SQL、上传还原、定时备份、旧备份清理 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-dbbackup.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-dbbackup.zip) |
-| 在线客服 `kefu` | 1.0.0 | 浮动客服面板、坐席名片、工作时间判断、留言与实时会话 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-kefu.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-kefu.zip) |
-| 企业会员 `member` | 1.1.1 | 会员资料、等级折扣、余额、积分、地址、业务员、Excel 导入导出 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-member.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-member.zip) |
-| 多语言 `multilang` | 1.0.0 | 栏目/文章/单页/设置增加外语字段，`/en/` 前缀切换语言 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-multilang.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-multilang.zip) |
-| 企业商城 `shop` | 1.0.0 | 商品、分类、SKU、购物车、订单、售后、优惠券、余额支付、积分抵扣 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-shop.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-shop.zip) |
-| 首页轮播 `slider` | 1.0.0 | 后台维护首页大图、标题、按钮、链接、排序与启停 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-slider.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-slider.zip) |
-| 访问统计 `stats` | 1.0.0 | UV/PV、访问趋势、来路来源、热门文章与页面排行、最近访客 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-stats.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-stats.zip) |
-| AI 写作与知识库 `ai` | 1.0.0 | 后台接 Ollama/OpenAI 兼容模型生成文章、产品介绍、润色摘要并走 ArticleService 入库；前台 `/ai` 站内知识库问答与写稿 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-ai.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-ai.zip) |
-| 示例插件 `example` | 1.0.0 | 后台菜单、配置项、独立控制器和前台路由的开发脚手架 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/plugin-example.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/plugin-example.zip) |
+- `plugin-example.zip`：示例插件，安装后用于开发参考。
+- `theme-default.zip`：默认企业主题。
 
-### 安装插件（两种方式）
+其余插件和主题统一放在独立的 `market` 分支，由后台“应用市场”按需下载安装：
 
-**方式一：仓库自带包**
+- 模块目录：<https://gitee.com/51iqx/modera-cms/raw/market/catalog.json>
+- 下载与安装说明：<https://gitee.com/51iqx/modera-cms/blob/market/README.md>
 
-1. 把对应 `plugin-*.zip` 放进站点的 `modules/store/` 目录（仓库里已经放好）。
-2. 登录后台，打开“模块中心”。
-3. 在“模块仓库”找到插件，点“安装”或“安装并启用”。
-4. 到“插件扩展”里确认状态；需要配置的插件点“配置”。
+### 安装模块
 
-**方式二：后台上传**
+**方式一：后台应用市场（推荐）**
+
+1. 下载并安装 `plugin-market.zip`（Gitee：<https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-market.zip>）。
+2. 后台“模块中心”上传安装，再到“插件扩展”启用。
+3. 左侧进入“应用市场”，选择插件或主题在线安装。
+
+**方式二：后台上传 zip**
 
 1. 后台打开“模块中心”。
 2. 上传 `.zip` 模块包。
@@ -132,21 +126,14 @@ http://你的域名/admin
 
 > 安装插件时，插件自己的 `install.php` 会建表或加字段；停用/卸载时会按插件声明清理。生产环境操作前先备份数据库。
 
+> AI 写作与知识库 `ai` 依赖主程序 `app/service/ArticleService.php`，请先把主程序更新到 `1.0.4` 或更新版本，再从应用市场安装。
+
 ## 主题下载
 
-仓库同时附带 8 套响应式企业主题模块包：
+默认主题 `default` 保留在主仓库；其余响应式主题统一在 `market` 分支，通过应用市场在线安装。
 
-| 主题 | 版本 | 风格 | 下载 |
-| --- | --- | --- | --- |
-| 默认企业 `default` | 1.0.0 | 简洁企业官网，轮播 + 栏目 + 资讯 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/theme-default.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/theme-default.zip) |
-| 钢铁风 `gangtie` | 1.0.0 | 钢铁贸易、蓝白工业风、产品墙与案例块 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/theme-gangtie.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/theme-gangtie.zip) |
-| 工业橙 `gangtie2` | 1.0.0 | 黑橙工业风、全屏轮播、方案分栏、询价表单 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/theme-gangtie2.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/theme-gangtie2.zip) |
-| 视维蓝 `shiwei` | 1.0.0 | 白底蓝字、框线标题、解决方案与产品横滑 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/theme-shiwei.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/theme-shiwei.zip) |
-| 投资集团 `touzi` | 1.0.0 | 金融投资集团、蓝色首屏、业务切换与集团风采 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/theme-touzi.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/theme-touzi.zip) |
-| 为科工业 `weike` | 1.0.0 | 蓝白工业、建筑横幅、产品/方案/案例/新闻，兼容商城导航 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/theme-weike.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/theme-weike.zip) |
-| 智敏科技 `zhineng` | 1.0.0 | 深墨蓝 × 安全橙、工业首屏、四宫格产品、深色方案图墙、橙色转化带 | [GitHub](https://github.com/qxzg520sky/modera-cms/raw/main/modules/store/theme-zhineng.zip) · [Gitee](https://gitee.com/51iqx/modera-cms/raw/main/modules/store/theme-zhineng.zip) |
+安装主题和安装插件一样：在应用市场安装，或把 zip 上传到“模块中心”，再到“模板主题”启用。
 
-安装主题和安装插件一样：包放进 `modules/store/`，后台“模块中心”点安装，再到“模板主题”启用。
 
 ## 目录结构
 
@@ -162,8 +149,8 @@ public/                Web 入口，站点根目录指向这里
   uploads/             后台上传文件（运行数据，默认不纳入版本库）
 route/                 前台与后台路由
 themes/                主题源码（default、gangtie、gangtie2、shiwei、touzi、weike、xiangbang、weixing、ink、zhineng）
-plugins/               插件源码（cache、dbbackup、example、kefu、member、multilang、shop、slider、stats）
-modules/store/         可安装的插件/主题 zip 包
+plugins/               插件源码（ai、cache、dbbackup、example、kefu、member、multilang、shop、slider、stats）
+modules/store/         主仓库只放核心模块包（示例插件、默认主题）
 runtime/               运行缓存、日志、备份（默认不纳入版本库）
 vendor/                ThinkPHP 框架与依赖
 ```
