@@ -330,6 +330,30 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-forge.zip",
       "size": 1622624,
       "sha256": "0d842185165535622761d45badcc5ceaf12cb0cd0d1376056801973f2bcd5ef8"
+    },
+    {
+      "type": "theme",
+      "name": "aether",
+      "title": "AETHER 埃瑟云智模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "AI 云平台与互联网基础设施主题：深黑近墨底、青色与酸性荧光绿，玻璃数据核心首屏、实时控制台卡片、平台能力 bento、指标带、四个行业解决方案、开发者代码区、三档订阅价格与工程洞察。含首页、栏目、文章、单页与中英文，PC 与手机共用模板；完整兼容客服、AI、会员与商城入口。",
+      "file": "themes/theme-aether.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-aether.zip",
+      "size": 2344371,
+      "sha256": "0c5349e4e0e3c27cd0bc16d05407d42047f2a4988b6451d8081f10c96881c178"
+    },
+    {
+      "type": "theme",
+      "name": "atelier",
+      "title": "ATELIER 北岸数字创意模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "独立数字创意机构与品牌互联网公司主题：暖米白纸感、墨黑与钴蓝，衬线大标题首屏、艺术指导作品网格、编号服务清单、四步工作方法、工作室介绍与奖项、日志卡片与钴蓝 CTA。含首页、栏目、文章、单页与中英文，PC 与手机共用模板；手机侧滑抽屉，完整兼容客服、AI、会员与商城入口。",
+      "file": "themes/theme-atelier.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-atelier.zip",
+      "size": 2027580,
+      "sha256": "a1d67b5f5cf931e32f9e816e7ef4f8f37f24e97bb68886c452fb6b71a1ad9dc0"
     }
   ]
 }
