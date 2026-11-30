@@ -8,13 +8,13 @@
       "type": "plugin",
       "name": "ai",
       "title": "AI 写作与知识库",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "author": "Modera",
-      "description": "接入本机 Ollama 或任意 OpenAI 兼容大模型：后台支持上传 txt / Word / Excel / PPT 资料，提取正文后按资料生成文章、产品介绍与润色摘要；生成结果的正文预览直接使用系统富文本编辑器，可在编辑器里改完再入库；前台仅提供 /ai 站内知识库问答，不开放写稿。依赖最新 main 分支的 ArticleService。",
+      "description": "接入本机 Ollama 或任意 OpenAI 兼容大模型：后台可上传 txt / Word / Excel / PPT 资料，单篇写作之外新增单文档批量拆分，最多 20 篇、逐篇生成并记录来源与文章角度，提示词强制同批不重复；支持草稿/直接发布、定时发布（只发布已生成草稿，不调用模型）和站内知识库问答。正文预览使用系统富文本编辑器，可在编辑器里改完再入库；前台仅提供 /ai 知识库问答，不开放写稿。依赖最新 main 分支的 ArticleService。",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 45678,
-      "sha256": "d783ae24e08e058bdf5effa4949964f24b7d35f76fec9f0254d745a7885e4c8a"
+      "size": 63645,
+      "sha256": "0c0625140fc75b5c4392e898e2c165e52483d16f4685ff8067c2f767d8e29bf2"
     },
     {
       "type": "plugin",
