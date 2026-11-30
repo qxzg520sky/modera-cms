@@ -1,8 +1,8 @@
 # 模块仓库（modules/）
 
-`modules/store/` 保存本站全部主题与插件的 zip 模块包。后台 **模块中心（/admin/module）** 会扫描这里的
-`*.zip`，可以直接「安装 / 安装并启用」。即使把 `themes/`、`plugins/` 下对应的目录删掉，模块包仍在，
-随时能从模块中心重新装回来。
+`modules/store/` 只保留默认主题和示例插件的 zip 模块包，避免克隆主程序时一次带走全部模块。其余插件和主题统一放在独立的 `market` 分支，由后台「应用市场」按需下载安装。
+
+后台 **模块中心（/admin/module）** 会扫描这里的 `*.zip`，可以直接「安装 / 安装并启用」。即使把 `themes/default`、`plugins/example` 删掉，模块包仍在，随时能从模块中心重新装回来。
 
 ## 目录
 
@@ -10,23 +10,10 @@
 modules/
 └── store/
     ├── theme-default.zip      # 默认企业主题
-    ├── theme-gangtie.zip      # 钢铁风企业主题
-    ├── theme-gangtie2.zip     # 工业橙企业主题
-    ├── theme-shiwei.zip       # 视维蓝企业模板
-    ├── theme-touzi.zip        # 投资集团模板
-    ├── theme-weike.zip        # 为科工业模板（当前启用）
-    ├── plugin-example.zip     # 示例插件
-    ├── plugin-cache.zip       # 缓存优化
-    ├── plugin-dbbackup.zip    # 数据库备份
-    ├── plugin-kefu.zip        # 在线客服
-    ├── plugin-member.zip      # 企业会员管理（会员/等级/余额/积分/业务员）
-    ├── plugin-shop.zip        # 企业商城（商品/库存/订单/售后/优惠券，调用会员插件）
-    ├── plugin-multilang.zip   # 多语言
-    ├── plugin-slider.zip      # 轮播广告
-    └── plugin-stats.zip       # 访问统计
+    └── plugin-example.zip     # 示例插件
 ```
 
-当前共 6 个主题包、9 个插件包，均为 2026-11-26 的完整代码快照。
+主仓库当前只保留 1 个默认主题包和 1 个示例插件包。应用市场、会员、商城、AI、客服、统计、备份、缓存等模块，以及其余企业主题与博客主题，都在 `market` 分支的 `catalog.json` 和 `plugins/`、`themes/` 目录中。
 
 ## 模块包结构
 
@@ -62,10 +49,10 @@ slider/                    # 插件
 
 ```powershell
 # 单个主题
-Compress-Archive -Path themes\touzi -DestinationPath modules\store\theme-touzi.zip -Force
+Compress-Archive -Path themes\default -DestinationPath modules\store\theme-default.zip -Force
 
 # 单个插件
-Compress-Archive -Path plugins\stats -DestinationPath modules\store\plugin-stats.zip -Force
+Compress-Archive -Path plugins\example -DestinationPath modules\store\plugin-example.zip -Force
 ```
 
 批量重打全部主题、插件：
