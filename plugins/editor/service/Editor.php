@@ -67,11 +67,13 @@ var E=window.wangEditor,ed=document.getElementById(__ED__),ta=document.getElemen
 if(!E||!ed||!ta)return;
 var editor=E.createEditor({selector:__ED_SEL__,html:ta.value||"<p><br></p>",config:{placeholder:"在这里写正文…",MENU_CONF:{uploadImage:{customUpload:function(file,insertFn){var f=new FormData();f.append("file",file);fetch("/admin/upload",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.errno===0&&j.data&&j.data.url){insertFn(j.data.url,j.data.alt||"",j.data.href||"")}else{alert((j&&j.message)||"图片上传失败")}}).catch(function(){alert("图片上传失败")})}}}}});
 E.createToolbar({editor:editor,selector:__TB_SEL__,config:{excludeKeys:["fullScreen"]}});
+window.ModeraEditor=window.ModeraEditor||{instances:{}};
+window.ModeraEditor.instances[__NAME__]={kind:"wangeditor",get:function(){return editor.getHtml()},set:function(html){html=html||"<p><br></p>";editor.setHtml(html);ta.value=html;}};
 if(ta.form){ta.form.addEventListener("submit",function(){ta.value=editor.getHtml()})}
 JS;
         $js = str_replace(
-            ['__ED__', '__TA__', '__ED_SEL__', '__TB_SEL__'],
-            [self::j($id . '_ed'), self::j($id . '_ta'), self::j('#' . $id . '_ed'), self::j('#' . $id . '_tb')],
+            ['__ED__', '__TA__', '__ED_SEL__', '__TB_SEL__', '__NAME__'],
+            [self::j($id . '_ed'), self::j($id . '_ta'), self::j('#' . $id . '_ed'), self::j('#' . $id . '_tb'), self::j($name)],
             $js
         );
 
@@ -130,11 +132,13 @@ var vd=new Vditor(mount,{
     }
   }
 });
+window.ModeraEditor=window.ModeraEditor||{instances:{}};
+window.ModeraEditor.instances[__NAME__]={kind:"vditor",get:function(){var m=vd.getValue();return (window.marked&&m)?marked.parse(m):m},set:function(html){var md=html||"";if(window.TurndownService&&/<[a-z][\s\S]*>/i.test(md)){try{md=new TurndownService({headingStyle:"atx",codeBlockStyle:"fenced",bulletListMarker:"-"}).turndown(md)}catch(e){}}vd.setValue(md);ta.value=html||"";}};
 if(ta.form){ta.form.addEventListener("submit",function(){var m=vd.getValue();ta.value=(window.marked&&m)?marked.parse(m):m})}
 JS;
         $js = str_replace(
-            ['__MOUNT__', '__TA__', '__HEIGHT__'],
-            [self::j($id . '_ed'), self::j($id . '_ta'), self::j($height)],
+            ['__MOUNT__', '__TA__', '__HEIGHT__', '__NAME__'],
+            [self::j($id . '_ed'), self::j($id . '_ta'), self::j($height), self::j($name)],
             $js
         );
 

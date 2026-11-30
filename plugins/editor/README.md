@@ -13,6 +13,25 @@ Modera CMS 后台编辑器切换插件，内置两种编辑器：
 
 > 本插件依赖核心 `rich_editor()` 的插件分发能力。若后台编辑器没有变化，请确认使用的是包含该分发逻辑的最新 Modera CMS 主程序；旧版本可在 `app/common.php` 的 `rich_editor()` 开头加入插件调用。
 
+## 编辑器实例 API
+
+1.0.1 起，每次渲染都会按字段名注册实例，非表单场景也能读写编辑器内容：
+
+```js
+// 写入 HTML（WangEditor 直接 setHtml，Vditor 先转 Markdown 再 setValue）
+window.ModeraEditor.instances.pContent.set('<h2>标题</h2><p>正文</p>');
+
+// 读取当前内容的 HTML
+var html = window.ModeraEditor.instances.pContent.get();
+```
+
+AI 插件后台的“正文预览”就是用这个 API：生成后写入，保存草稿时读取用户手动改过的最新 HTML。
+
+## 版本
+
+- `1.0.1`：新增 `window.ModeraEditor.instances[字段名]` 的 `get/set` API，AI 预览等非表单场景可直接读写正文
+- `1.0.0`：WangEditor / Vditor 双编辑器切换
+
 ## 兼容性
 
 - 内容字段仍保存 HTML，前台主题、文章详情页和单页模板无需改动。

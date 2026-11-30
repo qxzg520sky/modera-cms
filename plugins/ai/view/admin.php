@@ -268,8 +268,8 @@ foreach (($articles ?? []) as $a) {
         <textarea id="pSummary" style="min-height:70px"></textarea>
       </div>
       <div class="form-item">
-        <label>正文 HTML（可直接改）</label>
-        <textarea id="pContent" class="content-edit"></textarea>
+        <label>正文（系统编辑器，可直接改）</label>
+        <?= rich_editor('pContent', '', '360px') ?>
       </div>
       <div class="form-row">
         <div class="form-item">
@@ -485,11 +485,27 @@ foreach (($articles ?? []) as $a) {
   actionSel.addEventListener('change', syncAction);
   syncAction();
 
+  var contentEditor = document.querySelector('textarea[name="pContent"]');
+  function setContent(html) {
+    html = html || '';
+    if (window.ModeraEditor && window.ModeraEditor.instances && window.ModeraEditor.instances.pContent) {
+      window.ModeraEditor.instances.pContent.set(html);
+      return;
+    }
+    if (contentEditor) { contentEditor.value = html; }
+  }
+  function getContent() {
+    if (window.ModeraEditor && window.ModeraEditor.instances && window.ModeraEditor.instances.pContent) {
+      return window.ModeraEditor.instances.pContent.get();
+    }
+    return contentEditor ? contentEditor.value : '';
+  }
+
   var result = $('resultCard');
   function fillPreview(d, saved) {
     $('pTitle').value = d.title || '';
     $('pSummary').value = d.summary || '';
-    $('pContent').value = d.content_html || '';
+    setContent(d.content_html || '');
     $('pSeoTitle').value = d.seo_title || '';
     $('pSeoKeywords').value = d.seo_keywords || '';
     $('pSeoDesc').value = d.seo_description || '';
@@ -570,7 +586,7 @@ foreach (($articles ?? []) as $a) {
     body.set('category_id', $('pCat').value || '0');
     body.set('title', $('pTitle').value);
     body.set('summary', $('pSummary').value);
-    body.set('content', $('pContent').value);
+    body.set('content', getContent());
     body.set('seo_title', $('pSeoTitle').value);
     body.set('seo_keywords', $('pSeoKeywords').value);
     body.set('seo_description', $('pSeoDesc').value);

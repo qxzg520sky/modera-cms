@@ -93,7 +93,14 @@ class Admin extends Base
         ];
 
         $source = null;
-        $sourceFile = $this->request->file('source_file');
+        $sourceFile = null;
+        if (!empty($_FILES['source_file']) && (int) ($_FILES['source_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $sourceFile = $this->request->file('source_file');
+            } catch (\Throwable $e) {
+                return json(['code' => 1, 'msg' => '资料读取失败：' . $e->getMessage()]);
+            }
+        }
         if ($sourceFile) {
             try {
                 $source = SourceFile::extract($sourceFile);

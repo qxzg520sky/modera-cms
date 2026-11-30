@@ -1,6 +1,6 @@
 {
     "title": "AI 写作与知识库",
-    "version": "1.1.0",
+    "version": "1.1.1",
     "author": "Modera",
     "description": "后台接入 Ollama 或 OpenAI 兼容模型，支持上传 txt/Word/Excel/PPT 资料后按资料写作并复用 CMS 文章服务入库；前台仅提供面向访客的站内知识库问答，不开放写稿。",
     "admin_menu": [

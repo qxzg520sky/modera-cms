@@ -80,7 +80,7 @@ class Config
             Db::name('plugin')->insert([
                 'name'        => self::NAME,
                 'title'       => 'AI 写作与知识库',
-                'version'     => '1.1.0',
+                'version'     => '1.1.1',
                 'author'      => 'Modera',
                 'description' => '前台站内问答，后台支持上传 txt / Word / Excel / PPT 资料写作',
                 'enabled'     => 0,

@@ -366,6 +366,8 @@ if (!function_exists('rich_editor')) {
             . 'if(!E||!ed||!ta)return;'
             . 'var editor=E.createEditor({selector:"#' . $id . '_ed",html:ta.value||"<p><br></p>",config:{placeholder:"在这里写正文…",MENU_CONF:{uploadImage:{customUpload:function(file,insertFn){var f=new FormData();f.append("file",file);fetch("/admin/upload",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.errno===0&&j.data&&j.data.url){insertFn(j.data.url,j.data.alt||"",j.data.href||"")}else{alert((j&&j.message)||"图片上传失败")}}).catch(function(){alert("图片上传失败")})}}}}});'
             . 'E.createToolbar({editor:editor,selector:"#' . $id . '_tb",config:{excludeKeys:["fullScreen"]}});'
+            . 'window.ModeraEditor=window.ModeraEditor||{instances:{}};'
+            . 'window.ModeraEditor.instances[' . json_encode($name, JSON_UNESCAPED_UNICODE) . ']={kind:"wangeditor",get:function(){return editor.getHtml()},set:function(html){html=html||"<p><br></p>";editor.setHtml(html);ta.value=html;}};'
             . 'if(ta.form){ta.form.addEventListener("submit",function(){ta.value=editor.getHtml()})}';
 
         return $out . '<script>(function(){' . $js . '})();</script>';
