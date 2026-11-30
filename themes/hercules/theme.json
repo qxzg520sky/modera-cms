@@ -1,0 +1,8 @@
+{
+  "name": "hercules",
+  "title": "赫拉克勒斯健身模板",
+  "version": "1.0.0",
+  "author": "Modera CMS",
+  "description": "仿 temp-jianshenfang1 的健身房模板：深海军蓝与燃橙配色、巨幅训练首屏、四大训练项目、课程表、教练团队、会员价格、学员评价和健身日志。支持中英文切换、手机端抽屉导航，前台客服、AI、会员与商城插件均保留。",
+  "screenshot": "themes/hercules/screenshot.png"
+}
