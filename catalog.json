@@ -306,6 +306,30 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-weijing.zip",
       "size": 2871715,
       "sha256": "1a2bc91aff4491bbb04aa8b39429a6ea8cced4b06fcc9cdcd89adcdaf8d13735"
+    },
+    {
+      "type": "theme",
+      "name": "hercules",
+      "title": "赫拉克勒斯健身模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "仿 temp-jianshenfang1 的健身房主题：深海军蓝与燃橙配色、巨幅举铁首屏、四列训练项目、深色 About 拼贴、课程卡与周课表、教练团队、三档会员价格、橙色评价团与四栏页脚。含首页、栏目、文章、单页与中英文，PC 与手机共用模板；手机端隐藏会员浮条并收进抽屉，兼容客服、AI、会员与商城入口。",
+      "file": "themes/theme-hercules.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-hercules.zip",
+      "size": 2334275,
+      "sha256": "8dc68cebc146b2840a621dca2daf171e35784936124cff652f2206c341f5cef4"
+    },
+    {
+      "type": "theme",
+      "name": "forge",
+      "title": "FORGE 锻造健身模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "原创健身房主题：黑、暖白与酸性荧光绿，Archivo Black 粗野主义大字、斜切跑马灯、bento 训练项目网格、四步训练体系、编号教练墙、极简周课表、对比式会员价格与编辑式日志。含首页、栏目、文章、单页与中英文，PC 与手机共用模板；手机端全屏抽屉、横向课程卡，兼容客服、AI、会员与商城入口。",
+      "file": "themes/theme-forge.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-forge.zip",
+      "size": 1622624,
+      "sha256": "0d842185165535622761d45badcc5ceaf12cb0cd0d1376056801973f2bcd5ef8"
     }
   ]
 }
