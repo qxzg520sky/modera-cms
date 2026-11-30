@@ -8,13 +8,13 @@
       "type": "plugin",
       "name": "ai",
       "title": "AI 写作与知识库",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Modera",
-      "description": "接入本机 Ollama 或任意 OpenAI 兼容大模型：后台支持上传 txt / Word / Excel / PPT 资料，提取正文后按资料生成文章、产品介绍与润色摘要；前台仅提供 /ai 站内知识库问答，不开放写稿。依赖最新 main 分支的 ArticleService。",
+      "description": "接入本机 Ollama 或任意 OpenAI 兼容大模型：后台支持上传 txt / Word / Excel / PPT 资料，提取正文后按资料生成文章、产品介绍与润色摘要；生成结果的正文预览直接使用系统富文本编辑器，可在编辑器里改完再入库；前台仅提供 /ai 站内知识库问答，不开放写稿。依赖最新 main 分支的 ArticleService。",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 44262,
-      "sha256": "414ce565769881dafc5f5713ab148453831ec70ff7a913250ff6f04df6cb5451"
+      "size": 45678,
+      "sha256": "d783ae24e08e058bdf5effa4949964f24b7d35f76fec9f0254d745a7885e4c8a"
     },
     {
       "type": "plugin",
@@ -119,13 +119,13 @@
       "type": "plugin",
       "name": "editor",
       "title": "编辑器切换",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Modera CMS",
-      "description": "后台一键切换 WangEditor 富文本编辑器（默认）与 Vditor Markdown 编辑器，文章与单页编辑页同步生效；Vditor 内容用 Turndown / marked 在 HTML 与 Markdown 之间转换，入库仍是 HTML，前台模板无需改动。需要主程序 rich_editor 支持插件分发（最新 main 已内置）。",
+      "description": "后台一键切换 WangEditor 富文本编辑器（默认）与 Vditor Markdown 编辑器，文章与单页编辑页同步生效；1.0.1 起提供 window.ModeraEditor.instances[字段名] 的 get/set API，AI 预览等非表单场景也能读写正文；Vditor 内容用 Turndown / marked 在 HTML 与 Markdown 之间转换，入库仍是 HTML，前台模板无需改动。需要主程序 rich_editor 支持插件分发（最新 main 已内置）。",
       "file": "plugins/plugin-editor.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-editor.zip",
-      "size": 1677974,
-      "sha256": "67d22c4b6e933b8a5feeb0b669a1b083732b45f7ec36862dca959b2032cd56f4"
+      "size": 1678590,
+      "sha256": "30d96e494f06eed882c0912ad0a275e88a4d79430e8498387e92fdb76933ea2b"
     },
     {
       "type": "theme",
