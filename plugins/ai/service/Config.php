@@ -32,6 +32,8 @@ class Config
             'front_enabled' => '1',
             'rate_limit'    => '15',
             'log_enabled'   => '1',
+            'schedule_token'=> '',
+            'schedule_auto' => '1',
         ];
     }
 
@@ -80,9 +82,9 @@ class Config
             Db::name('plugin')->insert([
                 'name'        => self::NAME,
                 'title'       => 'AI 写作与知识库',
-                'version'     => '1.1.1',
+                'version'     => '1.2.0',
                 'author'      => 'Modera',
-                'description' => '前台站内问答，后台支持上传 txt / Word / Excel / PPT 资料写作',
+                'description' => '后台接入 Ollama 或 OpenAI 兼容模型，支持单篇写作、单文档批量拆分多篇文章（草稿/发布/定时发布）与站内知识库检索；前台仅提供面向访客的问答。',
                 'enabled'     => 0,
                 'config'      => json_encode($new, JSON_UNESCAPED_UNICODE),
             ]);
@@ -119,9 +121,10 @@ class Config
         $cfg['max_tokens'] = (string) max(128, min(8192, (int) ($cfg['max_tokens'] ?? 2048)));
         $cfg['kb_limit'] = (string) max(1, min(12, (int) ($cfg['kb_limit'] ?? 5)));
         $cfg['rate_limit'] = (string) max(0, min(200, (int) ($cfg['rate_limit'] ?? 15)));
-        foreach (['kb_enabled', 'kb_write', 'front_enabled', 'log_enabled'] as $flag) {
+        foreach (['kb_enabled', 'kb_write', 'front_enabled', 'log_enabled', 'schedule_auto'] as $flag) {
             $cfg[$flag] = ((string) ($cfg[$flag] ?? '1')) === '0' ? '0' : '1';
         }
+        $cfg['schedule_token'] = trim((string) ($cfg['schedule_token'] ?? ''));
         $cfg['system_prompt'] = trim((string) ($cfg['system_prompt'] ?? ''));
         $cfg['kb_categories'] = trim((string) ($cfg['kb_categories'] ?? ''));
         return $cfg;

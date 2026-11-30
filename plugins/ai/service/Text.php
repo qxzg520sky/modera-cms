@@ -36,6 +36,14 @@ class Text
         $text = preg_replace('/^```[a-zA-Z]*\s*/', '', $text) ?? $text;
         $text = preg_replace('/\s*```$/', '', $text) ?? $text;
 
+        // 模型有时会把 HTML 当成文本转义成 &lt;p&gt;，先还原一次再判断，避免二次转义。
+        if (preg_match('/&lt;(p|h[1-6]|ul|ol|li|div|strong|em|br|table)\b/i', $text)) {
+            $decoded = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (preg_match('/<(p|h[1-6]|ul|ol|li|div|strong|em|br|table)\b/i', $decoded)) {
+                $text = $decoded;
+            }
+        }
+
         // 已经像 HTML 的内容：只做安全清洗
         if (preg_match('/<(p|h[1-6]|ul|ol|li|div|strong|em|br|table)\b/i', $text)) {
             return self::sanitize($text);

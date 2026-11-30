@@ -1,6 +1,8 @@
 <?php
-// AI 插件启用时执行：建立调用日志表（已存在则跳过）
+// AI 插件启用时执行：建立调用日志、批量写作与定时发布表（已存在则跳过）
 use think\facade\Db;
+
+require_once __DIR__ . '/service/Batch.php';
 
 $table = Db::name('ai_log')->getTable();
 Db::execute("CREATE TABLE IF NOT EXISTS `{$table}` (
@@ -19,6 +21,8 @@ Db::execute("CREATE TABLE IF NOT EXISTS `{$table}` (
   KEY `create_time` (`create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='AI 插件调用日志'");
 
+\plugins\ai\service\Batch::ensureTables();
+
 @unlink(root_path() . 'runtime/ai_kb.json');
 
-return ['AI 插件已启用：调用日志表就绪'];
+return ['AI 插件已启用：调用日志、批量写作和定时发布表已就绪'];

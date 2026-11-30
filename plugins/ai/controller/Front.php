@@ -8,6 +8,7 @@ use plugins\ai\service\Config;
 use plugins\ai\service\Knowledge;
 use plugins\ai\service\Llm;
 use plugins\ai\service\RateLimit;
+use plugins\ai\service\Schedule;
 
 class Front
 {
@@ -90,6 +91,21 @@ class Front
             'model'     => $ret['model'],
             'remaining' => $rl['remaining'],
         ]);
+    }
+
+    /** 给系统 cron 调用的定时发布入口，凭 token 访问 */
+    public function cron()
+    {
+        $token = trim((string) request()->get('token', ''));
+        if ($token === '' || !hash_equals(Schedule::token(), $token)) {
+            return json(['ok' => false, 'error' => 'token 不正确'], 403);
+        }
+        try {
+            $ret = Schedule::runDue(20);
+            return json(['ok' => true, 'time' => date('Y-m-d H:i:s')] + $ret);
+        } catch (\Throwable $e) {
+            return json(['ok' => false, 'error' => $e->getMessage()], 500);
+        }
     }
 
     private function isPost(): bool

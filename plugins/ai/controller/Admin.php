@@ -6,11 +6,13 @@ namespace plugins\ai\controller;
 use app\controller\admin\Base;
 use app\service\PluginManager;
 use app\service\View;
+use plugins\ai\service\Batch;
 use plugins\ai\service\Config;
 use plugins\ai\service\Generator;
 use plugins\ai\service\Knowledge;
 use plugins\ai\service\Llm;
 use plugins\ai\service\Logger;
+use plugins\ai\service\Schedule;
 use plugins\ai\service\SourceFile;
 use think\facade\Db;
 
@@ -27,6 +29,16 @@ class Admin extends Base
             session('ai_flash', null);
         }
 
+        Batch::ensureTables();
+        $autoRun = null;
+        if (Config::bool('schedule_auto')) {
+            try {
+                $autoRun = Schedule::runDue(3);
+            } catch (\Throwable $e) {
+                $autoRun = ['ok' => false, 'error' => $e->getMessage(), 'published' => 0];
+            }
+        }
+
         return View::fetch(__DIR__ . '/../view/admin.php', [
             'meta'       => $meta,
             'cfg'        => $cfg,
@@ -36,6 +48,10 @@ class Admin extends Base
             'logs'       => Logger::recent(20),
             'actions'    => Generator::ACTIONS,
             'flash'      => $flash,
+            'batches'    => Batch::listBatches(12),
+            'schedules'  => Schedule::listSchedules(20),
+            'cronUrl'    => Schedule::cronUrl((string) $this->request->domain()),
+            'autoRun'    => $autoRun,
             'admin'      => $this->admin,
             'active'     => 'plugin-' . md5(self::PAGE),
             'pageTitle'  => 'AI 写作与知识库',
@@ -180,6 +196,141 @@ class Admin extends Base
             'url'  => '/admin/article/edit?id=' . $ret['id'],
             'view' => '/a/' . $ret['id'],
         ]);
+    }
+
+    public function batchCreate()
+    {
+        if (!$this->request->isPost()) {
+            return json(['code' => 1, 'msg' => '请求方式错误']);
+        }
+
+        $sourceText = '';
+        $sourceName = '粘贴资料';
+        $sourceMeta = null;
+
+        try {
+            if (!empty($_FILES['source_file']) && (int) ($_FILES['source_file']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                $source = SourceFile::extract($this->request->file('source_file'));
+                $sourceText = (string) $source['text'];
+                $sourceName = (string) $source['name'];
+                $sourceMeta = $source;
+            } else {
+                $sourceText = trim((string) $this->request->post('source_text', ''));
+                $sourceName = trim((string) $this->request->post('source_name', '')) ?: '粘贴资料';
+                if ($sourceText !== '') {
+                    $sourceMeta = [
+                        'name' => $sourceName,
+                        'ext' => 'txt',
+                        'chars' => mb_strlen($sourceText),
+                        'used_chars' => mb_strlen($sourceText),
+                        'truncated' => false,
+                    ];
+                }
+            }
+        } catch (\Throwable $e) {
+            return json(['code' => 1, 'msg' => '资料读取失败：' . $e->getMessage()]);
+        }
+
+        try {
+            $ret = Batch::create([
+                'name'          => (string) $this->request->post('name', ''),
+                'count'         => (int) $this->request->post('count', 0),
+                'angles'        => (string) $this->request->post('angles', ''),
+                'tone'          => (string) $this->request->post('tone', '专业可信'),
+                'length'        => (string) $this->request->post('length', 'medium'),
+                'keywords'      => (string) $this->request->post('keywords', ''),
+                'instruction'   => (string) $this->request->post('instruction', ''),
+                'model'         => (string) $this->request->post('model', ''),
+                'temperature'   => (string) $this->request->post('temperature', ''),
+                'publish_mode'  => (string) $this->request->post('publish_mode', 'draft'),
+            ], $sourceText, $sourceName, (int) $this->request->post('category_id', 0), (int) ($this->admin['id'] ?? 0));
+
+            return json([
+                'code'   => 0,
+                'msg'    => '批次已创建，开始逐篇生成',
+                'batch'  => $ret['batch'],
+                'items'  => $ret['items'],
+                'source' => $sourceMeta,
+            ]);
+        } catch (\Throwable $e) {
+            return json(['code' => 1, 'msg' => $e->getMessage()]);
+        }
+    }
+
+    public function batchNext()
+    {
+        if (!$this->request->isPost()) {
+            return json(['code' => 1, 'msg' => '请求方式错误']);
+        }
+        $batchId = (int) $this->request->post('batch_id', 0);
+        if ($batchId <= 0) {
+            return json(['code' => 1, 'msg' => '缺少批次 ID']);
+        }
+
+        try {
+            $ret = Batch::next($batchId, (string) ($this->admin['nickname'] ?? $this->admin['username'] ?? '管理员'));
+            return json(array_merge(['code' => 0, 'msg' => $ret['done'] ? '本批次已生成完毕' : '已生成一篇'], $ret));
+        } catch (\Throwable $e) {
+            return json(['code' => 1, 'msg' => $e->getMessage()]);
+        }
+    }
+
+    public function batchDetail()
+    {
+        if (!$this->request->isPost()) {
+            return json(['code' => 1, 'msg' => '请求方式错误']);
+        }
+        $batchId = (int) $this->request->post('batch_id', 0);
+        try {
+            $ret = Batch::detail($batchId);
+            return json(['code' => 0, 'batch' => $ret['batch'], 'items' => $ret['items']]);
+        } catch (\Throwable $e) {
+            return json(['code' => 1, 'msg' => $e->getMessage()]);
+        }
+    }
+
+    public function scheduleCreate()
+    {
+        if (!$this->request->isPost()) {
+            return json(['code' => 1, 'msg' => '请求方式错误']);
+        }
+        try {
+            $row = Schedule::create(
+                (int) $this->request->post('batch_id', 0),
+                (string) $this->request->post('start_at', ''),
+                (int) $this->request->post('interval_minutes', 1440),
+                (int) $this->request->post('per_run', 1)
+            );
+            return json(['code' => 0, 'msg' => '发布计划已创建', 'schedule' => $row]);
+        } catch (\Throwable $e) {
+            return json(['code' => 1, 'msg' => $e->getMessage()]);
+        }
+    }
+
+    public function scheduleToggle()
+    {
+        if (!$this->request->isPost()) {
+            return json(['code' => 1, 'msg' => '请求方式错误']);
+        }
+        try {
+            $row = Schedule::toggle((int) $this->request->post('id', 0), (int) $this->request->post('enabled', 1) === 1);
+            return json(['code' => 0, 'msg' => $row['enabled'] ? '计划已启用' : '计划已暂停', 'schedule' => $row]);
+        } catch (\Throwable $e) {
+            return json(['code' => 1, 'msg' => $e->getMessage()]);
+        }
+    }
+
+    public function scheduleRun()
+    {
+        if (!$this->request->isPost()) {
+            return json(['code' => 1, 'msg' => '请求方式错误']);
+        }
+        try {
+            $ret = Schedule::runDue(20);
+            return json(['code' => 0, 'msg' => '到期计划已处理，发布 ' . (int) $ret['published'] . ' 篇', 'result' => $ret]);
+        } catch (\Throwable $e) {
+            return json(['code' => 1, 'msg' => $e->getMessage()]);
+        }
     }
 
     public function rebuild()

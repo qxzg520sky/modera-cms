@@ -86,6 +86,10 @@ class Generator
         $length = trim((string) ($input['length'] ?? 'medium'));
         $mode = (string) ($input['mode'] ?? 'polish');
         $instruction = trim((string) ($input['instruction'] ?? ''));
+        $batchIndex = (int) ($input['batch_index'] ?? 0);
+        $batchTotal = (int) ($input['batch_total'] ?? 0);
+        $batchAngles = is_array($input['batch_angles'] ?? null) ? $input['batch_angles'] : [];
+        $batchSource = trim((string) ($input['batch_source'] ?? ''));
 
         $kbChunks = [];
         if (Config::bool('kb_enabled') && Config::bool('kb_write', false) && in_array($action, ['article', 'product'], true)) {
@@ -119,6 +123,10 @@ class Generator
             'source_file_name' => $sourceFileName,
             'context'      => $kbChunks ? Knowledge::context($kbChunks) : '',
             'site'         => (string) setting('site_name', '本站'),
+            'batch_index'  => $batchIndex,
+            'batch_total'  => $batchTotal,
+            'batch_angles' => $batchAngles,
+            'batch_source' => $batchSource,
         ]);
 
         $messages = [
@@ -272,6 +280,17 @@ class Generator
                 . $fileBlock;
         }
 
+        $batchTotal = (int) ($v['batch_total'] ?? 0);
+        $batchBlock = '';
+        if ($batchTotal > 0) {
+            $others = array_values(array_filter(array_map('strval', (array) ($v['batch_angles'] ?? [])), fn($x) => trim($x) !== ''));
+            $batchBlock = "\n【同批次拆分写作规则】\n"
+                . '同一份资料《' . (string) ($v['batch_source'] ?? '未命名资料') . '》正在拆分为 ' . $batchTotal . ' 篇文章，本篇是第 ' . (int) ($v['batch_index'] ?? 1) . ' 篇。' . "\n"
+                . '本篇唯一角度：' . (string) ($v['topic'] ?? '') . '。只写这个角度，不要写成资料综述。' . "\n"
+                . ($others ? '同批次其它文章角度：' . implode('、', $others) . '；不要重复这些角度，也不要复用它们的标题、开头和段落。' . "\n" : '')
+                . "每篇必须独立成立、开头不同、结构不同；资料不足以支撑这个角度时宁可写短，也不要编造数字和案例。\n";
+        }
+
         return '请为本站写一篇可直接发布的文章。' . $jsonSpec . "\n"
             . '主题：' . $v['topic'] . "\n"
             . '所属栏目：' . ($v['category'] !== '' ? $v['category'] : '未指定') . "\n"
@@ -280,7 +299,8 @@ class Generator
             . '硬性要求：全文必须围绕“' . $v['topic'] . '”；资料只能补充事实，不得把资料里的其他产品/案例改写成文章主体；资料不足时不要编具体参数。' . "\n"
             . '结构：开头直接进入问题；正文使用 h2/p/ul 标签，2-4 个小节；结尾给出可执行建议，不要写“综上所述”。' . "\n"
             . $fileBlock
-            . $contextBlock;
+            . $contextBlock
+            . $batchBlock;
     }
 
     /** 兼容严格 JSON、代码围栏 JSON、字段被换行破坏的 JSON */

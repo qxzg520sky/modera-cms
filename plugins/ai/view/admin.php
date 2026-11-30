@@ -2,6 +2,10 @@
 $cfg = $cfg ?? [];
 $kb = $kb ?? [];
 $logs = $logs ?? [];
+$batches = $batches ?? [];
+$schedules = $schedules ?? [];
+$autoRun = $autoRun ?? null;
+$cronUrl = $cronUrl ?? '';
 $articleOptions = [];
 foreach (($articles ?? []) as $a) {
     $articleOptions[(int) $a['id']] = (string) $a['title'];
@@ -16,6 +20,10 @@ foreach (($articles ?? []) as $a) {
 @media(max-width:1080px){.ai-grid{grid-template-columns:1fr}}
 .ai-panel{display:none}
 .ai-panel.on{display:block}
+/* 后台全局样式把 .card-body form 设成 inline-flex，会把多字段表单挤成一排，这里改回块级 */
+.ai-panel .card-body form{display:block}
+.ai-panel .form-row{display:flex}
+@media(max-width:760px){.ai-panel .form-row{display:block}}
 #genForm,.ai-settings-form{display:block!important}
 .ai-status{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
 @media(max-width:760px){.ai-status{grid-template-columns:1fr}}
@@ -41,6 +49,38 @@ foreach (($articles ?? []) as $a) {
 .ai-source{display:none;margin-top:8px;padding:9px 11px;border-radius:8px;background:#f0f7ff;border:1px solid #d6e7fb;color:#315b86;font-size:12px;line-height:1.7;word-break:break-all}
 .ai-source.on{display:block}
 .ai-upload-tip{font-size:12px;color:#6b7280;line-height:1.8;margin-top:6px}
+.ai-warn{background:#fff8e8;border:1px solid #f0d49a;border-left:4px solid #d99a1b;border-radius:9px;padding:12px 14px;font-size:12px;line-height:1.8;color:#6b4b13}
+.ai-warn b{color:#8a5400}
+.ai-danger{border-left-color:#c0392b;background:#fdf0ee;border-color:#efc8c2;color:#752b23}
+.ai-batch-table{width:100%;border-collapse:collapse;font-size:12px}
+.ai-batch-table th{text-align:left;color:#6b7280;font-weight:600;background:#f8fafc;padding:9px 10px;border-bottom:1px solid #e8edf3;white-space:nowrap}
+.ai-batch-table td{padding:10px;border-bottom:1px solid #eef2f6;vertical-align:top}
+.ai-batch-table tr:last-child td{border-bottom:0}
+.ai-batch-table .muted{color:#8a949e}
+.ai-batch-title{font-weight:600;color:#1d2935}
+.ai-batch-sub{font-size:11px;color:#8a949e;margin-top:3px;word-break:break-all}
+.ai-chip{display:inline-block;padding:2px 8px;border-radius:99px;font-size:10px;background:#eef2f6;color:#586575;white-space:nowrap}
+.ai-chip.ok{background:#e7f5ec;color:#14724a}
+.ai-chip.warn{background:#fff3d9;color:#8a5400}
+.ai-chip.err{background:#fdeceb;color:#a12318}
+.ai-chip.blue{background:#e9f0ff;color:#244fa3}
+.ai-progress{height:8px;border-radius:99px;background:#e9eef4;overflow:hidden;margin-top:8px}
+.ai-progress>span{display:block;height:100%;background:#2f6fd0;transition:width .25s}
+.ai-batch-list{max-height:420px;overflow:auto}
+.ai-batch-row{display:grid;grid-template-columns:38px 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #eef2f6}
+.ai-batch-row:last-child{border-bottom:0}
+.ai-batch-row .no{font-size:11px;color:#8a949e;font-family:ui-monospace,Consolas,monospace}
+.ai-batch-row .title{font-size:12px;color:#1d2935;line-height:1.5}
+.ai-batch-row .meta{font-size:10px;color:#8a949e;margin-top:3px}
+.ai-batch-row .ops{display:flex;gap:6px;align-items:center;white-space:nowrap}
+.ai-mini-btn{border:1px solid #d8dee6;background:#fff;border-radius:6px;padding:4px 8px;font-size:11px;color:#315b86;cursor:pointer}
+.ai-mini-btn:hover{background:#f5f8fb}
+.ai-mini-btn.dark{background:#14212b;color:#fff;border-color:#14212b}
+.ai-mini-btn:disabled{opacity:.45;cursor:not-allowed}
+.ai-cron{font-family:ui-monospace,Consolas,monospace;font-size:11px;word-break:break-all;background:#f7f9fc;border:1px solid #e5e9ee;border-radius:8px;padding:9px 10px;color:#315b86}
+.ai-sched-form{display:grid;grid-template-columns:1.4fr .9fr .9fr .9fr auto;gap:10px;align-items:end}
+@media(max-width:900px){.ai-sched-form{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.ai-sched-form{grid-template-columns:1fr}.ai-batch-row{grid-template-columns:28px 1fr}.ai-batch-row .ops{grid-column:1/-1;justify-content:flex-end}}
 </style>
 
 <?php if (!empty($flash)): ?>
@@ -67,6 +107,8 @@ foreach (($articles ?? []) as $a) {
 
 <div class="ai-tabs">
     <button class="ai-tab on" type="button" data-panel="work">智能写作</button>
+    <button class="ai-tab" type="button" data-panel="batch">批量生成</button>
+    <button class="ai-tab" type="button" data-panel="schedule">发布计划</button>
     <button class="ai-tab" type="button" data-panel="settings">模型设置</button>
     <button class="ai-tab" type="button" data-panel="kb">知识库</button>
     <button class="ai-tab" type="button" data-panel="logs">调用日志</button>
@@ -293,6 +335,275 @@ foreach (($articles ?? []) as $a) {
   </div>
 </section>
 
+<!-- 批量生成 -->
+<section class="ai-panel" id="panel-batch">
+  <?php if ($autoRun && ((int) ($autoRun['published'] ?? 0) > 0)): ?>
+  <div class="alert alert-ok">打开后台时补跑了到期发布计划，已发布 <?= (int) $autoRun['published'] ?> 篇。</div>
+  <?php endif; ?>
+
+  <div class="ai-grid">
+    <div class="card">
+      <div class="card-head"><span>一份资料，拆成一组文章</span><span style="font-size:12px;color:#8a949e">每篇单独保存、可溯源</span></div>
+      <div class="card-body">
+        <form id="batchForm" enctype="multipart/form-data">
+          <div class="form-row">
+            <div class="form-item">
+              <label>批次名称（可留空）</label>
+              <input type="text" name="name" placeholder="例如：智能视觉检测 PPT · 11 月内容组">
+            </div>
+            <div class="form-item">
+              <label>目标栏目</label>
+              <select name="category_id">
+                <?php foreach ($categories as $cat): ?>
+                <option value="<?= (int) $cat['id'] ?>"><?= e($cat['name']) ?></option>
+                <?php endforeach; ?>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-item">
+            <label>来源资料（推荐上传 txt / Word / Excel / PPT）</label>
+            <input type="file" name="source_file" id="batchSourceFile" accept=".txt,.md,.csv,.docx,.xlsx,.pptx">
+            <div class="ai-upload-tip">支持 .txt、.md、.csv、.docx、.xlsx、.pptx，单个不超过 20MB。上传后会自动提取文字，整批文章都从这份资料取材。</div>
+          </div>
+          <div class="form-item">
+            <label>或粘贴资料正文（与文件二选一）</label>
+            <textarea name="source_text" id="batchSourceText" style="min-height:130px" placeholder="可以直接粘贴会议记录、产品介绍、方案文档正文。"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-item">
+              <label>生成篇数（1-20，建议 3-6）</label>
+              <input type="number" name="count" id="batchCount" value="4" min="1" max="20">
+            </div>
+            <div class="form-item">
+              <label>生成后状态</label>
+              <select name="publish_mode">
+                <option value="draft" selected>全部进草稿（推荐，先校对）</option>
+                <option value="publish">生成后直接发布</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-item">
+            <label>文章角度（每行一个；留空则自动分配）</label>
+            <textarea name="angles" style="min-height:110px" placeholder="例如：&#10;行业趋势&#10;产品选型指南&#10;典型应用场景&#10;常见问题与避坑"></textarea>
+            <div class="ai-upload-tip">同一个角度容易写出重复内容。建议手动写出 3-6 个互不重叠的角度，AI 会按角度分别写。</div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-item">
+              <label>语气</label>
+              <select name="tone">
+                <option value="专业可信">专业可信</option>
+                <option value="务实简洁">务实简洁</option>
+                <option value="亲和自然">亲和自然</option>
+                <option value="营销转化">营销转化</option>
+              </select>
+            </div>
+            <div class="form-item">
+              <label>单篇篇幅</label>
+              <select name="length">
+                <option value="short">短篇（约 500 字）</option>
+                <option value="medium" selected>中篇（约 900 字）</option>
+                <option value="long">长篇（约 1500 字）</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-item">
+              <label>关键词（逗号分隔，可留空）</label>
+              <input type="text" name="keywords" placeholder="视觉检测, 在线质检, 缺陷识别">
+            </div>
+            <div class="form-item">
+              <label>额外要求（可留空）</label>
+              <input type="text" name="instruction" placeholder="例如：每篇都要有可执行清单，不要编造案例数字">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-item">
+              <label>模型覆盖（留空用默认）</label>
+              <input type="text" name="model" placeholder="<?= e($cfg['model']) ?>">
+            </div>
+            <div class="form-item">
+              <label>温度（可留空）</label>
+              <input type="number" step="0.1" min="0" max="1.5" name="temperature" placeholder="<?= e($cfg['temperature']) ?>">
+            </div>
+          </div>
+
+          <div class="ai-warn ai-danger">
+            <b>先提醒一句：同一份资料拆太多，质量会明显下降。</b><br>
+            一份 PPT 通常只够支撑 3-6 个真正不同的角度。拆成十几二十篇时，标题、开头和段落会高度相似，读者和搜索引擎都会认为是低质重复内容。默认全部进草稿，就是为了让你逐篇删改；不建议长期用“直接发布 + 高频定时发布”堆量。
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-primary" type="submit" id="batchStartBtn">创建批次并开始生成</button>
+            <button class="btn" type="button" id="batchStopBtn" style="display:none">停止生成</button>
+            <span class="ai-badge" id="batchBadge">等待创建</span>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <aside>
+      <div class="card">
+        <div class="card-head"><span>溯源与质量规则</span></div>
+        <div class="card-body ai-tip">
+          <b>每篇文章都有来源</b><br>
+          批次记录来源文件名、来源正文、内容哈希和生成篇数；每篇文章项记录“第几篇 / 什么角度 / 文章 ID”，后续在文章管理里编辑也不会丢来源。<br><br>
+          <b>不会一次性占满请求</b><br>
+          后台按顺序逐篇调用模型，每生成一篇就单独入库；浏览器显示进度，失败的那篇会记录原因，不影响其它篇。<br><br>
+          <b>质量底线</b><br>
+          同批文章按不同角度写，提示词会明确禁止复用其它篇的标题、开头和段落。正文过短的文章会标记“内容偏薄”，方便你优先处理。
+        </div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <div class="card-head"><span>推荐节奏</span></div>
+        <div class="card-body ai-tip">
+          一份资料 → 3-6 篇草稿 → 人工删掉重复段 → 每周发 2-3 篇。<br><br>
+          不建议：一份 PPT → 20 篇 → 每天自动发 5 篇。这样短期看似“内容很多”，长期会把站点做成低质量内容库。
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="card ai-result" id="batchRunCard">
+    <div class="card-head"><span id="batchRunTitle">批次进度</span><span class="ai-badge" id="batchRunBadge"></span></div>
+    <div class="card-body">
+      <div style="font-size:12px;color:#586575" id="batchRunMeta">—</div>
+      <div class="ai-progress"><span id="batchProgressBar" style="width:0%"></span></div>
+      <div class="ai-batch-list" id="batchRunList" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-head"><span>最近批次</span><span style="font-size:12px;color:#8a949e">按来源资料归档，点开可查看每篇文章</span></div>
+    <div class="card-body" style="padding:0;overflow:auto">
+      <?php if (!$batches): ?>
+      <div style="padding:18px;color:#8a949e;font-size:13px">还没有批次。上传一份资料，设置篇数和角度即可开始。</div>
+      <?php else: ?>
+      <table class="ai-batch-table">
+        <thead><tr><th>批次</th><th>来源资料</th><th>进度</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+        <?php foreach ($batches as $b): ?>
+          <?php
+            $statusMap = ['pending' => ['待生成','warn'], 'running' => ['生成中','blue'], 'finished' => ['已完成','ok'], 'cancelled' => ['已停止','err']];
+            $st = $statusMap[(string) $b['status']] ?? [(string) $b['status'], ''];
+            $pct = (int) $b['total'] > 0 ? min(100, round((((int) $b['generated'] + (int) $b['failed']) / (int) $b['total']) * 100)) : 0;
+          ?>
+          <tr>
+            <td>
+              <div class="ai-batch-title">#<?= (int) $b['id'] ?> · <?= e($b['name']) ?></div>
+              <div class="ai-batch-sub"><?= e($b['create_time'] ?? '') ?> · <?= (int) $b['total'] ?> 篇</div>
+            </td>
+            <td>
+              <div style="font-size:12px;color:#1d2935;word-break:break-all"><?= e($b['source_name']) ?></div>
+              <div class="ai-batch-sub"><?= (int) $b['source_chars'] ?> 字 · 哈希 <?= e(substr((string) $b['source_hash'], 0, 10)) ?></div>
+            </td>
+            <td style="min-width:130px">
+              <div style="font-size:12px">已生成 <?= (int) $b['generated'] ?> / <?= (int) $b['total'] ?><?= (int) $b['failed'] > 0 ? '，失败 ' . (int) $b['failed'] : '' ?></div>
+              <div class="ai-progress" style="margin-top:6px"><span style="width:<?= $pct ?>%"></span></div>
+              <div class="ai-batch-sub">草稿 <?= (int) $b['items_draft'] ?> · 已发布 <?= (int) $b['items_published'] ?></div>
+            </td>
+            <td><span class="ai-chip <?= e($st[1]) ?>"><?= e($st[0]) ?></span><div class="ai-batch-sub"><?= $b['publish_mode'] === 'publish' ? '直接发布' : '草稿模式' ?></div></td>
+            <td>
+              <div class="ai-batch-row" style="display:flex;gap:6px;border:0;padding:0">
+                <button class="ai-mini-btn" type="button" data-batch-view="<?= (int) $b['id'] ?>">查看</button>
+                <?php if ((string) $b['status'] !== 'finished'): ?>
+                <button class="ai-mini-btn dark" type="button" data-batch-run="<?= (int) $b['id'] ?>">继续生成</button>
+                <?php endif; ?>
+                <?php if ((int) $b['items_draft'] > 0): ?>
+                <button class="ai-mini-btn" type="button" data-batch-plan="<?= (int) $b['id'] ?>">排发布</button>
+                <?php endif; ?>
+              </div>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
+
+<!-- 发布计划 -->
+<section class="ai-panel" id="panel-schedule">
+  <div class="card">
+    <div class="card-head"><span>按频率发布草稿</span><span style="font-size:12px;color:#8a949e">只发布已生成的文章，不再调用模型</span></div>
+    <div class="card-body">
+      <form id="scheduleForm" class="ai-sched-form">
+        <div class="form-item" style="margin:0">
+          <label>选择批次</label>
+          <?php $hasScheduleBatch = false; foreach ($batches as $b) { if ((int) $b['items_draft'] > 0) { $hasScheduleBatch = true; break; } } ?>
+          <select name="batch_id" id="scheduleBatch">
+            <?php if (!$hasScheduleBatch): ?>
+            <option value="">暂无可排期的草稿批次（先生成文章并保留草稿）</option>
+            <?php endif; ?>
+            <?php foreach ($batches as $b): ?>
+              <?php if ((int) $b['items_draft'] > 0): ?>
+              <option value="<?= (int) $b['id'] ?>">#<?= (int) $b['id'] ?> · <?= e($b['name']) ?>（草稿 <?= (int) $b['items_draft'] ?>）</option>
+              <?php endif; ?>
+            <?php endforeach; ?>
+          </select>
+        </div>
+        <div class="form-item" style="margin:0">
+          <label>首次发布时间</label>
+          <input type="datetime-local" name="start_at" id="scheduleStart" value="<?= e(date('Y-m-d\TH:i', time() + 3600)) ?>">
+        </div>
+        <div class="form-item" style="margin:0">
+          <label>间隔（分钟）</label>
+          <input type="number" name="interval_minutes" id="scheduleInterval" value="1440" min="5" max="10080">
+          <div class="ai-upload-tip" id="intervalHint">1440 分钟 = 1 天</div>
+        </div>
+        <div class="form-item" style="margin:0">
+          <label>每次发几篇</label>
+          <input type="number" name="per_run" value="1" min="1" max="10">
+        </div>
+        <button class="btn btn-primary" type="submit" <?= $hasScheduleBatch ? '' : 'disabled' ?>>创建计划</button>
+      </form>
+      <div class="form-actions" style="margin-top:12px">
+        <button class="btn" type="button" id="scheduleRunBtn">立即补跑到期计划</button>
+        <span class="ai-badge" id="scheduleBadge">等待操作</span>
+      </div>
+      <div class="ai-warn" style="margin-top:14px">
+        <b>定时任务说明</b><br>
+        计划不会自动凭空运行：打开后台时会补跑一次到期计划；生产环境建议把下面的 Cron URL 加到宝塔计划任务，每 5-10 分钟访问一次。所有计划只发布本批次中的草稿，发布前仍可通过文章管理逐篇修改。
+      </div>
+      <div class="ai-cron" id="cronUrl"><?= e($cronUrl) ?></div>
+      <div class="ai-upload-tip">这个 URL 带访问令牌，只用于服务器 Cron，不要发到公开页面。需要更换令牌时，可在数据库 <span class="ai-mono">tp_plugin.config</span> 里清空 <span class="ai-mono">schedule_token</span>，后台会自动重建。</div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-top:16px">
+    <div class="card-head"><span>发布计划</span><span style="font-size:12px;color:#8a949e"><?= count($schedules) ?> 个</span></div>
+    <div class="card-body" style="padding:0;overflow:auto">
+      <?php if (!$schedules): ?>
+      <div style="padding:18px;color:#8a949e;font-size:13px">还没有发布计划。先选一个有草稿的批次，再设置首次时间与间隔。</div>
+      <?php else: ?>
+      <table class="ai-batch-table">
+        <thead><tr><th>批次</th><th>节奏</th><th>下次发布</th><th>已发</th><th>状态</th><th>操作</th></tr></thead>
+        <tbody>
+        <?php foreach ($schedules as $s): ?>
+          <tr>
+            <td><div class="ai-batch-title">#<?= (int) $s['batch_id'] ?> · <?= e($s['batch_name']) ?></div><div class="ai-batch-sub">计划 #<?= (int) $s['id'] ?> · 剩余草稿 <?= (int) $s['pending_drafts'] ?></div></td>
+            <td>每 <?= e($s['interval_text']) ?> 发 <?= (int) $s['per_run'] ?> 篇</td>
+            <td class="ai-mono"><?= e($s['next_run_at']) ?><div class="ai-batch-sub">上次：<?= e($s['last_run_at'] ?: '尚未运行') ?></div></td>
+            <td><?= (int) $s['run_count'] ?> 篇</td>
+            <td><span class="ai-chip <?= (int) $s['enabled'] === 1 ? 'ok' : 'err' ?>"><?= (int) $s['enabled'] === 1 ? '运行中' : '已暂停' ?></span></td>
+            <td>
+              <button class="ai-mini-btn" type="button" data-schedule-toggle="<?= (int) $s['id'] ?>" data-enabled="<?= (int) $s['enabled'] === 1 ? '0' : '1' ?>"><?= (int) $s['enabled'] === 1 ? '暂停' : '启用' ?></button>
+            </td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+      <?php endif; ?>
+    </div>
+  </div>
+</section>
+
 <!-- 模型设置 -->
 <section class="ai-panel" id="panel-settings">
   <div class="ai-grid">
@@ -381,6 +692,10 @@ foreach (($articles ?? []) as $a) {
             <div class="form-item">
               <label>调用日志</label>
               <select name="log_enabled"><option value="1" <?= $cfg['log_enabled'] === '1' ? 'selected' : '' ?>>记录</option><option value="0" <?= $cfg['log_enabled'] === '0' ? 'selected' : '' ?>>不记录</option></select>
+            </div>
+            <div class="form-item">
+              <label>后台补跑发布计划</label>
+              <select name="schedule_auto"><option value="1" <?= ($cfg['schedule_auto'] ?? '1') === '1' ? 'selected' : '' ?>>开启（打开后台时补跑）</option><option value="0" <?= ($cfg['schedule_auto'] ?? '1') === '0' ? 'selected' : '' ?>>关闭（只用 Cron）</option></select>
             </div>
           </div>
           <div class="form-actions">
@@ -472,8 +787,14 @@ foreach (($articles ?? []) as $a) {
       document.querySelectorAll('.ai-panel').forEach(function (p) { p.classList.remove('on'); });
       tab.classList.add('on');
       $('panel-' + tab.getAttribute('data-panel')).classList.add('on');
+      try { localStorage.setItem('ai_tab', tab.getAttribute('data-panel')); } catch (e) {}
     });
   });
+  try {
+    var savedTab = localStorage.getItem('ai_tab');
+    var savedBtn = savedTab ? document.querySelector('.ai-tab[data-panel="' + savedTab + '"]') : null;
+    if (savedBtn) { savedBtn.click(); }
+  } catch (e) {}
 
   var actionSel = $('actionSel');
   function syncAction() {
@@ -632,6 +953,244 @@ foreach (($articles ?? []) as $a) {
       .catch(function (err) { setBadge($('kbBadge'), err.message || '请求失败', 'err'); })
       .finally(function () { btn.disabled = false; });
   });
+})();
+
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function setBadge(el, text, cls) {
+    if (!el) { return; }
+    el.textContent = text;
+    el.className = 'ai-badge' + (cls ? ' ' + cls : '');
+  }
+  var statusText = { pending: '待生成', generating: '生成中', draft: '草稿', published: '已发布', failed: '失败' };
+  var statusCls = { pending: 'warn', generating: 'blue', draft: 'blue', published: 'ok', failed: 'err' };
+
+  function renderBatch(batch, items) {
+    if (!$('batchRunCard') || !batch) { return; }
+    $('batchRunCard').classList.add('on');
+    $('batchRunTitle').textContent = '批次 #' + batch.id + ' · ' + (batch.name || '未命名批次');
+    var done = Number(batch.generated || 0) + Number(batch.failed || 0);
+    var pct = Number(batch.total || 0) > 0 ? Math.round(done / Number(batch.total) * 100) : 0;
+    $('batchProgressBar').style.width = Math.max(0, Math.min(100, pct)) + '%';
+    $('batchRunMeta').textContent = '来源：' + (batch.source_name || '—') + ' · ' + (batch.source_chars || 0) + ' 字 · 已生成 ' + (batch.generated || 0) + '/' + (batch.total || 0) + (Number(batch.failed || 0) > 0 ? ' · 失败 ' + batch.failed : '');
+    setBadge($('batchRunBadge'), (statusText[batch.status] || batch.status) + ' · ' + pct + '%', statusCls[batch.status] || '');
+
+    var html = '';
+    (items || []).forEach(function (it) {
+      var st = it.status || 'pending';
+      var thin = Number(it.chars || 0) > 0 && Number(it.chars) < 400;
+      html += '<div class="ai-batch-row">'
+        + '<div class="no">' + String(it.seq || 0).padStart(2, '0') + '</div>'
+        + '<div><div class="title">' + esc(it.title || ('待写：' + it.angle)) + '</div>'
+        + '<div class="meta">角度：' + esc(it.angle || '—') + ' · 正文 ' + (it.chars || 0) + ' 字'
+        + (it.article_id ? ' · 文章 #' + it.article_id : '') + '</div>'
+        + (it.error ? '<div class="meta" style="color:#a12318">' + esc(it.error) + '</div>' : '')
+        + '</div>'
+        + '<div class="ops">'
+        + '<span class="ai-chip ' + (statusCls[st] || '') + '">' + (statusText[st] || st) + '</span>'
+        + (thin ? ' <span class="ai-chip warn">内容偏薄</span>' : '')
+        + (it.edit_url ? ' <a class="ai-mini-btn" href="' + it.edit_url + '" target="_blank">编辑</a>' : '')
+        + (it.view_url ? ' <a class="ai-mini-btn" href="' + it.view_url + '" target="_blank">查看</a>' : '')
+        + '</div></div>';
+    });
+    $('batchRunList').innerHTML = html || '<div style="padding:12px;color:#8a949e;font-size:12px">这个批次还没有文章。</div>';
+  }
+
+  function addScheduleOption(batch) {
+    var sel = $('scheduleBatch');
+    if (!sel || Number(batch.items_draft || 0) <= 0) { return; }
+    for (var i = 0; i < sel.options.length; i++) {
+      if (sel.options[i].value === String(batch.id)) { return; }
+    }
+    var opt = document.createElement('option');
+    opt.value = String(batch.id);
+    opt.textContent = '#' + batch.id + ' · ' + (batch.name || '未命名批次') + '（草稿 ' + batch.items_draft + '）';
+    sel.insertBefore(opt, sel.firstChild);
+  }
+
+  function runBatch(id) {
+    if (window.__aiBatchRunning) { return; }
+    window.__aiBatchRunning = true;
+    window.__aiBatchStop = false;
+    $('batchStopBtn').style.display = '';
+    $('batchStartBtn').disabled = true;
+    setBadge($('batchBadge'), '生成中…');
+
+    function step() {
+      if (window.__aiBatchStop) {
+        window.__aiBatchRunning = false;
+        $('batchStopBtn').style.display = 'none';
+        $('batchStartBtn').disabled = false;
+        setBadge($('batchBadge'), '已停止，可稍后继续生成', 'warn');
+        return;
+      }
+      fetch('/admin/plugin/ai/batch-next', { method: 'POST', body: new URLSearchParams({ batch_id: String(id) }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res.code !== 0) {
+            window.__aiBatchRunning = false;
+            $('batchStopBtn').style.display = 'none';
+            $('batchStartBtn').disabled = false;
+            setBadge($('batchBadge'), res.msg || '生成失败', 'err');
+            return;
+          }
+          renderBatch(res.batch, res.items);
+          addScheduleOption(res.batch);
+          if (window.__aiBatchStop) { setTimeout(step, 50); return; }
+          if (res.done) {
+            window.__aiBatchRunning = false;
+            $('batchStopBtn').style.display = 'none';
+            $('batchStartBtn').disabled = false;
+            setBadge($('batchBadge'), '本批次生成完毕', 'ok');
+            return;
+          }
+          setTimeout(step, 250);
+        })
+        .catch(function (err) {
+          window.__aiBatchRunning = false;
+          $('batchStopBtn').style.display = 'none';
+          $('batchStartBtn').disabled = false;
+          setBadge($('batchBadge'), err.message || '请求失败', 'err');
+        });
+    }
+    step();
+  }
+
+  var batchForm = $('batchForm');
+  if (batchForm) {
+    batchForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var file = $('batchSourceFile').files && $('batchSourceFile').files[0];
+      var text = ($('batchSourceText').value || '').trim();
+      if (!file && !text) {
+        setBadge($('batchBadge'), '请上传资料或粘贴正文', 'err');
+        return;
+      }
+      var count = Number($('batchCount').value || 0);
+      if (count > 8 && !confirm('同一份资料拆 ' + count + ' 篇很容易出现重复和空洞内容。确定继续吗？')) {
+        return;
+      }
+      var fd = new FormData(batchForm);
+      $('batchStartBtn').disabled = true;
+      setBadge($('batchBadge'), '正在创建批次…');
+      fetch('/admin/plugin/ai/batch-create', { method: 'POST', body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res.code !== 0) {
+            $('batchStartBtn').disabled = false;
+            setBadge($('batchBadge'), res.msg || '创建失败', 'err');
+            return;
+          }
+          renderBatch(res.batch, res.items);
+          setBadge($('batchBadge'), '批次已创建，开始逐篇生成…');
+          if (Number(res.batch.total || 0) > 0) { runBatch(Number(res.batch.id)); }
+        })
+        .catch(function (err) {
+          $('batchStartBtn').disabled = false;
+          setBadge($('batchBadge'), err.message || '请求失败', 'err');
+        });
+    });
+  }
+  if ($('batchStopBtn')) {
+    $('batchStopBtn').addEventListener('click', function () {
+      window.__aiBatchStop = true;
+      setBadge($('batchBadge'), '正在停止，等当前这篇完成…', 'warn');
+    });
+  }
+
+  document.querySelectorAll('[data-batch-view]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      fetch('/admin/plugin/ai/batch-detail', { method: 'POST', body: new URLSearchParams({ batch_id: btn.getAttribute('data-batch-view') }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res.code !== 0) { setBadge($('batchBadge'), res.msg || '读取失败', 'err'); return; }
+          renderBatch(res.batch, res.items);
+          $('batchRunCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        })
+        .catch(function (err) { setBadge($('batchBadge'), err.message || '请求失败', 'err'); });
+    });
+  });
+  document.querySelectorAll('[data-batch-run]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var id = Number(btn.getAttribute('data-batch-run'));
+      btn.disabled = true;
+      runBatch(id);
+    });
+  });
+  document.querySelectorAll('[data-batch-plan]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var tab = document.querySelector('.ai-tab[data-panel="schedule"]');
+      if (tab) { tab.click(); }
+      setTimeout(function () {
+        if ($('scheduleBatch')) { $('scheduleBatch').value = btn.getAttribute('data-batch-plan'); }
+        if ($('panel-schedule')) { $('panel-schedule').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+      }, 60);
+    });
+  });
+
+  if ($('scheduleInterval')) {
+    function intervalHint() {
+      var n = Number($('scheduleInterval').value || 0);
+      var text = n + ' 分钟';
+      if (n >= 1440 && n % 1440 === 0) { text = (n / 1440) + ' 天'; }
+      else if (n >= 60 && n % 60 === 0) { text = (n / 60) + ' 小时'; }
+      $('intervalHint').textContent = n + ' 分钟 = ' + text;
+    }
+    $('scheduleInterval').addEventListener('input', intervalHint);
+    intervalHint();
+  }
+
+  var scheduleForm = $('scheduleForm');
+  if (scheduleForm) {
+    scheduleForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var fd = new FormData(scheduleForm);
+      setBadge($('scheduleBadge'), '创建中…');
+      fetch('/admin/plugin/ai/schedule-create', { method: 'POST', body: fd })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          if (res.code !== 0) { setBadge($('scheduleBadge'), res.msg || '创建失败', 'err'); return; }
+          setBadge($('scheduleBadge'), res.msg + '，按 Ctrl+F5 刷新列表', 'ok');
+        })
+        .catch(function (err) { setBadge($('scheduleBadge'), err.message || '请求失败', 'err'); });
+    });
+  }
+
+  document.querySelectorAll('[data-schedule-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      btn.disabled = true;
+      fetch('/admin/plugin/ai/schedule-toggle', { method: 'POST', body: new URLSearchParams({
+        id: btn.getAttribute('data-schedule-toggle'),
+        enabled: btn.getAttribute('data-enabled')
+      }) })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          setBadge($('scheduleBadge'), res.msg || (res.code === 0 ? '已更新' : '更新失败'), res.code === 0 ? 'ok' : 'err');
+          if (res.code === 0) { setTimeout(function () { location.reload(); }, 350); } else { btn.disabled = false; }
+        })
+        .catch(function (err) { btn.disabled = false; setBadge($('scheduleBadge'), err.message || '请求失败', 'err'); });
+    });
+  });
+
+  if ($('scheduleRunBtn')) {
+    $('scheduleRunBtn').addEventListener('click', function () {
+      var btn = $('scheduleRunBtn');
+      btn.disabled = true;
+      setBadge($('scheduleBadge'), '运行中…');
+      fetch('/admin/plugin/ai/schedule-run', { method: 'POST', body: new URLSearchParams() })
+        .then(function (r) { return r.json(); })
+        .then(function (res) {
+          setBadge($('scheduleBadge'), res.msg || (res.code === 0 ? '处理完成' : '处理失败'), res.code === 0 ? 'ok' : 'err');
+        })
+        .catch(function (err) { setBadge($('scheduleBadge'), err.message || '请求失败', 'err'); })
+        .finally(function () { btn.disabled = false; });
+    });
+  }
 })();
 </script>
 

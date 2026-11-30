@@ -1,8 +1,8 @@
 {
     "title": "AI 写作与知识库",
-    "version": "1.1.1",
+    "version": "1.2.0",
     "author": "Modera",
-    "description": "后台接入 Ollama 或 OpenAI 兼容模型，支持上传 txt/Word/Excel/PPT 资料后按资料写作并复用 CMS 文章服务入库；前台仅提供面向访客的站内知识库问答，不开放写稿。",
+    "description": "后台接入 Ollama 或 OpenAI 兼容模型，支持单篇写作、单文档批量拆分多篇文章（草稿/发布/定时发布）与站内知识库检索；前台仅提供面向访客的问答。",
     "admin_menu": [
         { "title": "AI 写作与知识库", "url": "/admin/plugin/ai", "ico": "✨" }
     ],
@@ -22,6 +22,8 @@
         { "name": "kb_write", "label": "写作时注入站内资料（1/0，默认关闭防串题）", "type": "select", "default": "0" },
         { "name": "front_enabled", "label": "启用前台 /ai 入口（1/0）", "type": "select", "default": "1" },
         { "name": "rate_limit", "label": "前台每 IP 每小时次数", "type": "number", "default": "15" },
-        { "name": "log_enabled", "label": "记录 AI 调用日志（1/0）", "type": "select", "default": "1" }
+        { "name": "log_enabled", "label": "记录 AI 调用日志（1/0）", "type": "select", "default": "1" },
+        { "name": "schedule_auto", "label": "打开后台时补跑到期发布计划（1/0）", "type": "select", "default": "1" },
+        { "name": "schedule_token", "label": "定时发布令牌（自动生成，勿公开）", "type": "text", "default": "" }
     ]
 }
