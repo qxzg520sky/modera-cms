@@ -1,9 +1,21 @@
 {
   "name": "Modera Module Market",
   "version": 1,
-  "updated_at": "2026-12-01 08:57:31",
+  "updated_at": "2026-12-02",
   "base": "https://gitee.com/51iqx/modera-cms/raw/market/",
   "items": [
+    {
+      "type": "theme",
+      "name": "nova",
+      "title": "NOVA 星曜互娱游戏模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "原创游戏工作室与游戏公司电影感深色主题：深空紫与酸性绿，巨幅东方科幻主视觉、四款原创游戏世界、PLAYER FIRST 宣言带、玩家礼遇、开发日志、赛季先锋榜、三城工作室和招聘/联系页；桌面与手机全响应，含游戏、礼遇、排行、招聘等完整演示页面。",
+      "file": "themes/theme-nova.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-nova.zip",
+      "size": 3351538,
+      "sha256": "fd4f02b57000f6270f749dfa55ac6998c3a84f1d20741f30701011f1c28a6eec"
+    },
     {
       "type": "plugin",
       "name": "ai",
