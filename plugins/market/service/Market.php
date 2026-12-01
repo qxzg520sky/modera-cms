@@ -78,36 +78,13 @@ class Market
     /** 下载并安装一个目录条目 */
     public static function install(array $item, bool $enable = false): array
     {
-        $type = (string) ($item['type'] ?? '');
-        $name = (string) ($item['name'] ?? '');
-        $url  = (string) ($item['url'] ?? '');
-        if (!in_array($type, ['theme', 'plugin'], true) || $name === '' || $url === '') {
-            return [false, '模块信息不完整'];
-        }
-        if (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $url)) {
-            return [false, '模块下载地址不合法'];
+        [$ok, $tmp, $message] = self::download($item);
+        if (!$ok) {
+            return [false, $message];
         }
 
-        $dir = root_path() . 'runtime' . DIRECTORY_SEPARATOR . 'market';
-        if (!is_dir($dir) && !@mkdir($dir, 0777, true)) {
-            return [false, '无法创建下载目录，请检查 runtime 写权限'];
-        }
-        $tmp = $dir . DIRECTORY_SEPARATOR . $type . '-' . $name . '-' . substr(md5($url . microtime(true)), 0, 8) . '.zip';
-
-        [$ok, $body] = self::httpGet($url, 60);
-        if (!$ok || $body === '') {
-            return [false, '模块包下载失败，请检查服务器网络或下载地址'];
-        }
-        if (@file_put_contents($tmp, $body) === false) {
-            return [false, '模块包保存失败，请检查 runtime 写权限'];
-        }
-
-        $expected = strtolower(trim((string) ($item['sha256'] ?? '')));
-        if ($expected !== '' && !hash_equals($expected, hash_file('sha256', $tmp))) {
-            @unlink($tmp);
-            return [false, '模块包校验失败，可能下载不完整'];
-        }
-
+        $type = (string) $item['type'];
+        $name = (string) $item['name'];
         $meta = ModuleMarket::read($tmp);
         if (!$meta || $meta['type'] !== $type || $meta['name'] !== $name) {
             @unlink($tmp);
@@ -117,6 +94,164 @@ class Market
         [$installed, $message] = ModuleMarket::install($tmp, $enable);
         @unlink($tmp);
         return [$installed, $message];
+    }
+
+    /** 读取已安装模块的版本号（不依赖核心是否带 installedVersion 方法） */
+    public static function installedVersion(string $type, string $name): string
+    {
+        $file = self::moduleDir($type, $name) . DIRECTORY_SEPARATOR . ($type === 'theme' ? 'theme.json' : 'plugin.json');
+        if (!is_file($file)) {
+            return '';
+        }
+        $meta = json_decode((string) @file_get_contents($file), true);
+        return is_array($meta) ? (string) ($meta['version'] ?? '') : '';
+    }
+
+    /** 下载并在线升级一个目录条目；升级前备份旧目录，失败自动回滚 */
+    public static function upgrade(array $item): array
+    {
+        [$ok, $tmp, $message] = self::download($item);
+        if (!$ok) {
+            return [false, $message];
+        }
+
+        $type = (string) $item['type'];
+        $name = (string) $item['name'];
+        $meta = ModuleMarket::read($tmp);
+        if (!$meta || $meta['type'] !== $type || $meta['name'] !== $name) {
+            @unlink($tmp);
+            return [false, '模块包内容与目录信息不一致'];
+        }
+
+        $current = self::installedVersion($type, $name);
+        $remote  = (string) ($meta['version'] ?? '');
+        if ($current !== '' && $remote !== '' && version_compare($remote, $current, '<=')) {
+            @unlink($tmp);
+            return [false, '当前已是最新版本（v' . $current . '）'];
+        }
+
+        $target = self::moduleDir($type, $name);
+        if (!is_dir($target)) {
+            @unlink($tmp);
+            return [false, '模块尚未安装，请先安装再升级'];
+        }
+
+        $backupRoot = root_path() . 'runtime' . DIRECTORY_SEPARATOR . 'backup' . DIRECTORY_SEPARATOR . 'modules';
+        if (!is_dir($backupRoot) && !@mkdir($backupRoot, 0777, true)) {
+            @unlink($tmp);
+            return [false, '无法创建升级备份目录，请检查 runtime 写权限'];
+        }
+        $backup = $backupRoot . DIRECTORY_SEPARATOR . $type . '-' . $name . '-' . date('Ymd-His') . '-' . substr(md5(uniqid('', true)), 0, 6);
+        if (!@rename($target, $backup)) {
+            if (!self::copyDir($target, $backup) || !self::removeDir($target)) {
+                if (!is_dir($target) && is_dir($backup)) {
+                    @rename($backup, $target);
+                }
+                @unlink($tmp);
+                return [false, '备份旧模块失败，请检查 modules 目录写权限'];
+            }
+        }
+
+        [$installed, $installMessage] = ModuleMarket::install($tmp, false);
+        @unlink($tmp);
+        if (!$installed) {
+            if (is_dir($target)) {
+                self::removeDir($target);
+            }
+            if (is_dir($backup)) {
+                if (!@rename($backup, $target)) {
+                    self::copyDir($backup, $target);
+                }
+            }
+            return [false, '升级失败，已回滚旧版本：' . $installMessage];
+        }
+
+        return [true, '模块「' . $meta['title'] . '」已从 v' . ($current !== '' ? $current : '?') . ' 升级到 v' . $remote . '；旧版备份在 runtime/backup/modules/' . basename($backup)];
+    }
+
+    private static function moduleDir(string $type, string $name): string
+    {
+        return root_path() . ($type === 'theme' ? 'themes' : 'plugins') . DIRECTORY_SEPARATOR . $name;
+    }
+
+    private static function copyDir(string $src, string $dst): bool
+    {
+        if (!is_dir($dst) && !@mkdir($dst, 0777, true)) {
+            return false;
+        }
+        foreach (scandir($src) ?: [] as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+            $from = $src . DIRECTORY_SEPARATOR . $item;
+            $to   = $dst . DIRECTORY_SEPARATOR . $item;
+            if (is_dir($from)) {
+                if (!self::copyDir($from, $to)) {
+                    return false;
+                }
+            } elseif (!@copy($from, $to)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static function removeDir(string $dir): void
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+        foreach (scandir($dir) ?: [] as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+            $path = $dir . DIRECTORY_SEPARATOR . $item;
+            if (is_link($path) || is_file($path)) {
+                @unlink($path);
+            } else {
+                self::removeDir($path);
+            }
+        }
+        @rmdir($dir);
+    }
+
+    /**
+     * 下载目录条目对应的 zip 到 runtime/market，做基础校验。
+     * @return array{0:bool,1:string,2:string} [成功, 临时文件路径, 失败原因]
+     */
+    private static function download(array $item): array
+    {
+        $type = (string) ($item['type'] ?? '');
+        $name = (string) ($item['name'] ?? '');
+        $url  = (string) ($item['url'] ?? '');
+        if (!in_array($type, ['theme', 'plugin'], true) || $name === '' || $url === '') {
+            return [false, '', '模块信息不完整'];
+        }
+        if (!filter_var($url, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $url)) {
+            return [false, '', '模块下载地址不合法'];
+        }
+
+        $dir = root_path() . 'runtime' . DIRECTORY_SEPARATOR . 'market';
+        if (!is_dir($dir) && !@mkdir($dir, 0777, true)) {
+            return [false, '', '无法创建下载目录，请检查 runtime 写权限'];
+        }
+        $tmp = $dir . DIRECTORY_SEPARATOR . $type . '-' . $name . '-' . substr(md5($url . microtime(true)), 0, 8) . '.zip';
+
+        [$ok, $body] = self::httpGet($url, 60);
+        if (!$ok || $body === '') {
+            return [false, '', '模块包下载失败，请检查服务器网络或下载地址'];
+        }
+        if (@file_put_contents($tmp, $body) === false) {
+            return [false, '', '模块包保存失败，请检查 runtime 写权限'];
+        }
+
+        $expected = strtolower(trim((string) ($item['sha256'] ?? '')));
+        if ($expected !== '' && !hash_equals($expected, hash_file('sha256', $tmp))) {
+            @unlink($tmp);
+            return [false, '', '模块包校验失败，可能下载不完整'];
+        }
+
+        return [true, $tmp, ''];
     }
 
     private static function normalizeItem(array $item, string $base): ?array

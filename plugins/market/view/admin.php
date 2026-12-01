@@ -5,18 +5,27 @@ $marketItems = $items;
 include __DIR__ . '/../../../app/view/admin/_header.php';
 $marketLabels = ['theme' => '模板主题', 'plugin' => '插件扩展'];
 $marketGroups = ['theme' => [], 'plugin' => []];
+$updateCount = 0;
 foreach ($marketItems as $marketItem) {
     $marketGroups[$marketItem['type']][] = $marketItem;
+    if (!empty($marketItem['has_update'])) {
+        $updateCount++;
+    }
 }
 ?>
 
 <div class="card">
   <div class="card-head">
     <span>Modera 应用市场</span>
-    <span class="muted" style="font-weight:400;font-size:12px">按需下载安装，不随主程序打包</span>
+    <span class="muted" style="font-weight:400;font-size:12px">按需安装 · 版本比对 · 在线升级</span>
   </div>
   <div class="card-body" style="font-size:13px;color:#374151;line-height:1.9">
-    <div>主程序默认只带 <b>default</b> 模板和 <b>example</b> 插件。其余插件和模板都放在独立的下载分支里，需要哪个装哪个。</div>
+    <div>主程序默认只带 <b>default</b> 模板和 <b>example</b> 插件。其余插件和模板都放在独立的下载分支里，需要哪个装哪个；已安装的模块会自动和云端版本比对。</div>
+    <?php if ($updateCount > 0): ?>
+      <div style="margin-top:10px;padding:10px 12px;border:1px solid #f5d7a8;background:#fffaf2;border-radius:8px;color:#92400e;font-size:13px">
+        发现 <b><?= $updateCount ?></b> 个模块有新版本。点卡片里的“升级”即可在线覆盖更新，旧版会自动备份到 <code>runtime/backup/modules/</code>。
+      </div>
+    <?php endif; ?>
     <div class="muted" style="font-size:12px;margin-top:8px">
       目录：<?= e((string) ($catalog['source'] ?? '—')) ?>
       <?php if (!empty($catalog['updated_at'])): ?> · 更新：<?= e((string) $catalog['updated_at']) ?><?php endif; ?>
@@ -51,6 +60,8 @@ foreach ($marketItems as $marketItem) {
                 <strong><?= e((string) $offer['title']) ?></strong>
                 <?php if (!empty($offer['core'])): ?>
                   <span class="badge badge-gray">内置</span>
+                <?php elseif (!empty($offer['has_update'])): ?>
+                  <span class="badge" style="background:#fff4e5;color:#b45309">可升级</span>
                 <?php elseif (!empty($offer['enabled'])): ?>
                   <span class="badge badge-ok">已启用</span>
                 <?php elseif (!empty($offer['installed'])): ?>
@@ -61,7 +72,13 @@ foreach ($marketItems as $marketItem) {
               </div>
               <div class="muted" style="font-size:12px;margin:6px 0">
                 <?= e((string) $offer['name']) ?>
-                <?php if (!empty($offer['version'])): ?> · v<?= e((string) $offer['version']) ?><?php endif; ?>
+                <?php if (!empty($offer['version'])): ?> · 云端 v<?= e((string) $offer['version']) ?><?php endif; ?>
+                <?php if (!empty($offer['installed_version'])): ?>
+                  · 已装 v<?= e((string) $offer['installed_version']) ?>
+                  <?php if (!empty($offer['has_update'])): ?>
+                    <span style="color:#b45309;font-weight:600">→ v<?= e((string) $offer['version']) ?></span>
+                  <?php endif; ?>
+                <?php endif; ?>
                 <?php if (!empty($offer['author'])): ?> · <?= e((string) $offer['author']) ?><?php endif; ?>
                 <?php if (!empty($offer['size'])): ?> · <?= number_format(((int) $offer['size']) / 1024, 1) ?> KB<?php endif; ?>
               </div>
@@ -87,9 +104,18 @@ foreach ($marketItems as $marketItem) {
                       <button class="btn btn-sm" type="submit">安装并启用</button>
                     </form>
                   <?php endif; ?>
+                <?php elseif (!empty($offer['has_update'])): ?>
+                  <form method="post" action="/admin/plugin/market/upgrade" style="display:inline"
+                    onsubmit="return confirm('确定把「<?= e((string) $offer['title']) ?>」从 v<?= e((string) $offer['installed_version']) ?> 升级到 v<?= e((string) $offer['version']) ?>？\n\n会先备份旧版到 runtime/backup/modules/，再覆盖当前<?= $offer['type'] === 'theme' ? '模板' : '插件' ?>文件。<?= !empty($offer['enabled']) && $offer['type'] === 'theme' ? '\n\n注意：这是当前启用的模板，升级会立即替换线上文件。' : '' ?>');">
+                    <input type="hidden" name="type" value="<?= e((string) $offer['type']) ?>">
+                    <input type="hidden" name="name" value="<?= e((string) $offer['name']) ?>">
+                    <button class="btn btn-sm btn-primary" type="submit">升级到 v<?= e((string) $offer['version']) ?></button>
+                  </form>
                 <?php elseif (!empty($offer['installed']) && empty($offer['enabled'])): ?>
                   <span class="muted" style="font-size:12px;line-height:28px">去<?= $offer['type'] === 'theme' ? '模板主题' : '插件扩展' ?>启用</span>
                   <a class="btn btn-sm" href="<?= $offer['type'] === 'theme' ? '/admin/theme' : '/admin/plugin' ?>">去启用</a>
+                <?php elseif (!empty($offer['installed']) && !empty($offer['is_latest'])): ?>
+                  <span class="muted" style="font-size:12px;line-height:28px">已是最新版本</span>
                 <?php endif; ?>
                 <a class="btn btn-sm" href="<?= e((string) $offer['url']) ?>" target="_blank" rel="noopener">单独下载</a>
               </div>

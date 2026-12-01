@@ -24,6 +24,13 @@ class Admin
             $item['installed'] = $installed;
             $item['enabled']   = $installed ? ModuleMarket::isEnabled((string) $item['type'], (string) $item['name']) : false;
             $item['core']      = in_array((string) $item['name'], ModuleMarket::core()[$item['type']] ?? [], true);
+            $item['installed_version'] = $installed ? Market::installedVersion((string) $item['type'], (string) $item['name']) : '';
+            $remoteVersion = ltrim(trim((string) ($item['version'] ?? '')), 'vV');
+            $localVersion  = ltrim(trim((string) $item['installed_version']), 'vV');
+            $item['has_update'] = $installed && !$item['core'] && $remoteVersion !== '' && $localVersion !== ''
+                && version_compare($remoteVersion, $localVersion, '>');
+            $item['is_latest'] = $installed && !$item['core'] && $remoteVersion !== '' && $localVersion !== ''
+                && version_compare($localVersion, $remoteVersion, '>=');
             $items[] = $item;
         }
 
@@ -73,6 +80,34 @@ class Admin
         }
 
         [$ok, $message] = Market::install($item, $enable);
+        return $this->back($message, !$ok);
+    }
+
+    public function upgrade()
+    {
+        $type = (string) input('post.type', '');
+        $name = (string) input('post.name', '');
+        if (!in_array($type, ['theme', 'plugin'], true) || $name === '') {
+            return $this->back('模块参数不完整', true);
+        }
+
+        $meta    = PluginManager::manifest('market');
+        $row     = Db::name('plugin')->where('name', 'market')->find() ?: [];
+        $config  = $this->config($meta, $row);
+        $catalog = Market::catalog($config);
+
+        $item = null;
+        foreach ($catalog['items'] as $candidate) {
+            if ($candidate['type'] === $type && $candidate['name'] === $name) {
+                $item = $candidate;
+                break;
+            }
+        }
+        if (!$item) {
+            return $this->back('应用市场目录里没有该模块：' . $name, true);
+        }
+
+        [$ok, $message] = Market::upgrade($item);
         return $this->back($message, !$ok);
     }
 
