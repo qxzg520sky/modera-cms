@@ -1,7 +1,7 @@
 {
   "name": "Modera Module Market",
   "version": 1,
-  "updated_at": "2026-12-01 08:56:44",
+  "updated_at": "2026-12-01 08:57:31",
   "base": "https://gitee.com/51iqx/modera-cms/raw/market/",
   "items": [
     {
@@ -376,8 +376,8 @@
       "description": "在线浏览、安装与升级 Modera 插件和模板；自动比对云端版本，一键在线升级并备份旧版。",
       "file": "plugins/plugin-market.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-market.zip",
-      "size": 117219,
-      "sha256": "19477042aadeb0353ca6b5450f846be327df0961e601ccbc65603c900332e865"
+      "size": 117226,
+      "sha256": "b0b328112f72fea8874a5b55695cc931387ec44e2536bffc97bd8c6c32b2eb57"
     }
   ]
 }
