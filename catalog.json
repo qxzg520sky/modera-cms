@@ -1,7 +1,7 @@
 {
   "name": "Modera Module Market",
   "version": 1,
-  "updated_at": "2026-11-30",
+  "updated_at": "2026-12-01",
   "base": "https://gitee.com/51iqx/modera-cms/raw/market/",
   "items": [
     {
@@ -354,6 +354,18 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-atelier.zip",
       "size": 2027580,
       "sha256": "a1d67b5f5cf931e32f9e816e7ef4f8f37f24e97bb68886c452fb6b71a1ad9dc0"
+    },
+    {
+      "type": "theme",
+      "name": "huadian",
+      "title": "花野 FLORÉ 花店模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "奶油米白纸感与鼠尾草绿的花店主题：衬线大标题、花园花束摄影、编号服务清单、婚礼引语、花事日志与到店信息；含花礼价格卡、养护说明、栏目列表、文章/单页、中英文与移动端固定订花栏。",
+      "file": "themes/theme-huadian.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-huadian.zip",
+      "size": 2656437,
+      "sha256": "d0c72d00a0e1924999f65430a568ed7b26542240ae7a7bb1101ee8fc19852756"
     }
   ]
 }
