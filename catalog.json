@@ -1,7 +1,7 @@
 {
   "name": "Modera Module Market",
   "version": 1,
-  "updated_at": "2026-12-02",
+  "updated_at": "2026-12-03",
   "base": "https://gitee.com/51iqx/modera-cms/raw/market/",
   "items": [
     {
@@ -27,6 +27,18 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-nova.zip",
       "size": 3352204,
       "sha256": "4c2ea13e97433880d45502f8d96f13b0d73bcbe373eb49cb80bb8a1c035ba7ff"
+    },
+    {
+      "type": "theme",
+      "name": "heicha",
+      "title": "黑茶 HEICHA · 新式茶饮品牌模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "面向新式茶饮、奶茶与咖啡品牌的编辑感主题：黑茶与米纸配色、暗调茶饮主视觉、六款产品卡、选茶/现萃/手摇工艺、门店网络、加盟流程与新闻手记。含首页、栏目、文章、五个定制单页与中英文；页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
+      "file": "themes/theme-heicha.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-heicha.zip",
+      "size": 3037182,
+      "sha256": "4f72f0c552f5ae924832644f4674d45240e514fef2ea1101e7740e99919b80c6"
     },
     {
       "type": "plugin",
