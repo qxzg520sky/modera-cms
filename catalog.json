@@ -8,25 +8,25 @@
       "type": "theme",
       "name": "weixingfood",
       "title": "唯星食集 高端生鲜食品模板",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "Modera CMS",
-      "description": "高端生鲜食品品牌的食物杂志式主题：暗调湿润的食材主视觉、四大风土产区、每周当季六款产品、12 小时从基地到餐桌链路、1997—2026 品牌时间线与食集志；深墨绿、奶油纸与番茄红配色，覆盖关于、产地、品牌历程、当季风物、荣誉、招聘与联系等完整企业页面，桌面与手机全响应。",
+      "description": "高端生鲜食品品牌的食物杂志式主题：暗调湿润的食材主视觉、四大风土产区、每周当季六款产品、12 小时从基地到餐桌链路、1997—2026 品牌时间线与食集志；深墨绿、奶油纸与番茄红配色，覆盖关于、产地、品牌历程、当季风物、荣誉、招聘与联系等完整企业页面，桌面与手机全响应。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
       "file": "themes/theme-weixingfood.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-weixingfood.zip",
-      "size": 3165540,
-      "sha256": "94e28ae817298269291e46ae37a9d385c2f877c604ba1c1dd3d1015308cd4a81"
+      "size": 3166073,
+      "sha256": "48bda568bb7379920f644b9ab65eb6e09c337507c9b31881963addd1ab774d9a"
     },
     {
       "type": "theme",
       "name": "nova",
       "title": "NOVA 星曜互娱游戏模板",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "Modera CMS",
-      "description": "原创游戏工作室与游戏公司电影感深色主题：深空紫与酸性绿，巨幅东方科幻主视觉、四款原创游戏世界、PLAYER FIRST 宣言带、玩家礼遇、开发日志、赛季先锋榜、三城工作室和招聘/联系页；桌面与手机全响应，含游戏、礼遇、排行、招聘等完整演示页面。",
+      "description": "原创游戏工作室与游戏公司电影感深色主题：深空紫与酸性绿，巨幅东方科幻主视觉、四款原创游戏世界、PLAYER FIRST 宣言带、玩家礼遇、开发日志、赛季先锋榜、三城工作室和招聘/联系页；桌面与手机全响应，含游戏、礼遇、排行、招聘等完整演示页面。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
       "file": "themes/theme-nova.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-nova.zip",
-      "size": 3351538,
-      "sha256": "fd4f02b57000f6270f749dfa55ac6998c3a84f1d20741f30701011f1c28a6eec"
+      "size": 3352199,
+      "sha256": "802c48f9d6b81093755d44ed92f8f75ab053899fd94c854d275177331b222124"
     },
     {
       "type": "plugin",
@@ -251,13 +251,13 @@
       "type": "theme",
       "name": "shuzhai",
       "title": "书斋博客模板",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "author": "Modera CMS",
-      "description": "固定 1180px 版心的左右两栏博客：760px 主栏加 320px 侧栏，桌面端不做任何响应式断点；手机端由 themes/shuzhai/mobile 独立模板重排。封面优先取后台上传封面，其次取正文第一张图，两者都没有时自动分配内置编辑风封面。含首页、分类/搜索、文章详情、单页与中英文。",
+      "description": "固定 1180px 版心的左右两栏博客：760px 主栏加 320px 侧栏，桌面端不做任何响应式断点；手机端由 themes/shuzhai/mobile 独立模板重排。封面优先取后台上传封面，其次取正文第一张图，两者都没有时自动分配内置编辑风封面。含首页、分类/搜索、文章详情、单页与中英文。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
       "file": "themes/theme-shuzhai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shuzhai.zip",
-      "size": 1807986,
-      "sha256": "fb055b87fc9907b2e3707e8b0cfc7c83e2e41cc8a9f6dfa1cabfb1760c021f15"
+      "size": 1808153,
+      "sha256": "80947b6c3a62551058890b5853ec1a4835603646a36e217ab10187a07a8e6e4c"
     },
     {
       "type": "theme",
@@ -383,13 +383,13 @@
       "type": "theme",
       "name": "huadian",
       "title": "花野 FLORÉ 花店模板",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "author": "Modera CMS",
-      "description": "奶油米白纸感与鼠尾草绿的花店主题：衬线大标题、花园花束摄影、编号服务清单、婚礼引语、花事日志与到店信息；含花礼价格卡、养护说明、栏目列表、文章/单页、中英文与移动端固定订花栏。",
+      "description": "奶油米白纸感与鼠尾草绿的花店主题：衬线大标题、花园花束摄影、编号服务清单、婚礼引语、花事日志与到店信息；含花礼价格卡、养护说明、栏目列表、文章/单页、中英文与移动端固定订花栏。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
       "file": "themes/theme-huadian.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-huadian.zip",
-      "size": 2656537,
-      "sha256": "a60d09a2d70cffac8ab4bd94fce9624db561cfd7372b9c340763f72ac82fba1c"
+      "size": 2657121,
+      "sha256": "ecfd10c0c6b06c1c5cdffe0ba14b845a554f3cecdff69628bc2bfd22830960b4"
     },
     {
       "type": "plugin",
