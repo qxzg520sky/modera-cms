@@ -6,6 +6,18 @@
   "items": [
     {
       "type": "theme",
+      "name": "weixingfood",
+      "title": "唯星食集 高端生鲜食品模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "高端生鲜食品品牌的食物杂志式主题：暗调湿润的食材主视觉、四大风土产区、每周当季六款产品、12 小时从基地到餐桌链路、1997—2026 品牌时间线与食集志；深墨绿、奶油纸与番茄红配色，覆盖关于、产地、品牌历程、当季风物、荣誉、招聘与联系等完整企业页面，桌面与手机全响应。",
+      "file": "themes/theme-weixingfood.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-weixingfood.zip",
+      "size": 3165540,
+      "sha256": "94e28ae817298269291e46ae37a9d385c2f877c604ba1c1dd3d1015308cd4a81"
+    },
+    {
+      "type": "theme",
       "name": "nova",
       "title": "NOVA 星曜互娱游戏模板",
       "version": "1.0.0",
