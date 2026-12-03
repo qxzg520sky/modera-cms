@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "release": "2026-12-03",
-  "notes": "后台左侧菜单按插件分组：会员、商城、微信生态等多菜单插件独立分组，单菜单插件收进「插件工具」，并加插件标签；兼容未提供 asset_public_url 的旧内核。",
+  "notes": "修复后台栏目管理打开时报 Undefined array key \"pid\"：后台左侧菜单导航变量统一加 nav 前缀，避免 include 时覆盖栏目视图的 $rows；保留按插件分组，多菜单插件独立分组，单菜单插件收进「插件工具」。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",

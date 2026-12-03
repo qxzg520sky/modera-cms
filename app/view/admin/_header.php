@@ -1,41 +1,41 @@
 <?php
-$pluginGroups = [];
-$pluginGroupNames = [];
-$soloPluginItems = [];
+$navPluginGroups = [];
+$navPluginGroupNames = [];
+$navSoloPluginItems = [];
 try {
-    foreach (\app\model\Plugin::where('enabled', 1)->select()->toArray() as $p) {
-        $jf = root_path() . 'plugins/' . $p['name'] . '/plugin.json';
-        if (!is_file($jf)) {
+    foreach (\app\model\Plugin::where('enabled', 1)->select()->toArray() as $navPlugin) {
+        $navJsonFile = root_path() . 'plugins/' . $navPlugin['name'] . '/plugin.json';
+        if (!is_file($navJsonFile)) {
             continue;
         }
-        $meta = json_decode((string) file_get_contents($jf), true) ?: [];
-        $items = [];
-        foreach ((array) ($meta['admin_menu'] ?? []) as $item) {
-            if (!empty($item['title']) && !empty($item['url'])) {
-                $items[] = $item;
+        $navMeta = json_decode((string) file_get_contents($navJsonFile), true) ?: [];
+        $navMenuItems = [];
+        foreach ((array) ($navMeta['admin_menu'] ?? []) as $navMenuItem) {
+            if (!empty($navMenuItem['title']) && !empty($navMenuItem['url'])) {
+                $navMenuItems[] = $navMenuItem;
             }
         }
-        if (!$items) {
+        if (!$navMenuItems) {
             continue;
         }
         // 只有一项的插件不单独占一个分组，收进「插件工具」，避免侧栏被切得太碎
-        if (count($items) < 2) {
-            foreach ($items as $item) {
-                $soloPluginItems[] = $item;
+        if (count($navMenuItems) < 2) {
+            foreach ($navMenuItems as $navMenuItem) {
+                $navSoloPluginItems[] = $navMenuItem;
             }
             continue;
         }
-        $title = trim((string) ($meta['title'] ?? ''));
-        if ($title === '') {
-            $title = (string) $p['name'];
+        $navPluginTitle = trim((string) ($navMeta['title'] ?? ''));
+        if ($navPluginTitle === '') {
+            $navPluginTitle = (string) $navPlugin['name'];
         }
         // 同名插件不合并，避免两组菜单混在一起
-        $groupName = $title;
-        if (isset($pluginGroupNames[$groupName])) {
-            $groupName .= ' · ' . $p['name'];
+        $navPluginGroupName = $navPluginTitle;
+        if (isset($navPluginGroupNames[$navPluginGroupName])) {
+            $navPluginGroupName .= ' · ' . $navPlugin['name'];
         }
-        $pluginGroupNames[$groupName] = true;
-        $pluginGroups[$groupName] = $items;
+        $navPluginGroupNames[$navPluginGroupName] = true;
+        $navPluginGroups[$navPluginGroupName] = $navMenuItems;
     }
 } catch (\Throwable $e) {
 }
@@ -54,7 +54,7 @@ if ($docRoot !== '' && is_file($docRoot . '/public/static/admin/admin.css')) {
     $adminCssUrl = '/public/static/admin/admin.css';
 }
 
-$baseGroups = [
+$navBaseGroups = [
     '概览' => [
         ['key' => 'dashboard', 'title' => '仪表盘', 'url' => '/admin', 'ico' => '◎'],
     ],
@@ -71,44 +71,44 @@ $baseGroups = [
         ['key' => 'plugin', 'title' => '插件扩展', 'url' => '/admin/plugin', 'ico' => '🧩'],
     ],
 ];
-$systemGroups = [
+$navSystemGroups = [
     '系统' => [
         ['key' => 'setting', 'title' => '系统设置', 'url' => '/admin/setting', 'ico' => '⚙️'],
         ['key' => 'update', 'title' => '在线更新', 'url' => '/admin/update', 'ico' => '🔄'],
         ['key' => 'user', 'title' => '管理员', 'url' => '/admin/user', 'ico' => '👤'],
     ],
 ];
-$groups = $baseGroups;
-foreach ($pluginGroups as $groupName => $items) {
-    $rows = [];
-    foreach ($items as $item) {
-        $badge = function_exists('plugin_badge') ? plugin_badge((string) $item['url']) : 0;
-        $rows[] = [
-            'key'   => 'plugin-' . md5($item['url']),
-            'title' => $item['title'],
-            'url'   => $item['url'],
-            'ico'   => $item['ico'] ?? '›',
-            'badge' => $badge,
+$navGroups = $navBaseGroups;
+foreach ($navPluginGroups as $navPluginGroupName => $navMenuItems) {
+    $navRows = [];
+    foreach ($navMenuItems as $navMenuItem) {
+        $navBadge = function_exists('plugin_badge') ? plugin_badge((string) $navMenuItem['url']) : 0;
+        $navRows[] = [
+            'key'   => 'plugin-' . md5($navMenuItem['url']),
+            'title' => $navMenuItem['title'],
+            'url'   => $navMenuItem['url'],
+            'ico'   => $navMenuItem['ico'] ?? '›',
+            'badge' => $navBadge,
         ];
     }
-    $groups[$groupName] = $rows;
+    $navGroups[$navPluginGroupName] = $navRows;
 }
-if ($soloPluginItems) {
-    $rows = [];
-    foreach ($soloPluginItems as $item) {
-        $badge = function_exists('plugin_badge') ? plugin_badge((string) $item['url']) : 0;
-        $rows[] = [
-            'key'   => 'plugin-' . md5($item['url']),
-            'title' => $item['title'],
-            'url'   => $item['url'],
-            'ico'   => $item['ico'] ?? '›',
-            'badge' => $badge,
+if ($navSoloPluginItems) {
+    $navRows = [];
+    foreach ($navSoloPluginItems as $navMenuItem) {
+        $navBadge = function_exists('plugin_badge') ? plugin_badge((string) $navMenuItem['url']) : 0;
+        $navRows[] = [
+            'key'   => 'plugin-' . md5($navMenuItem['url']),
+            'title' => $navMenuItem['title'],
+            'url'   => $navMenuItem['url'],
+            'ico'   => $navMenuItem['ico'] ?? '›',
+            'badge' => $navBadge,
         ];
     }
-    $pluginGroupNames['插件工具'] = true;
-    $groups['插件工具'] = $rows;
+    $navPluginGroupNames['插件工具'] = true;
+    $navGroups['插件工具'] = $navRows;
 }
-$groups += $systemGroups;
+$navGroups += $navSystemGroups;
 
 ?>
 <!DOCTYPE html>
@@ -128,16 +128,16 @@ $groups += $systemGroups;
     <span>企业管理系统 · 后台</span>
   </div>
   <nav class="nav">
-    <?php foreach ($groups as $gName => $items): ?>
-      <div class="nav-group<?= isset($pluginGroupNames[$gName]) ? ' nav-group-plugin' : '' ?>">
-        <span><?= e($gName) ?></span>
-        <?php if (isset($pluginGroupNames[$gName])): ?><i class="nav-group-tag">插件</i><?php endif; ?>
+    <?php foreach ($navGroups as $navGroupName => $navMenuItems): ?>
+      <div class="nav-group<?= isset($navPluginGroupNames[$navGroupName]) ? ' nav-group-plugin' : '' ?>">
+        <span><?= e($navGroupName) ?></span>
+        <?php if (isset($navPluginGroupNames[$navGroupName])): ?><i class="nav-group-tag">插件</i><?php endif; ?>
       </div>
-      <?php foreach ($items as $item): ?>
-        <a class="nav-item <?= $active === $item['key'] ? 'active' : '' ?>" href="<?= e($item['url']) ?>">
-          <span class="ico"><?= $item['ico'] ?></span><?= e($item['title']) ?>
-          <?php $__b = (int) ($item['badge'] ?? 0); ?>
-          <span class="nav-badge" data-badge="<?= e($item['url']) ?>" style="margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:600<?= $__b > 0 ? '' : ';display:none' ?>"><?= $__b > 99 ? '99+' : $__b ?></span>
+      <?php foreach ($navMenuItems as $navMenuItem): ?>
+        <a class="nav-item <?= $active === $navMenuItem['key'] ? 'active' : '' ?>" href="<?= e($navMenuItem['url']) ?>">
+          <span class="ico"><?= $navMenuItem['ico'] ?></span><?= e($navMenuItem['title']) ?>
+          <?php $navBadgeCount = (int) ($navMenuItem['badge'] ?? 0); ?>
+          <span class="nav-badge" data-badge="<?= e($navMenuItem['url']) ?>" style="margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:600<?= $navBadgeCount > 0 ? '' : ';display:none' ?>"><?= $navBadgeCount > 99 ? '99+' : $navBadgeCount ?></span>
         </a>
       <?php endforeach; ?>
     <?php endforeach; ?>
