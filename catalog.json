@@ -1,7 +1,7 @@
 {
   "name": "Modera Module Market",
   "version": 1,
-  "updated_at": "2026-12-03",
+  "updated_at": "2026-12-04",
   "base": "https://gitee.com/51iqx/modera-cms/raw/market/",
   "items": [
     {
@@ -44,13 +44,13 @@
       "type": "plugin",
       "name": "ai",
       "title": "AI 写作与知识库",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "author": "Modera",
-      "description": "接入本机 Ollama 或任意 OpenAI 兼容大模型：后台可上传 txt / Word / Excel / PPT 资料，单篇写作之外新增单文档批量拆分，最多 20 篇、逐篇生成并记录来源与文章角度，提示词强制同批不重复；支持草稿/直接发布、定时发布（只发布已生成草稿，不调用模型）和站内知识库问答。正文预览使用系统富文本编辑器，可在编辑器里改完再入库；前台仅提供 /ai 知识库问答，不开放写稿。依赖最新 main 分支的 ArticleService。",
+      "description": "接入本机 Ollama 或任意 OpenAI 兼容大模型：后台可上传 txt / Word / Excel / PPT 资料，单篇写作之外支持单文档批量拆分、来源追踪、草稿/直接发布与定时发布；新增 n8n / 自动化 API，提供带令牌的生成文章、知识库问答和触发定时发布接口，n8n 用标准 HTTP Request 节点即可调用；前台仅提供 /ai 知识库问答，不开放写稿。依赖最新 main 分支的 ArticleService。",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 63645,
-      "sha256": "0c0625140fc75b5c4392e898e2c165e52483d16f4685ff8067c2f767d8e29bf2"
+      "size": 67685,
+      "sha256": "1a75cd23ce6b670f4b48bc0744b19ec01711c95a0f63945deee467bf0c3e0c39"
     },
     {
       "type": "plugin",
