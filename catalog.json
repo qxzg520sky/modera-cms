@@ -46,11 +46,11 @@
       "title": "AI 写作与知识库",
       "version": "1.3.0",
       "author": "Modera",
-      "description": "接入本机 Ollama 或任意 OpenAI 兼容大模型：后台可上传 txt / Word / Excel / PPT 资料，单篇写作之外支持单文档批量拆分、来源追踪、草稿/直接发布与定时发布；新增 n8n / 自动化 API，提供带令牌的生成文章、知识库问答和触发定时发布接口，n8n 用标准 HTTP Request 节点即可调用；前台仅提供 /ai 知识库问答，不开放写稿。依赖最新 main 分支的 ArticleService。",
+      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 67685,
-      "sha256": "1a75cd23ce6b670f4b48bc0744b19ec01711c95a0f63945deee467bf0c3e0c39"
+      "size": 67680,
+      "sha256": "47ce9b581e01a2d5da724dc690593f4228e97d0608864ad196e49ce98cab3d09"
     },
     {
       "type": "plugin",
