@@ -31,14 +31,14 @@
     {
       "type": "theme",
       "name": "heicha",
-      "title": "黑茶 HEICHA · 新式茶饮品牌模板",
-      "version": "1.0.0",
+      "title": "黑茶 HEICHA · 黑红泡沫茶饮品牌模板",
+      "version": "1.1.0",
       "author": "Modera CMS",
-      "description": "面向新式茶饮、奶茶与咖啡品牌的编辑感主题：黑茶与米纸配色、暗调茶饮主视觉、六款产品卡、选茶/现萃/手摇工艺、门店网络、加盟流程与新闻手记。含首页、栏目、文章、五个定制单页与中英文；页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
+      "description": "复刻 2007 年泡沫茶饮品牌站的黑底红字视觉：红色 Black Tea 大标题与透明杯主视觉、细线方框栏目标题、门店三联图、中央圆形产品拼图、四枚选料圆图、2×2 极致单品、门店分布地图、灰色招商横板与电话联系条。页头保留会员商城、会员中心和中英文切换，启用插件后自动显示。",
       "file": "themes/theme-heicha.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-heicha.zip",
-      "size": 3037169,
-      "sha256": "5289605121d98728c5004d30c4fef8f214458bffe21d7332f6f6db25425a4fab"
+      "size": 4858407,
+      "sha256": "8a5861123559216cc0b7c1dae027ca987229110470fa7efcfd2fafcb56725749"
     },
     {
       "type": "plugin",
