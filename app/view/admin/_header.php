@@ -1,16 +1,41 @@
 <?php
-$pluginMenus = [];
+$pluginGroups = [];
+$pluginGroupNames = [];
+$soloPluginItems = [];
 try {
     foreach (\app\model\Plugin::where('enabled', 1)->select()->toArray() as $p) {
         $jf = root_path() . 'plugins/' . $p['name'] . '/plugin.json';
-        if (is_file($jf)) {
-            $meta = json_decode((string) file_get_contents($jf), true) ?: [];
-            foreach ((array) ($meta['admin_menu'] ?? []) as $item) {
-                if (!empty($item['title']) && !empty($item['url'])) {
-                    $pluginMenus[] = $item;
-                }
+        if (!is_file($jf)) {
+            continue;
+        }
+        $meta = json_decode((string) file_get_contents($jf), true) ?: [];
+        $items = [];
+        foreach ((array) ($meta['admin_menu'] ?? []) as $item) {
+            if (!empty($item['title']) && !empty($item['url'])) {
+                $items[] = $item;
             }
         }
+        if (!$items) {
+            continue;
+        }
+        // 只有一项的插件不单独占一个分组，收进「插件工具」，避免侧栏被切得太碎
+        if (count($items) < 2) {
+            foreach ($items as $item) {
+                $soloPluginItems[] = $item;
+            }
+            continue;
+        }
+        $title = trim((string) ($meta['title'] ?? ''));
+        if ($title === '') {
+            $title = (string) $p['name'];
+        }
+        // 同名插件不合并，避免两组菜单混在一起
+        $groupName = $title;
+        if (isset($pluginGroupNames[$groupName])) {
+            $groupName .= ' · ' . $p['name'];
+        }
+        $pluginGroupNames[$groupName] = true;
+        $pluginGroups[$groupName] = $items;
     }
 } catch (\Throwable $e) {
 }
@@ -29,7 +54,7 @@ if ($docRoot !== '' && is_file($docRoot . '/public/static/admin/admin.css')) {
     $adminCssUrl = '/public/static/admin/admin.css';
 }
 
-$groups = [
+$baseGroups = [
     '概览' => [
         ['key' => 'dashboard', 'title' => '仪表盘', 'url' => '/admin', 'ico' => '◎'],
     ],
@@ -45,17 +70,20 @@ $groups = [
         ['key' => 'module', 'title' => '模块中心', 'url' => '/admin/module', 'ico' => '📦'],
         ['key' => 'plugin', 'title' => '插件扩展', 'url' => '/admin/plugin', 'ico' => '🧩'],
     ],
+];
+$systemGroups = [
     '系统' => [
         ['key' => 'setting', 'title' => '系统设置', 'url' => '/admin/setting', 'ico' => '⚙️'],
         ['key' => 'update', 'title' => '在线更新', 'url' => '/admin/update', 'ico' => '🔄'],
         ['key' => 'user', 'title' => '管理员', 'url' => '/admin/user', 'ico' => '👤'],
     ],
 ];
-if ($pluginMenus) {
-    $groups['插件菜单'] = [];
-    foreach ($pluginMenus as $item) {
+$groups = $baseGroups;
+foreach ($pluginGroups as $groupName => $items) {
+    $rows = [];
+    foreach ($items as $item) {
         $badge = function_exists('plugin_badge') ? plugin_badge((string) $item['url']) : 0;
-        $groups['插件菜单'][] = [
+        $rows[] = [
             'key'   => 'plugin-' . md5($item['url']),
             'title' => $item['title'],
             'url'   => $item['url'],
@@ -63,7 +91,25 @@ if ($pluginMenus) {
             'badge' => $badge,
         ];
     }
+    $groups[$groupName] = $rows;
 }
+if ($soloPluginItems) {
+    $rows = [];
+    foreach ($soloPluginItems as $item) {
+        $badge = function_exists('plugin_badge') ? plugin_badge((string) $item['url']) : 0;
+        $rows[] = [
+            'key'   => 'plugin-' . md5($item['url']),
+            'title' => $item['title'],
+            'url'   => $item['url'],
+            'ico'   => $item['ico'] ?? '›',
+            'badge' => $badge,
+        ];
+    }
+    $pluginGroupNames['插件工具'] = true;
+    $groups['插件工具'] = $rows;
+}
+$groups += $systemGroups;
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -71,8 +117,8 @@ if ($pluginMenus) {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($pageTitle ?? '后台') ?> - <?= e($siteName) ?></title>
-<link rel="icon" type="image/svg+xml" href="<?= asset_public_url('favicon.svg') ?>?v=20261130">
-<link rel="alternate icon" href="<?= asset_public_url('favicon.ico') ?>?v=20261130">
+<link rel="icon" type="image/svg+xml" href="<?= e(function_exists('asset_public_url') ? asset_public_url('favicon.svg') : '/favicon.svg') ?>?v=20261130">
+<link rel="alternate icon" href="<?= e(function_exists('asset_public_url') ? asset_public_url('favicon.ico') : '/favicon.ico') ?>?v=20261130">
 <link rel="stylesheet" href="<?= e($adminCssUrl) ?>?v=<?= e($adminCssVer) ?>">
 </head>
 <body>
@@ -83,7 +129,10 @@ if ($pluginMenus) {
   </div>
   <nav class="nav">
     <?php foreach ($groups as $gName => $items): ?>
-      <div class="nav-group"><?= e($gName) ?></div>
+      <div class="nav-group<?= isset($pluginGroupNames[$gName]) ? ' nav-group-plugin' : '' ?>">
+        <span><?= e($gName) ?></span>
+        <?php if (isset($pluginGroupNames[$gName])): ?><i class="nav-group-tag">插件</i><?php endif; ?>
+      </div>
       <?php foreach ($items as $item): ?>
         <a class="nav-item <?= $active === $item['key'] ? 'active' : '' ?>" href="<?= e($item['url']) ?>">
           <span class="ico"><?= $item['ico'] ?></span><?= e($item['title']) ?>

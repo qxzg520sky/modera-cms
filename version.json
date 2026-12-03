@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.0.6",
-  "release": "2026-11-30",
-  "notes": "修复后台分页、工具栏、危险按钮和必填标记样式；后台 CSS 增加版本号并兼容项目根目录直连部署，避免长缓存或旧 static 副本导致样式不生效",
+  "version": "1.0.7",
+  "release": "2026-12-03",
+  "notes": "后台左侧菜单按插件分组：会员、商城、微信生态等多菜单插件独立分组，单菜单插件收进「插件工具」，并加插件标签；兼容未提供 asset_public_url 的旧内核。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",
@@ -24,5 +24,3 @@
     ]
   }
 }
-
-
