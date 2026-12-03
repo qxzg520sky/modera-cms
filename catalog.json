@@ -49,8 +49,8 @@
       "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 67669,
-      "sha256": "5f718f866379b6831d4b6d0574bfe3f4f272e42e4a0dea0bdbc8b41cb5bd3f5f"
+      "size": 67934,
+      "sha256": "7b72b961ad24f223c1c326b8443f6039423266bfaa093fa876325baf15663763"
     },
     {
       "type": "plugin",
