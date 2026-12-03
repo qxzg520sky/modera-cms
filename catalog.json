@@ -131,13 +131,13 @@
       "type": "plugin",
       "name": "wechat",
       "title": "微信生态（公众号+支付+登录）",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Modera",
-      "description": "一站式微信对接：公众号网页授权登录并绑定会员插件（手机号已有账号校验密码绑定，新号可自动注册）；商城订单详情页新增微信支付 V3，电脑端 Native 扫码、微信内 JSAPI，回调验签 + AES-256-GCM 解密、幂等更新订单并扣积分；站内文章一键进公众号草稿箱/发布，封面与正文图片自动转存微信素材；另有关键词自动回复、自定义菜单、JSSDK 分享、小程序 code 登录/绑定与带参小程序码。安装自动建 5 张表，停用/卸载只清自身数据。",
+      "description": "一站式微信对接：公众号网页授权登录并绑定会员（已有账号校验密码绑定，新号可自动注册）；商城订单页新增微信支付 V3，电脑端 Native 扫码、微信内 JSAPI，回调验签 + AES-256-GCM 解密、幂等更新订单并扣积分；站内文章一键进公众号草稿箱/发布，封面与正文图片自动转存素材；另有关键词自动回复、自定义菜单、JSSDK 分享、小程序 code 登录/绑定与带参小程序码。安装自动建 5 张表，并自动为会员登录页和商城订单页注入入口（幂等、留备份），卸载只清自身数据。",
       "file": "plugins/plugin-wechat.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-wechat.zip",
-      "size": 171712,
-      "sha256": "8a6e17162a1afe01327f3e866a5ca772191d0892392220f5a0f3c5ebcf6dc685"
+      "size": 177012,
+      "sha256": "7c2255530fe9cbc4b6fd87df8cc2e46c38c74ec4958e03466ff85cb8718c8373"
     },
     {
       "type": "plugin",
