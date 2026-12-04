@@ -153,7 +153,8 @@ classykiss/
    浏览器或命令行访问：
    ```bash
    curl -I https://你的域名/theme/style.css
-   curl -I "https://你的域名/index.php?s=/theme/style.css"
+   curl -I "https://你的域名/index.php/theme/style.css"
+   # 或：curl -I "https://你的域名/index.php?s=/theme/style.css"
    ```
    - 第一条 404、第二条 200：伪静态/rewrite 没配好，补 `try_files` 或 Apache `.htaccess`。
    - 两条都 404：主题文件不在 `themes/classykiss/`，或当前主题不是 `classykiss`。
