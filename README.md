@@ -63,6 +63,8 @@
 | 墨白博客 `ink` | `themes/theme-ink.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-ink.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-ink.zip) |
 | 卡士酸奶 `classykiss` | `themes/theme-classykiss.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-classykiss.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-classykiss.zip) |
 
+这里只列常用模板，完整模板清单（共 25 套）以 [catalog.json](https://gitee.com/51iqx/modera-cms/raw/market/catalog.json) 为准；应用市场会按目录自动展示。
+
 ### 主题安装与 `style.css` 404
 
 主题 zip 的顶层目录必须和 `theme.json` 里的 `name` 一致。以卡士酸奶为例：
@@ -90,7 +92,7 @@ theme-classykiss.zip
 1. `SELECT value FROM tp_setting WHERE name='theme';` 是否为 `classykiss`。
 2. `themes/classykiss/style.css` 是否真实存在，且不是 `classykiss/classykiss/style.css`。
 3. 站点根目录是否指向 `public/`；指到项目根目录会让 `/theme/style.css` 直接落到不存在的 `theme/`。
-4. `/theme/style.css` 404、`/index.php?s=/theme/style.css` 200，说明 Apache/Nginx 的 rewrite 没配好。
+4. `/theme/style.css` 404、`/index.php/theme/style.css` 或 `/index.php?s=/theme/style.css` 200，说明 Apache/Nginx 的 rewrite 没配好。
 5. 清空 `runtime/pagecache/` 并强制刷新，排除整页缓存仍输出旧模板。
 6. 文件权限至少 `644`，主题目录 `755`。
 
