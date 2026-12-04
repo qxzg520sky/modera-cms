@@ -132,6 +132,48 @@ http://你的域名/admin
 
 安装主题和安装插件一样：在应用市场安装，或把 zip 上传到“模块中心”，再到“模板主题”启用。
 
+## 主题源码与静态资源（避免 `style.css` 404）
+
+主题就是 `themes/{name}/` 下的一组 PHP 模板和静态文件，目录名必须与 `theme.json` 的 `name` 一致。静态资源不在 `public/` 下，而是由前台路由 `/theme/{file}` 读取**当前启用主题的根目录**：
+
+```text
+themes/classykiss/
+├── theme.json
+├── style.css
+├── index.php
+├── page.php
+├── list.php
+├── article.php
+├── _top.php
+├── _bottom.php
+├── screenshot.png
+└── ck-original-hero.webp ...
+```
+
+`_top.php` 里的写法是：
+
+```php
+<link rel="stylesheet" href="/theme/style.css?v=2.0.0">
+```
+
+对应路由为 `route/app.php` 的 `theme/:file`，控制器 `app/controller/Index.php::asset()` 会取当前主题并拼出 `themes/{theme}/{file}`。因此必须遵守三条：
+
+1. `style.css` 放在主题根目录，文件名不能改；图片同样平铺在根目录。
+2. 访问地址是 `/theme/style.css`，不是 `/themes/classykiss/style.css`，也不是 `/public/theme/style.css`。
+3. 资源路由只接受单段文件名（`[\w\.\-]+`），不支持 `assets/` 子目录。
+
+`style.css` 404 的排查顺序：
+
+- `SELECT value FROM tp_setting WHERE name='theme';` 确认当前主题是目标主题。
+- 确认 `themes/{当前主题}/style.css` 存在，且 zip 没有解压成 `classykiss/classykiss/style.css`。
+- 确认站点根目录指向 `public/`；指到项目根目录会让 `/theme/style.css` 落到不存在的 `theme/`。
+- `/theme/style.css` 404、`/index.php?s=/theme/style.css` 200，说明 Apache/Nginx 的 rewrite 没把请求交给 `index.php`，补 `try_files $uri $uri/ /index.php?$query_string;` 或 `.htaccess`。
+- 清空 `runtime/pagecache/` 并强制刷新，避免整页缓存仍输出旧模板。
+- 文件权限 `644`、目录 `755`，PHP 进程必须有读权限。
+
+市场里的「卡士酸奶 `classykiss`」是完整示例：白色页头、六导航、产品大图首屏、三图理念、品牌故事、四产品、倾斜三图魅力、下午茶/健康双栏、六类单页、列表与文章详情，演示数据在 `demo-content.sql`。完整说明见市场包内 `classykiss/README.md`。
+
+
 
 ## 目录结构
 
