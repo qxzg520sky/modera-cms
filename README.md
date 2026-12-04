@@ -167,7 +167,7 @@ themes/classykiss/
 - `SELECT value FROM tp_setting WHERE name='theme';` 确认当前主题是目标主题。
 - 确认 `themes/{当前主题}/style.css` 存在，且 zip 没有解压成 `classykiss/classykiss/style.css`。
 - 确认站点根目录指向 `public/`；指到项目根目录会让 `/theme/style.css` 落到不存在的 `theme/`。
-- `/theme/style.css` 404、`/index.php?s=/theme/style.css` 200，说明 Apache/Nginx 的 rewrite 没把请求交给 `index.php`，补 `try_files $uri $uri/ /index.php?$query_string;` 或 `.htaccess`。
+- `/theme/style.css` 404、`/index.php/theme/style.css` 或 `/index.php?s=/theme/style.css` 200，说明 Apache/Nginx 的 rewrite 没把请求交给 `index.php`，补 `try_files $uri $uri/ /index.php?$query_string;` 或 `.htaccess`。
 - 清空 `runtime/pagecache/` 并强制刷新，避免整页缓存仍输出旧模板。
 - 文件权限 `644`、目录 `755`，PHP 进程必须有读权限。
 
