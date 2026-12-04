@@ -61,6 +61,49 @@
 | 象邦自然 `xiangbang` | `themes/theme-xiangbang.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-xiangbang.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-xiangbang.zip) |
 | 唯星工业 `weixing` | `themes/theme-weixing.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-weixing.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-weixing.zip) |
 | 墨白博客 `ink` | `themes/theme-ink.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-ink.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-ink.zip) |
+| 卡士酸奶 `classykiss` | `themes/theme-classykiss.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-classykiss.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-classykiss.zip) |
+
+### 主题安装与 `style.css` 404
+
+主题 zip 的顶层目录必须和 `theme.json` 里的 `name` 一致。以卡士酸奶为例：
+
+```text
+theme-classykiss.zip
+└── classykiss/
+    ├── theme.json
+    ├── style.css
+    ├── index.php
+    ├── page.php
+    ├── list.php
+    ├── article.php
+    ├── _top.php
+    ├── _bottom.php
+    ├── screenshot.png
+    ├── demo-content.sql
+    └── README.md
+```
+
+解压到 `themes/classykiss/` 后，在后台「模板主题」启用，并清空 `runtime/pagecache/`。主题静态资源统一从 `/theme/文件名` 输出，文件必须放在**主题根目录**，不能放到 `public/theme/`，也不能用 `/themes/classykiss/style.css` 访问。
+
+`/theme/style.css` 404 时按顺序检查：
+
+1. `SELECT value FROM tp_setting WHERE name='theme';` 是否为 `classykiss`。
+2. `themes/classykiss/style.css` 是否真实存在，且不是 `classykiss/classykiss/style.css`。
+3. 站点根目录是否指向 `public/`；指到项目根目录会让 `/theme/style.css` 直接落到不存在的 `theme/`。
+4. `/theme/style.css` 404、`/index.php?s=/theme/style.css` 200，说明 Apache/Nginx 的 rewrite 没配好。
+5. 清空 `runtime/pagecache/` 并强制刷新，排除整页缓存仍输出旧模板。
+6. 文件权限至少 `644`，主题目录 `755`。
+
+详细功能、文件职责、二次开发和排查步骤见主题包内的 `classykiss/README.md`，也在仓库中单独提供：[themes/classykiss/README.md](themes/classykiss/README.md)。
+
+### 卡士酸奶 `classykiss` 功能
+
+- 白色固定页头 + 红色「卡」字印 + 六项主导航 + 会员/联系入口，手机端右侧抽屉菜单。
+- 首页：原站产品大图首屏、数据条、三图理念、品牌故事数字与混排照片、四产品卡、倾斜三图魅力、下午茶/健康双栏、浅色页脚。
+- 单页：产品系列四条交替规格行、魅力四段工艺、美食健康六食谱 + 五条贴士、环境保护、关于时间线、联系坐标卡。
+- 列表与文章：品牌活动三列卡片、搜索/分页、文章封面页头、富文本正文、上一篇/下一篇。
+- 演示数据：页面 `products/charm/food/environment`、分类 `brandnews`、六篇文章，执行 `demo-content.sql` 即可。
+
 
 ## 自建模块源
 
