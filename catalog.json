@@ -1,9 +1,21 @@
 {
   "name": "Modera Module Market",
   "version": 1,
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-05",
   "base": "https://gitee.com/51iqx/modera-cms/raw/market/",
   "items": [
+    {
+      "type": "theme",
+      "name": "hunsha",
+      "title": "纽约婚纱 婚纱礼服定制批发企业模板",
+      "version": "1.1.0",
+      "author": "Modera CMS",
+      "description": "按苏州虎丘「纽约婚纱」2017 定制批发站优化仿制：酒红与香槟金、衬线大标题、三屏全幅轮播与文案层、左侧酒红产品分类树、六宫格产品、拱形人像品牌带、左大右四新品、设计团队横滑、日期徽章新闻、深色五列页脚与右侧工具条；手机端独立版式与底部快捷条，页头接商城、会员与中英文切换，AI 问答与在线客服自动换肤，含 6 篇中英双语文案与 8 件婚纱商品 SKU。",
+      "file": "themes/theme-hunsha.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-hunsha.zip",
+      "size": 3815324,
+      "sha256": "7e110476cde2c6ffd608b13bf5c89609d531c40364cae922f7b0afa251e0097f"
+    },
     {
       "type": "theme",
       "name": "classykiss",
