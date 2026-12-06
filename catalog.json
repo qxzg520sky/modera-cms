@@ -4,13 +4,13 @@
       "type": "theme",
       "name": "anshuda",
       "title": "安曙达物流 公路货运与仓储企业模板",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Modera CMS",
       "description": "按「安曙达物流」参考站优化仿制：全幅公路重卡首屏、查件/寄件/网点服务台、企业介绍、公路运输/仓储/包装/大件四条业务线、九条精品专线、服务优势、车队与场地图集、新闻中心、到达范围与询价表单；墨蓝 × 信号橙配色，重做排版、留白、动效与双端响应式，新闻接 CMS 栏目与详情页，含四个服务页与中英双语，页头接商城、会员、AI 问答与在线客服。",
       "file": "themes/theme-anshuda.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-anshuda.zip",
-      "size": 1643965,
-      "sha256": "91b15eba07736f35d02aeff3af1e480d029c15ae12f1964fc0f56e29cb4ec5bb"
+      "size": 1643989,
+      "sha256": "0ce82509bcd5023ddcbb4e95f2dd2c0eeefe41c98ed548875b86a9410903bdd0"
     },
     {
       "type": "theme",
