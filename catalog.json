@@ -2,6 +2,18 @@
   "items": [
     {
       "type": "theme",
+      "name": "anshuda",
+      "title": "安曙达物流 公路货运与仓储企业模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "按「安曙达物流」参考站优化仿制：全幅公路重卡首屏、查件/寄件/网点服务台、企业介绍、公路运输/仓储/包装/大件四条业务线、九条精品专线、服务优势、车队与场地图集、新闻中心、到达范围与询价表单；墨蓝 × 信号橙配色，重做排版、留白、动效与双端响应式，新闻接 CMS 栏目与详情页，含四个服务页与中英双语，页头接商城、会员、AI 问答与在线客服。",
+      "file": "themes/theme-anshuda.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-anshuda.zip",
+      "size": 1643965,
+      "sha256": "91b15eba07736f35d02aeff3af1e480d029c15ae12f1964fc0f56e29cb4ec5bb"
+    },
+    {
+      "type": "theme",
       "name": "zuimei",
       "title": "最美摄影 人像婚纱摄影工作室模板",
       "version": "1.0.0",
@@ -112,13 +124,13 @@
       "type": "plugin",
       "name": "member",
       "title": "企业会员管理",
-      "version": "1.1.4",
+      "version": "1.1.5",
       "author": "某某实业",
-      "description": "独立会员中台：会员资料、等级折扣、余额、积分、收货地址、业务员归属、Excel 导入导出、累计消费自动升级。商城/其它插件只通过签名 API 或服务调用会员资产，不直接操作会员表。前台入口全部由插件钩子输出，停用即隐藏；登录态由 /member/status 动态读取，兼容整页缓存。桌面入口已适配桃花苑 thy、维京 wj 主题，手机抽屉同步显示会员中心。（1.1.4：页头内联挂载点支持最美 zuimei 主题 #zmMemberSlot，登录/注册与头像菜单直接放在导航右侧）",
+      "description": "企业会员管理：会员资料、等级折扣、余额、积分、收货地址、业务员归属、Excel 导入导出、累计消费自动升级。前台入口全部由插件钩子输出，停用即隐藏。（1.1.5：页头内联挂载点支持最美 zuimei 与安曙达 anshuda 主题，登录/注册与头像菜单直接放在导航右侧）",
       "file": "plugins/plugin-member.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-member.zip",
-      "size": 80126,
-      "sha256": "182b261d593cf854f4092c1d61947910f056ae38be9d2d9dd182a5571e8e04a5"
+      "size": 80148,
+      "sha256": "6b8dfcf68e6350e5e4a7366237d205392b0279b67ed26840bf62f57d5029f96a"
     },
     {
       "type": "plugin",
