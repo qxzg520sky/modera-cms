@@ -5,6 +5,8 @@ return [
     \app\middleware\NeedInstall::class,
     // Session初始化
     \think\middleware\SessionInit::class,
+    // 后台地址尾斜杠兼容：/admin/ -> /admin
+    \app\middleware\AdminSlash::class,
     // 页面静态缓存（由「缓存优化」插件控制，插件停用时不生效）
     \app\middleware\PageCache::class,
 ];
