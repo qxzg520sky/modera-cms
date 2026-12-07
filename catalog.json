@@ -100,13 +100,13 @@
       "type": "plugin",
       "name": "ai",
       "title": "AI 写作与知识库",
-      "version": "1.3.3",
+      "version": "1.4.0",
       "author": "Modera",
-      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；1.3.3 修复正文过短触发兜底时未定义变量导致接口返回 HTML、前端报 Unexpected token 的问题",
+      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；1.4.0 批量生成改为服务端后台队列，关掉页面继续写，重开后台自动接管进度，可随时停止与继续",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 73053,
-      "sha256": "26159e5dfbdf3d662e03adbd41aee1f19f7fe7d1ba26d4de100b242b5bcbb944"
+      "size": 81416,
+      "sha256": "82798b0612cd9927c39ee573a3e54ffc0e895fe0275ea7ca124e17ceb2ebb6aa"
     },
     {
       "type": "plugin",
@@ -484,5 +484,5 @@
       "sha256": "3efda0415e3f89f9580ad08cd1d13ed2a9c2c5561841673482f9ffeae9c4864a"
     }
   ],
-  "updated_at": "2026-12-07"
+  "updated_at": "2026-12-08"
 }
