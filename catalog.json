@@ -2,6 +2,18 @@
   "items": [
     {
       "type": "theme",
+      "name": "shiqi",
+      "title": "十七设计 品牌VI与画册包装公司模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "按「十七设计」品牌设计公司参考站优化仿制：深色工作室首屏、红色品牌主张、六项设计服务、精选案例网格、四步品牌方法、300+ 客户文字墙、深色客户评价、为什么选择我们、服务保障、动态列表，以及案例/新闻/服务/关于/联系内页；正红 × 白 × 墨黑配色，修掉原站断裂空白，重做桌面与手机响应式，页头接商城、会员与中英双语，AI 问答和在线客服适配红黑皮肤。",
+      "file": "themes/theme-shiqi.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shiqi.zip",
+      "size": 1610587,
+      "sha256": "90f8e96ceda705975d6ebfca263572356083fe6000a03a4982f0d23d222c5021"
+    },
+    {
+      "type": "theme",
       "name": "anshuda",
       "title": "安曙达物流 公路货运与仓储企业模板",
       "version": "1.0.1",
@@ -472,5 +484,5 @@
       "sha256": "7e110476cde2c6ffd608b13bf5c89609d531c40364cae922f7b0afa251e0097f"
     }
   ],
-  "updated_at": "2026-12-06"
+  "updated_at": "2026-12-07"
 }
