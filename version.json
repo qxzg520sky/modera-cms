@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.0.8",
-  "release": "2026-12-03",
-  "notes": "修复后台栏目管理打开时报 Undefined array key \"pid\"：后台左侧菜单导航变量统一加 nav 前缀，避免 include 时覆盖栏目视图的 $rows；保留按插件分组，多菜单插件独立分组，单菜单插件收进「插件工具」。",
+  "version": "1.0.9",
+  "release": "2026-12-07",
+  "notes": "修复主题嵌套静态资源 404：/theme/assets/xxx 这类多级路径现在可以正常访问；路由允许路径斜杠，控制器增加目录穿越校验，并保留手机主题资源回退。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",
