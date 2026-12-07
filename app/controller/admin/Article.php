@@ -28,6 +28,12 @@ class Article extends Base
         };
 
         $total = (int) $build()->count();
+        $stats = [
+            'all'       => $total,
+            'published' => (int) $build()->where('status', 1)->count(),
+            'draft'     => (int) $build()->where('status', 0)->count(),
+            'top'       => (int) $build()->where('is_top', 1)->count(),
+        ];
         $rows  = $build()->order('is_top desc, id desc')->page($page, $size)->select()->toArray();
         $cats  = Db::name('category')->column('name', 'id');
 
@@ -46,6 +52,7 @@ class Article extends Base
             'kw'       => $kw,
             'catId'    => $catId,
             'total'    => $total,
+            'stats'    => $stats,
             'pager'    => pager_html($page, $total, $size, $baseUrl),
         ]);
     }
