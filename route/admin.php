@@ -23,6 +23,7 @@ Route::group('admin', function () {
     Route::get('article/edit/:id', 'admin.Article/edit');
     Route::post('article/save', 'admin.Article/save');
     Route::post('article/delete', 'admin.Article/delete');
+    Route::post('article/batch', 'admin.Article/batch');
 
     // 栏目
     Route::get('category', 'admin.Category/index');

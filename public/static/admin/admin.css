@@ -399,3 +399,33 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; margin
 }
 
 
+
+/* article batch actions */
+.at-c-check{width:38px;text-align:center}
+.at-c-check .at-check{width:15px;height:15px;margin:0;accent-color:var(--a-brand);cursor:pointer;vertical-align:middle}
+.at-batchbar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 16px;background:#f4f8ff;border-bottom:1px solid #dce8fb}
+.at-batchbar[hidden]{display:none}
+.at-batchbar p{margin:0;font-size:11.5px;color:#4b5563}
+.at-batchbar p b{color:var(--a-brand);font-size:14px}
+.at-batch-actions{display:flex;flex-wrap:wrap;gap:7px}
+.at-batch-btn{height:29px;padding:0 11px;border:1px solid #d8e0ec;border-radius:6px;background:#fff;color:#4b5563;font-size:11px;line-height:1;cursor:pointer;transition:.15s}
+.at-batch-btn:hover{border-color:#9dbcf8;background:#f8fbff;color:var(--a-brand)}
+.at-batch-btn.is-pub{color:#157a52;border-color:#bfe6d5;background:#f4fdf9}
+.at-batch-btn.is-pub:hover{background:#e9f8f0;border-color:#7fd0ae}
+.at-batch-btn.is-draft{color:#a06b16;border-color:#eed9b6;background:#fffbf3}
+.at-batch-btn.is-draft:hover{background:#fff5e6;border-color:#d69e2e}
+.at-batch-btn.is-top{color:#4d3ad6;border-color:#d8d2fa;background:#faf9ff}
+.at-batch-btn.is-top:hover{background:#f2efff;border-color:#9b8cf0}
+.at-batch-btn.is-del{color:#c0392b;border-color:#f3d5d2;background:#fff8f7}
+.at-batch-btn.is-del:hover{background:#fdf0ee;border-color:#e6a9a2;color:#a52016}
+@media (max-width:760px){
+  .at-c-check{width:30px}
+  .at-batchbar{align-items:flex-start;flex-direction:column;gap:8px;padding:9px 12px}
+  .at-batch-actions{width:100%;gap:5px}
+  .at-batch-btn{flex:1;padding:0 6px}
+  .at-table th:nth-child(4), .at-table td:nth-child(4),
+  .at-table th:nth-child(5), .at-table td:nth-child(5),
+  .at-table th:nth-child(6), .at-table td:nth-child(6),
+  .at-table th:nth-child(7), .at-table td:nth-child(7){display:none}
+  .at-table th:nth-child(3), .at-table td:nth-child(3){display:table-cell}
+}

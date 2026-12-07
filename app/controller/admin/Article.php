@@ -111,4 +111,44 @@ class Article extends Base
         }
         return $this->back('/admin/article', '已删除');
     }
+
+    public function batch()
+    {
+        $raw    = (string) $this->request->post('ids', '');
+        $action = (string) $this->request->post('action', '');
+        $ids    = array_values(array_unique(array_filter(array_map('intval', explode(',', $raw)))));
+        if (!$ids) {
+            return $this->back('/admin/article', '请先选择文章');
+        }
+
+        $q   = Db::name('article')->whereIn('id', $ids);
+        $now = date('Y-m-d H:i:s');
+
+        switch ($action) {
+            case 'publish':
+                $q->update(['status' => 1, 'update_time' => $now]);
+                $msg = '已发布选中的 ' . count($ids) . ' 篇文章';
+                break;
+            case 'draft':
+                $q->update(['status' => 0, 'update_time' => $now]);
+                $msg = '已转为草稿 ' . count($ids) . ' 篇';
+                break;
+            case 'top':
+                $q->update(['is_top' => 1]);
+                $msg = '已置顶选中的 ' . count($ids) . ' 篇文章';
+                break;
+            case 'untop':
+                $q->update(['is_top' => 0]);
+                $msg = '已取消置顶 ' . count($ids) . ' 篇文章';
+                break;
+            case 'delete':
+                $n = $q->delete();
+                $msg = '已删除 ' . $n . ' 篇文章';
+                break;
+            default:
+                return $this->back('/admin/article', '未知的批量操作');
+        }
+
+        return $this->back('/admin/article', $msg);
+    }
 }

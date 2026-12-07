@@ -61,6 +61,21 @@ $hasFilter = ($kw !== '' || $catId > 0);
       <p class="at-count">共 <b><?= number_format($total) ?></b> 篇<?= $hasFilter ? '（当前筛选）' : '' ?></p>
     </div>
 
+    <form id="atBatchForm" method="post" action="/admin/article/batch">
+      <input type="hidden" name="ids" id="atBatchIds" value="">
+      <input type="hidden" name="action" id="atBatchAction" value="">
+    </form>
+    <div class="at-batchbar" id="atBatchBar" hidden>
+      <p>已选 <b id="atBatchCount">0</b> 篇</p>
+      <div class="at-batch-actions">
+        <button type="button" class="at-batch-btn is-pub" data-batch="publish">发布</button>
+        <button type="button" class="at-batch-btn is-draft" data-batch="draft">转草稿</button>
+        <button type="button" class="at-batch-btn is-top" data-batch="top">置顶</button>
+        <button type="button" class="at-batch-btn" data-batch="untop">取消置顶</button>
+        <button type="button" class="at-batch-btn is-del" data-batch="delete">删除</button>
+      </div>
+    </div>
+
     <?php if (empty($rows)): ?>
       <div class="at-empty">
         <span>∅</span>
@@ -73,6 +88,7 @@ $hasFilter = ($kw !== '' || $catId > 0);
       <table class="table at-table">
         <thead>
           <tr>
+            <th class="at-c-check"><input type="checkbox" class="at-check" id="atCheckAll" aria-label="全选当前页"></th>
             <th class="at-c-cover">封面</th>
             <th>文章</th>
             <th class="at-c-cat">栏目</th>
@@ -91,6 +107,7 @@ $hasFilter = ($kw !== '' || $catId > 0);
           $isPub = (int) $row['status'] === 1;
         ?>
           <tr>
+            <td class="at-c-check"><input type="checkbox" class="at-check at-row-check" value="<?= (int) $row['id'] ?>" aria-label="选择《<?= e($row['title']) ?>》"></td>
             <td class="at-c-cover">
               <a class="at-thumb" href="/admin/article/edit/<?= (int) $row['id'] ?>" aria-label="编辑 <?= e($row['title']) ?>">
                 <?php if ($cover !== ''): ?>
@@ -143,5 +160,49 @@ $hasFilter = ($kw !== '' || $catId > 0);
     <?php endif; ?>
   </div>
 </div>
+
+<script>
+(function () {
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.at-row-check'));
+  var all = document.getElementById('atCheckAll');
+  var bar = document.getElementById('atBatchBar');
+  var countEl = document.getElementById('atBatchCount');
+  var idsInput = document.getElementById('atBatchIds');
+  var actionInput = document.getElementById('atBatchAction');
+  var form = document.getElementById('atBatchForm');
+  if (!boxes.length || !all || !form) return;
+
+  function selected() {
+    return boxes.filter(function (b) { return b.checked; }).map(function (b) { return b.value; });
+  }
+  function sync() {
+    var ids = selected();
+    countEl.textContent = ids.length;
+    bar.hidden = ids.length === 0;
+    all.checked = ids.length === boxes.length;
+    all.indeterminate = ids.length > 0 && ids.length < boxes.length;
+  }
+
+  all.addEventListener('change', function () {
+    boxes.forEach(function (b) { b.checked = all.checked; });
+    sync();
+  });
+  boxes.forEach(function (b) { b.addEventListener('change', sync); });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-batch]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var ids = selected();
+      if (!ids.length) return;
+      var action = btn.getAttribute('data-batch');
+      var labels = {publish: '发布', draft: '转为草稿', top: '置顶', untop: '取消置顶', delete: '删除'};
+      if (action === 'delete' && !confirm('确定删除选中的 ' + ids.length + ' 篇文章？删除后不可恢复。')) return;
+      if (action !== 'delete' && !confirm('确定将选中的 ' + ids.length + ' 篇文章' + labels[action] + '？')) return;
+      idsInput.value = ids.join(',');
+      actionInput.value = action;
+      form.submit();
+    });
+  });
+})();
+</script>
 
 <?php include __DIR__ . '/../_footer.php'; ?>
