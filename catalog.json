@@ -2,6 +2,18 @@
   "items": [
     {
       "type": "theme",
+      "name": "shiqi",
+      "title": "十七设计 品牌VI与画册包装公司模板",
+      "version": "1.1.1",
+      "author": "Modera CMS",
+      "description": "按「十七设计」原站重新回归经典企业站：深色工作室首屏、居中红黑主张、八项白卡服务、三方案品牌环图、四步核心方法、300+ 真实客户作品墙、深色客户评价、红顶保障卡与描边服务承诺；内页为 WORK 四列图墙、NEWS 彩色横幅、服务烟雾横幅 + 四组全案服务、关于橙色横幅 + 三卡、联系人物横幅 + 表单。正红 × 白 × 墨黑，桌面与手机全响应。导航、案例与动态栏目改为按站点实际内容动态解析，缺失栏目自动隐藏，不再跳回首页。",
+      "file": "themes/theme-shiqi.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shiqi.zip",
+      "size": 3380038,
+      "sha256": "bfab35cf8efdf1595406234621ebaae8747351f1eef601940960f3492381a536"
+    },
+    {
+      "type": "theme",
       "name": "atelier",
       "title": "ATELIER 数字创意模板",
       "version": "2.0.1",
@@ -11,18 +23,6 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-atelier.zip",
       "size": 2138029,
       "sha256": "da9842e01bc371f9bdf4875fae8178efa7adfae3d621d9392fc5545cf1010775"
-    },
-    {
-      "type": "theme",
-      "name": "shiqi",
-      "title": "十七设计 品牌VI与画册包装公司模板",
-      "version": "1.1.1",
-      "author": "Modera CMS",
-      "description": "按「十七设计」原站重新回归经典企业站：深色工作室首屏、居中红黑主张、八项白卡服务、三方案品牌环图、四步核心方法、300+ 真实客户作品墙、深色客户评价、红顶保障卡与描边服务承诺；内页为 WORK 四列图墙、NEWS 彩色横幅、服务烟雾横幅 + 四组全案服务、关于橙色横幅 + 三卡、联系人物横幅 + 表单。正红 × 白 × 墨黑，桌面与手机全响应。导航、案例与动态栏目改为按站点实际内容动态解析，缺失栏目自动隐藏，不再跳回首页。",
-      "file": "themes/theme-shiqi.zip",
-      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shiqi.zip",
-      "size": 3379891,
-      "sha256": "e4e870a754ca840f046d26ea3fa890cfdd529ddd5f369cafc70bf076f787d197"
     },
     {
       "type": "theme",
