@@ -2,15 +2,27 @@
   "items": [
     {
       "type": "theme",
+      "name": "atelier",
+      "title": "ATELIER 数字创意模板",
+      "version": "2.0.1",
+      "author": "Modera CMS",
+      "description": "冷白信号风格的数字创意机构主题：冷白、墨黑、电光蓝与酸性绿，深色分屏首屏、粗体无衬线大标题、作品网格、编号服务清单、四步工作方法、工作室介绍与日志。导航直连作品、服务、方法、工作室、日志与联系栏目，不再回落到首页；支持中英文、手机抽屉、客服、AI、会员与商城入口。",
+      "file": "themes/theme-atelier.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-atelier.zip",
+      "size": 2138029,
+      "sha256": "da9842e01bc371f9bdf4875fae8178efa7adfae3d621d9392fc5545cf1010775"
+    },
+    {
+      "type": "theme",
       "name": "shiqi",
       "title": "十七设计 品牌VI与画册包装公司模板",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Modera CMS",
-      "description": "按「十七设计」原站重新回归经典企业站：深色工作室首屏、居中红黑主张、八项白卡服务、三方案品牌环图、四步核心方法、300+ 真实客户作品墙、深色客户评价、红顶保障卡与描边服务承诺；内页为 WORK 四列图墙、NEWS 彩色横幅、服务烟雾横幅 + 四组全案服务、关于橙色横幅 + 三卡、联系人物横幅 + 表单。正红 × 白 × 墨黑，桌面与手机全响应，页头接商城、会员与中英文切换。",
+      "description": "按「十七设计」原站重新回归经典企业站：深色工作室首屏、居中红黑主张、八项白卡服务、三方案品牌环图、四步核心方法、300+ 真实客户作品墙、深色客户评价、红顶保障卡与描边服务承诺；内页为 WORK 四列图墙、NEWS 彩色横幅、服务烟雾横幅 + 四组全案服务、关于橙色横幅 + 三卡、联系人物横幅 + 表单。正红 × 白 × 墨黑，桌面与手机全响应。导航、案例与动态栏目改为按站点实际内容动态解析，缺失栏目自动隐藏，不再跳回首页。",
       "file": "themes/theme-shiqi.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shiqi.zip",
-      "size": 3379113,
-      "sha256": "c7101bfdaca0353e903fc590d18993afc4a7bb90dd567cc9c25124b0dd07825b"
+      "size": 3379891,
+      "sha256": "e4e870a754ca840f046d26ea3fa890cfdd529ddd5f369cafc70bf076f787d197"
     },
     {
       "type": "theme",
@@ -434,18 +446,6 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-aether.zip",
       "size": 2343461,
       "sha256": "4d5ca64afa1b86d63b588e4eb77ddd5cdd46986c9feaeb68fac6c4cc3a20d8cc"
-    },
-    {
-      "type": "theme",
-      "name": "atelier",
-      "title": "ATELIER 北岸数字创意模板",
-      "version": "1.0.1",
-      "author": "Modera CMS",
-      "description": "独立数字创意机构与品牌互联网公司主题：暖米白纸感、墨黑与钴蓝，衬线大标题首屏、艺术指导作品网格、编号服务清单、四步工作方法、工作室介绍与奖项、日志卡片与钴蓝 CTA。含首页、栏目、文章、单页与中英文，PC 与手机共用模板；手机侧滑抽屉，完整兼容客服、AI、会员与商城入口。",
-      "file": "themes/theme-atelier.zip",
-      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-atelier.zip",
-      "size": 2026451,
-      "sha256": "07b3529973577e037ddd7be4429892deb670f112d7f4b33338d9752fa14c1697"
     },
     {
       "type": "theme",
