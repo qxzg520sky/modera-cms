@@ -34,7 +34,12 @@ class View
 
         foreach ($files as $file) {
             if (is_file($file)) {
-                return self::fetch($file, $data);
+                $html = self::fetch($file, $data);
+                // 首页 HTML 输出钩子：插件可在不修改主题模板的前提下增强首屏
+                if ($tpl === 'index' && function_exists('plugin_filter')) {
+                    $html = plugin_filter('theme_home_output', $html);
+                }
+                return $html;
             }
         }
         throw new \RuntimeException('模板文件不存在：' . $tpl);

@@ -404,7 +404,8 @@ if (!function_exists('plugin_filter')) {
     /**
      * 前台插件过滤钩子：主题里写 plugin_filter('home_slides', $默认数据)
      * 遍历已启用的插件，执行 plugins/{插件名}/hook/filter_{钩子}.php，
-     * 钩子文件里可以直接用 $value，并 return 修改后的值；return 空数组/空值则保留原值。
+     * 钩子文件里可以直接用 $value，并 return 修改后的值；数组或字符串都可以，
+     * return 空数组/空字符串则保留原值。
      * 没有插件接管时原样返回，主题不受影响。
      */
     function plugin_filter(string $point, $value)
@@ -416,7 +417,12 @@ if (!function_exists('plugin_filter')) {
                     continue;
                 }
                 $ret = include $file;
-                if (is_array($ret) && $ret) {
+                if (is_array($ret)) {
+                    if ($ret) {
+                        $value = $ret;
+                    }
+                } elseif (is_string($ret) && $ret !== '') {
+                    // 字符串过滤钩子（如整页 HTML 输出增强）
                     $value = $ret;
                 }
             }
