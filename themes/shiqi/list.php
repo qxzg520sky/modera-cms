@@ -16,14 +16,13 @@ if (!empty($articles)) {
     });
 }
 ?>
+<?php if ($isWork): ?>
 <section class="sq-list-hero">
   <div class="sq-wrap">
     <div class="sq-crumb"><a href="<?= sq_e(sq_url('/')) ?>"><?= sq_t('首页','Home') ?></a><i>/</i><span><?= sq_e($catName) ?></span></div>
     <div class="sq-list-head">
-      <h1><?php if ($isWork): ?><span>WORK</span> / <?= $sqLang ? 'Selected' : '案例' ?><?php else: ?><span>JOURNAL</span> / <?= $sqLang ? 'Notes' : '动态' ?><?php endif; ?></h1>
-      <p><?= $isWork
-        ? ($sqLang ? 'Identity, packaging and retail projects. Filter by what you need, not by industry.' : '品牌形象、包装与终端项目。按你要解决的问题筛，不按行业堆。')
-        : ($sqLang ? 'Notes from the studio: method, production, mistakes and things we learned on site.' : '工作室里的笔记：方法、制作、踩过的坑，以及现场学到的事。') ?></p>
+      <h1><span>WORK</span> / <?= $sqLang ? 'Selected' : '案例' ?></h1>
+      <p><?= $sqLang ? 'Identity, packaging and retail projects. Filter by what you need, not by industry.' : '品牌形象、包装与终端项目。按你要解决的问题筛，不按行业堆。' ?></p>
     </div>
     <?php if ($tabs): ?>
     <div class="sq-chips">
@@ -35,6 +34,30 @@ if (!empty($articles)) {
     <?php endif; ?>
   </div>
 </section>
+<?php else: ?>
+<section class="sqx-news-banner">
+  <div class="sq-wrap">
+    <h1><?= $sqLang ? 'Insight shared, in real time.' : '实时聚焦　资讯共享' ?></h1>
+    <p><?= $sqLang ? 'With you, better because of you.' : '与您一起，为出色而更出色' ?></p>
+  </div>
+</section>
+<section class="sqx-news-head">
+  <div class="sq-wrap">
+    <div class="sq-list-head">
+      <h1>NEWS / <?= $sqLang ? 'Journal' : '动态' ?></h1>
+      <p><?= $sqLang ? 'Notes from the studio: method, production, mistakes and things we learned on site.' : '工作室里的笔记：方法、制作、踩过的坑，以及现场学到的事。' ?></p>
+    </div>
+    <?php if ($tabs): ?>
+    <div class="sq-chips">
+      <a class="sq-chip<?= $currentId === (int) $tabs[0]['id'] ? ' is-active' : '' ?>" href="<?= sq_e(sq_url('/c/' . $tabs[0]['slug'])) ?>"><?= $sqLang ? 'All' : '全部' ?><em><?= $total ?></em></a>
+      <?php foreach (array_slice($tabs, 1) as $t): ?>
+      <a class="sq-chip<?= $currentId === (int) $t['id'] ? ' is-active' : '' ?>" href="<?= sq_e(sq_url('/c/' . $t['slug'])) ?>"><?= sq_e($t['name']) ?></a>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+  </div>
+</section>
+<?php endif; ?>
 
 <?php if ($isWork): ?>
 <section class="sq-works-page">
@@ -92,3 +115,4 @@ if (!empty($articles)) {
 <?php endif; ?>
 
 <?php include __DIR__ . '/_bottom.php'; ?>
+

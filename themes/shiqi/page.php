@@ -24,69 +24,44 @@ $process = [
 
 <?php if ($slug === 'about'): ?>
 
-<section class="sq-subhero sq-subhero--red">
-  <div class="sq-wrap sq-subhero-in">
+<section class="sqx-banner sqx-about-banner">
+  <div class="sq-wrap">
     <div class="sq-crumb"><a href="<?= sq_e(sq_url('/')) ?>"><?= sq_t('首页','Home') ?></a><i>/</i><span><?= sq_t('关于十七','Studio') ?></span></div>
-    <h1><?= $sqLang ? 'A brand studio<br>that stays for the <span>rollout.</span>' : '不只做一套稿，<br>陪品牌走到<span>落地</span>。' ?></h1>
-    <p class="sq-subhero-sub"><?= $sqLang ? 'Founded in Guangzhou in 2013. Twelve people in strategy and design, plus a production network we have used for a decade.' : '2013 年在广州成立。策略与设计十几个人，背后是一张用了十年的印刷、制作和门店施工网络。' ?></p>
-    <div class="sq-subhero-meta"><span>EST. 2013 / GUANGZHOU</span><span>STRATEGY · IDENTITY · PACKAGE · RETAIL</span><span>300+ CLIENTS</span></div>
+    <h1><?= $sqLang ? 'SHIQI — a marketing-driven brand partner.' : '十七设计，营销型品牌解决方案提供者' ?></h1>
+    <p><?= $sqLang ? 'Thirteen years of brand design, helping companies stand out.' : '十三年品牌设计积淀　助您的品牌更出众' ?></p>
   </div>
 </section>
 
-<section class="sq-about-story">
+<section class="sqx-about-main">
   <div class="sq-wrap">
-    <div class="sq-about-story-in">
-      <div><p class="sq-kicker">ABOUT / 01</p><h2><?= $sqLang ? 'We started because too many good companies looked smaller than they were.' : '很多好公司，<br>看起来比实际小。' ?></h2></div>
-      <div class="sq-about-copy">
-        <p><?= $sqLang ? 'In 2013 we were three people and one long table. The first client made industrial cables — excellent product, a logo from 1998, and a website that scared buyers away.' : '2013 年，三个人，一张长桌。第一个客户做工业电缆，产品很好，标志还是 1998 年那版，网站一打开就把采购吓跑了。' ?></p>
-        <p><?= $sqLang ? 'We redesigned the identity, rewrote the company profile and rebuilt the exhibition booth. A year later they were introduced as “the brand from the trade show”. That was the job: close the gap between what the company really is and what the market sees.' : '我们重做了标志，重写了公司介绍，把展台也重新搭了一遍。一年后，别人介绍他们，会说“就是展会上那个牌子”。这件事说穿了很简单：把公司真正的实力，和外面看到的样子之间的差距补上。' ?></p>
-        <p><?= $sqLang ? 'Twelve years later the team is bigger and the projects are larger, but we still work the same way — one strategist and one designer stay with the project from the first interview to the final print proof. No handover to a junior team after the pitch.' : '十二年过去，团队大了，项目也大了，做法没怎么变：一个策略、一个设计，从第一次访谈跟到最后一次打样。不比稿时来一拨人，签约后换一拨人。' ?></p>
-        <div class="sq-sign"><b>SHIQI / 17</b><span>GUANGZHOU · SINCE 2013</span></div>
+    <div class="sqx-about-intro">
+      <div>
+        <h2>ABOUT / <?= sq_t('关于','Studio') ?></h2>
+        <p class="lead"><?= $sqLang ? 'Thirteen years of staying with one thing.' : '十三年坚持，令品牌深入人心。' ?></p>
+      </div>
+      <div class="copy">
+        <h3><?= $sqLang ? '360° image upgrade for business growth' : '360度形象提升　助力企业营销' ?></h3>
+        <p><?= $sqLang ? 'SHIQI has always kept an international design view and a practical working style, providing brand strategy, identity (logo and VI), packaging, brochure, product photography and retail space as one integrated service.' : '广州十七品牌策划设计有限公司始终坚持国际化的设计观和务实的风格；为客户提供品牌策略、品牌定位设计（LOGO设计、VI设计、包装设计、画册设计、产品摄影、商业空间设计等）一体化定位设计推广与策略传播服务。' ?></p>
+        <p><?= $sqLang ? 'We start from strategy and original expression, dig out the brand’s temperament and shape a differentiated image. Commercial insight and creative thinking are combined to build a strong brand experience at every touchpoint.' : '为客户提供形象策略设计解决方案，以策略为导向及原创表现力，挖掘品牌独特气质，塑造品牌差异化形象。我们探寻商业洞察与创意思维的完美契合，用“跨界”与“互联”的思维，致力于创造最具个性和实效性的品牌体验，多维度、全方位地为客户塑造强势品牌，并以此为基础建立品牌溢价系统。' ?></p>
       </div>
     </div>
-    <div class="sq-about-stats">
-      <div><b>12<sup>年</sup></b><span><?= sq_t('只做品牌设计','Focused on branding') ?></span></div>
-      <div><b>300<sup>+</sup></b><span><?= sq_t('家服务客户','Clients served') ?></span></div>
-      <div><b>40<sup>+</sup></b><span><?= sq_t('策略与设计','Strategists & designers') ?></span></div>
-      <div><b>26<sup>省</sup></b><span><?= sq_t('项目落地范围','Provinces delivered') ?></span></div>
-    </div>
-  </div>
-</section>
 
-<section class="sq-team">
-  <div class="sq-wrap">
-    <figure>
-      <img src="/theme/team.webp" alt="<?= sq_t('十七设计团队','SHIQI design team') ?>">
-      <figcaption><b>17</b><span><?= sq_t('广州 · 策略 / 设计 / 制作','Guangzhou · strategy / design / production') ?></span></figcaption>
-    </figure>
-  </div>
-</section>
-
-<section class="sq-values">
-  <div class="sq-wrap">
-    <div class="sq-sec-head">
-      <div><p class="sq-kicker">HOW WE WORK / 02</p><h2><?= $sqLang ? 'Three rules<br>we do not break.' : '三条规矩，<br>一直没破。' ?></h2></div>
-      <p class="sq-sec-note"><?= $sqLang ? 'They sound obvious. Most studios still break at least one of them.' : '听起来都是常识。但大部分公司，至少会破其中一条。' ?></p>
-    </div>
-    <div class="sq-values-grid">
-      <article><span>01</span><h3><?= $sqLang ? 'Solve first, style second' : '先解决问题，再谈风格' ?></h3><p><?= $sqLang ? 'A beautiful mark that does not explain the business is decoration. We start from the sales conversation, the shelf and the tender document.' : '一个解释不了生意的漂亮标志，只是装饰。我们从销售话术、货架和投标文件开始想。' ?></p></article>
-      <article><span>02</span><h3><?= $sqLang ? 'One team, all the way' : '一个团队，跟到底' ?></h3><p><?= $sqLang ? 'The people in the pitch are the people doing the work. No silent handover to a production pool after signing.' : '提案时是谁，干活就是谁。签完约不会悄悄换成一堆流水线实习生。' ?></p></article>
-      <article><span>03</span><h3><?= $sqLang ? 'Made to be used' : '作品要能被使用' ?></h3><p><?= $sqLang ? 'If the sales team cannot open the file, or the printer cannot reproduce the red, it is not finished. We deliver working systems.' : '销售打不开文件、印刷厂追不出那个红，就不叫完稿。我们交付的是能用的系统。' ?></p></article>
-    </div>
-  </div>
-</section>
-
-<section class="sq-timeline">
-  <div class="sq-wrap">
-    <div class="sq-sec-head">
-      <div><p class="sq-kicker">MILESTONES / 03</p><h2><?= $sqLang ? 'A short<br>history.' : '十几年，<br>几步路。' ?></h2></div>
-    </div>
-    <div class="sq-timeline-list">
-      <article><b>2013</b><h3><?= sq_t('十七设计在广州成立','SHIQI founded in Guangzhou') ?></h3><p><?= sq_t('三个人、一张长桌，第一个客户是工业电缆厂。','Three people, one long table, first client an industrial cable maker.') ?></p></article>
-      <article><b>2016</b><h3><?= sq_t('形成自己的 VI 工作方法','Our VI method takes shape') ?></h3><p><?= sq_t('从“画标志”转向“建系统”，开始做品牌基础规范。','From drawing marks to building systems and written guidelines.') ?></p></article>
-      <article><b>2019</b><h3><?= sq_t('终端落地团队成型','Retail rollout team formed') ?></h3><p><?= sq_t('门头、SI、展台可以自己监理，不用客户在中间传话。','Signage, SI and booths supervised in-house, no client stuck in the middle.') ?></p></article>
-      <article><b>2022</b><h3><?= sq_t('服务客户超过 300 家','300+ clients served') ?></h3><p><?= sq_t('从初创到上市公司，行业覆盖 100 多个细分门类。','From startups to listed companies, across more than 100 categories.') ?></p></article>
-      <article><b>2025</b><h3><?= sq_t('品牌方法升级为“四步法”','The four-step method') ?></h3><p><?= sq_t('深洞察、精策略、塑符号、重体验，成为固定流程。','Insight, strategy, symbol, experience — now the standard process.') ?></p></article>
+    <div class="sqx-about-values">
+      <article>
+        <h3><?= sq_t('策略定位','Strategy') ?></h3><i></i>
+        <p><?= $sqLang ? 'Consultative brand design. Fast diagnosis of positioning and demand.' : '顾问式品牌设计咨询<br>快速诊断企业定位与需求' ?></p>
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="30" cy="34" r="21"/><circle cx="30" cy="34" r="12"/><circle cx="30" cy="34" r="3"/><path d="M30 13V3m0 62V55M9 34H3m54 0h6"/></svg>
+      </article>
+      <article>
+        <h3><?= sq_t('超级创意','Creative') ?></h3><i></i>
+        <p><?= $sqLang ? 'Build a brand super symbol. Make personality visible.' : '打造品牌超级创意符号<br>凸显品牌个性风格' ?></p>
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M32 6a19 19 0 0 0-12 34c2 1.6 3 3.4 3 5.6V48h18v-2.4c0-2.2 1-4 3-5.6A19 19 0 0 0 32 6Z"/><path d="M25 54h14M27 60h10M32 1v2M8 18l3 2M56 18l-3 2"/></svg>
+      </article>
+      <article>
+        <h3><?= sq_t('营销落地','Rollout') ?></h3><i></i>
+        <p><?= $sqLang ? 'Systematic design execution. Help the business perform.' : '系统推进设计执行落地<br>助力企业业绩提升' ?></p>
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><circle cx="27" cy="19" r="10"/><path d="M9 57c0-11 8-19 18-19 4 0 7 1 10 3"/><path d="m38 52 5 5 12-14"/></svg>
+      </article>
     </div>
   </div>
 </section>
@@ -98,14 +73,13 @@ $process = [
   </div>
   <span class="sq-cta-mark" aria-hidden="true">17</span>
 </section>
-
 <?php elseif ($slug === 'service'): ?>
 
 <section class="sq-subhero sq-service-hero">
   <div class="sq-wrap sq-subhero-in">
     <div class="sq-crumb"><a href="<?= sq_e(sq_url('/')) ?>"><?= sq_t('首页','Home') ?></a><i>/</i><span><?= sq_t('服务','Services') ?></span></div>
-    <h1><?= $sqLang ? 'Full-service brand,<br>one <span>continuous</span> output.' : '全案服务，<br>全案形象<span>一站式</span>输出。' ?></h1>
-    <p class="sq-subhero-sub"><?= $sqLang ? 'Four groups of work. Take the whole thing, or start where the bottleneck is. Either way, one team owns the result.' : '四块工作。可以整包，也可以从最卡的那一块开始。无论哪种，结果只有一个团队负责。' ?></p>
+    <h1><?= $sqLang ? 'We have served 300+<br>growing companies.' : '我们已经服务过300余家<br>成长型企业' ?></h1>
+    <p class="sq-subhero-sub"><?= $sqLang ? 'Helping them upgrade image and brand.' : '帮助他们实现形象与品牌提升' ?></p>
     <div class="sq-subhero-meta"><span>POSITIONING</span><span>IDENTITY</span><span>SALES TOOLS</span><span>RETAIL</span></div>
   </div>
 </section>
@@ -115,7 +89,7 @@ $process = [
     <div class="sq-service-cols">
       <?php foreach ($serviceGroups as $gi => $g): ?>
       <article class="sq-service-col" id="<?= ['strategy','vi','book','store'][$gi] ?? '' ?>">
-        <span><?= $g['no'] ?> / <?= $sqLang ? strtoupper($g['en']) : '' ?></span>
+        <span><?= $g['no'] ?> / <?= strtoupper($g['en']) ?></span>
         <h2><?= sq_e($sqLang ? $g['en'] : $g['zh']) ?></h2>
         <p><?= sq_e($sqLang ? $g['lead_en'] : $g['lead_zh']) ?></p>
         <ul>
@@ -159,9 +133,9 @@ $process = [
   <div class="sq-wrap">
     <div>
       <div class="sq-crumb"><a href="<?= sq_e(sq_url('/')) ?>"><?= sq_t('首页','Home') ?></a><i>/</i><span><?= sq_t('联系','Contact') ?></span></div>
-      <h1><?= $sqLang ? 'Let’s make it<br><span>unmissable.</span>' : '让下一次出现，<br><span>无法被忽略。</span>' ?></h1>
+      <h1><?= $sqLang ? 'Start a brand<br><span>transformation with SHIQI.</span>' : '携手十七，<br><span>开启品牌蜕变之旅！</span>' ?></h1>
     </div>
-    <p><?= $sqLang ? 'Tell us what the company does, what has changed, and when you need it. We reply within one working day — usually faster.' : '说说公司做什么、最近有什么变化、什么时候要。一个工作日内回复，通常更快。' ?></p>
+    <p><?= $sqLang ? 'Full-service / full upgrade / systematic build.' : '全方位服务　/　全方位提升　/　系统化构建' ?></p>
   </div>
 </section>
 
@@ -246,3 +220,4 @@ $process = [
 <?php endif; ?>
 
 <?php include __DIR__ . '/_bottom.php'; ?>
+

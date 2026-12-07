@@ -13,7 +13,7 @@ Route::get('c/:slug', 'Index/lists')->pattern(['slug' => '[\w\-]+']);
 Route::get('a/:key', 'Index/show')->pattern(['key' => '[\w\.\-]+']);
 Route::get('p/:slug', 'Index/page')->pattern(['slug' => '[\w\-]+']);
 Route::get('search', 'Index/search');
-Route::get('theme/:file', 'Index/asset')->pattern(['file' => '[\w\.\-]+']);
+Route::get('theme/:file', 'Index/asset')->pattern(['file' => '[\w\.\-\/]+']);
 Route::get('static/admin/:file', 'Index/adminAsset');
 
 // 已启用插件的路由（启用即生效）

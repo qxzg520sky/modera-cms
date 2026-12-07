@@ -222,20 +222,30 @@ class Index extends BaseController
         ]);
     }
 
-    /** 输出当前主题内的静态文件：/theme/style.css */
+    /** 输出当前主题内的静态文件：/theme/style.css、/theme/assets/classic/xxx.jpg */
     public function asset(string $file = '')
     {
-        $file = basename(str_replace('\\', '/', $file));
+        $file = ltrim(str_replace('\\', '/', $file), '/');
+        if ($file === '' || strpos($file, '..') !== false) {
+            return response('', 404);
+        }
         // 兼容旧页面缓存里的 cover-1.jpg / cover_1.jpg，统一映射到 cover1.jpg
         $file = preg_replace('/^cover[-_](\d+)\.(jpg|jpeg|png)$/i', 'cover$1.$2', $file);
-        if (!preg_match('/^[\w\-\.]+\.(css|js|png|jpg|jpeg|gif|svg|webp)$/i', $file)) {
+        if (!preg_match('#^[\w\-\./]+\.(css|js|png|jpg|jpeg|gif|svg|webp)$#i', $file)) {
             return response('', 404);
         }
         $theme = \app\service\ThemeManager::current();
-        $path  = root_path() . 'themes/' . $theme . '/' . $file;
+        $base  = realpath(root_path() . 'themes/' . $theme);
+        if ($base === false) {
+            return response('', 404);
+        }
+        $path = realpath($base . '/' . $file);
+        if ($path === false || strpos($path, $base . DIRECTORY_SEPARATOR) !== 0) {
+            return response('', 404);
+        }
         if ($this->request->get('m')) {
-            $mPath = root_path() . 'themes/' . $theme . '/mobile/' . $file;
-            if (is_file($mPath)) {
+            $mPath = realpath($base . '/mobile/' . $file);
+            if ($mPath !== false && strpos($mPath, $base . DIRECTORY_SEPARATOR) === 0 && is_file($mPath)) {
                 $path = $mPath;
             }
         }

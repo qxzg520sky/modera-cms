@@ -167,7 +167,8 @@ if (isset($row) && !isset($cat) && !empty($row['category_id'])) {
 <meta name="keywords" content="<?= sq_e($seoKeywords ?? '') ?>">
 <meta name="description" content="<?= sq_e($seoDesc ?? '') ?>">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23e60012'/%3E%3Cpath d='M17 18h8v28h-8zM31 18h17v7H38v6h8v7h-8v8h10v7H31z' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/theme/style.css?v=1.0.0">
+<link rel="stylesheet" href="/theme/style.css?v=1.1.0">
+<link rel="stylesheet" href="/theme/classic.css?v=1.1.0">
 </head>
 <body class="sq-body<?= $isHome ? ' sq-home' : ' sq-inner' ?>" id="top">
 

@@ -2,19 +2,69 @@
 <?php
 $works = sq_cases(4);
 $news = sq_news(3);
-$services = sq_services();
-$clients = sq_clients();
 
-function sq_icon(string $name): string {
+$services = [
+    ['品牌全案策划', 'Brand strategy', 'service-1.png', '全套形象一站式输出<br>品牌定位 + 品牌视觉<br>营销物料 + 终端落地'],
+    ['VI 形象设计', 'Visual identity', 'service-2.png', '我们致力帮您打造<br>迅速提升形象与效益的<br>整体 VI 方案'],
+    ['LOGO 设计', 'Logo design', 'service-3.png', '给品牌创造不一样的视觉印象<br>创意层出不穷　设计表现多样'],
+    ['画册 / PPT 设计', 'Brochure / deck', 'service-4.png', '打造画册全新的营销方式<br>精准营销效果锁定潜在客户'],
+    ['包装设计', 'Packaging', 'service-5.png', '不只是创意，更是销售<br>提升产品销量'],
+    ['终端专卖店', 'Retail space', 'service-6.png', '给品牌创造不一样的视觉印象<br>创意层出不穷　设计表现多样'],
+    ['网站建设', 'Website', 'service-7.png', '不只是创意，更是销售<br>提升产品销量'],
+    ['吉祥物 / 插画', 'Mascot / illustration', 'service-8.png', '打造形象代言人<br>为品牌传播打下良好基础'],
+];
+
+$solutions = [
+    ['新品牌', '落地孵化系统建设', '01', 'solution-1.png', '从品牌命名、定位、符号到第一批物料，按开业节奏倒排，确保新品牌第一次出现就成立。'],
+    ['老品牌', '二次革命创新', '02', 'solution-2.png', '保留消费者已经记住的资产，重做不合时宜的表达，让老品牌重新进入年轻人的货架。'],
+    ['新零售', '迅速扩张发力', '03', 'solution-3.png', '把门店、电商、社媒和加盟体系做成一套可复制的传播与陈列标准，扩张不走样。'],
+];
+
+$cores = [
+    ['01', '深洞察', 'A deep insight into', '全面深入洞察诊断', '深入洞察品牌的过去、现在和未来，针对品牌的竞争力和健康程度作出重要的评估诊断。'],
+    ['02', '精策略', 'Pure strategy', '找到品牌增长路径', '把差异翻译成一句能对内统一、对外说清的话，让每一分设计预算都指向同一个目标。'],
+    ['03', '塑符号', 'Plastic symbol', '建立超级视觉符号', '标志、字体、色彩、版式长成一套能重复使用的系统，而不是一张只能看一次的稿。'],
+    ['04', '重体验', 'Heavy experience', '每一次出现都一致', '从货架到门店，从画册到朋友圈，所有触点的语气、比例和质感保持同一套标准。'],
+];
+
+$clientWorks = [
+    ['client-1.jpg', '辰天集团', '标志设计 / VI 设计'],
+    ['client-2.jpg', '中投装饰', '标志设计 / VI 设计'],
+    ['client-3.jpg', '喆华电子', '标志设计 / VI 设计'],
+    ['client-4.jpg', '悠路户外', '标志设计 / VI 设计'],
+    ['client-5.jpg', 'KOWI 耳机', '品牌全案 / 包装'],
+    ['client-6.jpg', '饰之宝', '标志设计 / 终端'],
+    ['client-7.jpg', '灵柔跆拳道', '标志设计 / VI'],
+    ['client-8.jpg', '民兴电缆', '画册设计 / 物料'],
+];
+
+$voices = [
+    ['中投', '与广州十七品牌策划合作一年多的时间，让我们的用户从几百个上升到一万多，企业有了长久的发展。整个设计团队也非常专业，希望以后进行更加深度的合作。'],
+    ['西奈子胶粘剂', '广州十七公司的品牌策划和产品设计，都有很强的设计感，与广州十七合作的过程也非常愉快，希望以后有机会再次合作。'],
+    ['海贤实业', '广州十七在服务过程中对客户的诉求把握非常准确、能力非常强，所以后期的效果也很满意。'],
+    ['浙江粤牛实业有限公司', '与广州十七合作已经快一年了，合作期间能够充分感受到，广州十七在品牌营销策划和 VI 设计服务上的专注和专业。'],
+    ['鱼粉官人', '与十七合作你不仅收获一款满意的作品，或一组脑洞大开的设计作品，更重要的是你可以收获一套严谨、科学、实用的方法论。'],
+];
+
+$why = [
+    ['策略精准', '剑走偏锋，出奇制胜', '顾问式品牌设计咨询<br>快速诊断企业定位与需求', 'target'],
+    ['创意独到', '不落俗套，脱颖而出', '多行业服务经验累积<br>精准洞察设计表现的方向', 'idea'],
+    ['执行高效', '专属服务，落地快捷', '一对一量身定制方案<br>专属服务团队定制化输出', 'user'],
+];
+
+$promise = [
+    ['交易保障', 'TRANSACTION SECURITY', '100% 全款委托<br>100% 全责承担<br>不满意退款保障<br>商标注册失败，免费修改至注册成功'],
+    ['专业保障', 'PROFESSIONAL SECURITY', '1:3 设计服务<br>100% 实力原创作品<br>32 枚专科设计师平均 6 年实操经验<br>4A 设计师团队 / 总监团队模式'],
+    ['经验保障', 'EXPERIENCE IN SECURITY', '累计超 8000+ 设计服务渗透<br>100 多个细分行业<br>50 家知名客户<br>10 家上市公司'],
+];
+
+function sqc_icon(string $name): string {
     $icons = [
-        'strategy' => '<path d="M8 30V14h6v16M18 30V8h6v22M28 30V19h6v11" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 34h32" stroke="currentColor" stroke-width="1.6"/>',
-        'vi' => '<rect x="8" y="8" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M13 28V15l7 13V15M27 15h-4v13h4" fill="none" stroke="currentColor" stroke-width="1.6"/>',
-        'logo' => '<circle cx="21" cy="21" r="13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M14 27c2-6 4-11 7-13 3 4 4 9 5 13" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 21h20" stroke="currentColor" stroke-width="1.6"/>',
-        'book' => '<path d="M7 10h12a4 4 0 0 1 4 4v20H11a4 4 0 0 1-4-4z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M35 10H23v24h12z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 18h6M12 23h6M26 18h6M26 23h6" stroke="currentColor" stroke-width="1.4"/>',
-        'pack' => '<path d="M8 15l13-7 13 7v15l-13 6-13-6z" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 15l13 7 13-7M21 22v14" fill="none" stroke="currentColor" stroke-width="1.6"/>',
-        'store' => '<path d="M7 17l3-8h22l3 8" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 17h28v6H7zM10 23v12h22V23" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M18 35V27h6v8" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+        'target' => '<circle cx="21" cy="21" r="13"/><circle cx="21" cy="21" r="7"/><circle cx="21" cy="21" r="2" fill="currentColor"/><path d="M21 21l12-12M29 9h4v4"/>',
+        'idea' => '<path d="M21 8a10 10 0 0 0-6 18v4h12v-4a10 10 0 0 0-6-18z"/><path d="M17 34h8M18 28h6"/><path d="M6 14h3M33 14h3M9 6l2 2M33 6l-2 2"/>',
+        'user' => '<circle cx="21" cy="15" r="7"/><path d="M8 36c1-8 5-12 13-12s12 4 13 12"/><path d="M30 30l4 4 7-8"/>',
     ];
-    return '<svg viewBox="0 0 42 42" aria-hidden="true">' . ($icons[$name] ?? $icons['logo']) . '</svg>';
+    return '<svg viewBox="0 0 42 42" aria-hidden="true">' . ($icons[$name] ?? $icons['target']) . '</svg>';
 }
 ?>
 
@@ -40,191 +90,225 @@ function sq_icon(string $name): string {
   </div>
 </section>
 
-<section class="sq-statement sq-reveal">
-  <div class="sq-wrap">
-    <p class="sq-kicker">WHAT WE SOLVE / 01</p>
-    <h2><?= $sqLang ? 'One team for strategy, design and the last mile of rollout.' : '一站式解决企业<span>品牌营销创意</span>和设计需求' ?></h2>
-    <div class="sq-statement-foot">
-      <p><?= $sqLang ? 'Efficient design process, precise strategy, execution that actually lands.' : '高效设计服务模式　精准策略执行落地' ?></p>
-      <span>BRAND / VI / PACKAGE / SPACE</span>
-    </div>
+<section class="sqc-intro">
+  <div class="sqc-wrap">
+    <h2><?= $sqLang ? '<b>One-stop</b> brand marketing, creative and design.' : '<b>一站式解决</b>企业品牌营销创意和设计需求' ?></h2>
+    <p><?= $sqLang ? 'Efficient design process　Precise strategy, execution that lands.' : '高效设计服务模式　精准策略执行落地' ?></p>
   </div>
 </section>
 
-<section class="sq-services sq-reveal" id="services">
-  <div class="sq-wrap">
-    <div class="sq-sec-head">
-      <div><p class="sq-kicker">SERVICES / 02</p><h2><?= $sqLang ? 'Six things we do<br>properly.' : '六件事，<br>做到底。' ?></h2></div>
-      <p class="sq-sec-note"><?= $sqLang ? 'Not a menu of deliverables. Each project starts with the business problem, then picks the right pieces.' : '不是把报价单拆成六份卖。先看生意问题，再决定做哪几件事。' ?></p>
-    </div>
-    <div class="sq-svc-grid">
+<section class="sqc-services">
+  <div class="sqc-wrap">
+    <ul class="sqc-svc">
       <?php foreach ($services as $i => $s): ?>
-      <a class="sq-svc" href="<?= sq_e(sq_url('/p/service#' . ['strategy','vi','vi','book','book','store'][$i])) ?>">
-        <span class="sq-svc-no">0<?= $i + 1 ?></span>
-        <span class="sq-svc-ico"><?= sq_icon($s['icon']) ?></span>
-        <h3><?= sq_e($sqLang ? $s['en'] : $s['zh']) ?></h3>
-        <p><?= sq_e($sqLang ? $s['desc_en'] : $s['desc_zh']) ?></p>
-        <i>↗</i>
-      </a>
+      <li>
+        <a href="<?= sq_e(sq_url('/p/service')) ?>">
+          <span class="sqc-svc-icon"><img src="/theme/assets/classic/<?= sq_e($s[2]) ?>" alt=""></span>
+          <h3><?= $sqLang ? sq_e($s[1]) : sq_e($s[0]) ?></h3>
+          <i></i>
+          <p><?= $sqLang ? '' : $s[3] ?></p>
+        </a>
+      </li>
+      <?php endforeach; ?>
+    </ul>
+  </div>
+</section>
+
+<section class="sqc-solutions">
+  <div class="sqc-sol-head">
+    <h2><?= $sqLang ? 'Build a brand system, not a single piece.' : '系统化构建品牌解决方案' ?></h2>
+    <p><?= $sqLang ? 'Custom plan / full upgrade / systematic build' : '定制化方案 / 全方位提升 / 系统化构建' ?></p>
+  </div>
+  <div class="sqc-sol-body">
+    <div class="sqc-wrap sqc-sol-grid">
+      <div class="sqc-sol-nav" role="tablist">
+        <?php foreach ($solutions as $i => $s): ?>
+        <button type="button" class="sqc-sol-tab<?= $i === 0 ? ' is-active' : '' ?>" data-sol="<?= $i ?>" role="tab" aria-selected="<?= $i === 0 ? 'true' : 'false' ?>">
+          <b><?= $sqLang ? ['New brand','Existing brand','New retail'][$i] : $s[0] ?></b>
+          <span><?= $sqLang ? ['Launch system','Rebrand','Scale up'][$i] : $s[1] ?></span>
+          <i>›</i>
+        </button>
+        <?php endforeach; ?>
+      </div>
+      <div class="sqc-sol-panels">
+        <?php foreach ($solutions as $i => $s): ?>
+        <article class="sqc-sol-panel<?= $i === 0 ? ' is-active' : '' ?>" data-sol-panel="<?= $i ?>">
+          <div class="sqc-sol-copy">
+            <b><?= $s[2] ?></b>
+            <h3><?= $sqLang ? ['New brand','Existing brand','New retail'][$i] : $s[0] ?><small><?= $sqLang ? ['Launch system','Rebrand','Scale up'][$i] : $s[1] ?></small></h3>
+            <p><?= $sqLang ? 'A practical system built around the way this brand actually sells, launches and grows.' : $s[4] ?></p>
+            <a href="<?= sq_e(sq_url('/p/contact')) ?>"><?= sq_t('聊聊这个方案', 'Talk about this') ?> <i>→</i></a>
+          </div>
+          <figure><img src="/theme/assets/classic/<?= sq_e($s[3]) ?>" alt="<?= sq_e($s[0]) ?>" loading="lazy"></figure>
+        </article>
+        <?php endforeach; ?>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sqc-core">
+  <div class="sqc-wrap">
+    <div class="sqc-head">
+      <h2><?= $sqLang ? 'Effective, not decorative.' : '有效出击　制胜之道' ?></h2>
+      <p><?= $sqLang ? 'Four core moves that help a brand break through.' : '四大核心助力品牌突破重围' ?></p>
+    </div>
+    <div class="sqc-core-grid">
+      <?php foreach ($cores as $i => $c): ?>
+      <article class="<?= $i === 0 ? 'is-lead' : '' ?>">
+        <b><?= $c[0] ?></b>
+        <div class="sqc-core-copy">
+          <h3><?= $sqLang ? sq_e($c[2]) : sq_e($c[1]) ?></h3>
+          <small><?= sq_e($c[2]) ?></small>
+          <i></i>
+          <h4><?= sq_e($c[3]) ?></h4>
+          <p><?= $sqLang ? '' : $c[4] ?></p>
+        </div>
+        <?php if ($i === 0): ?><img src="/theme/assets/classic/core-1.jpg" alt="" loading="lazy"><?php endif; ?>
+      </article>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section class="sq-works sq-reveal" id="work">
-  <div class="sq-wrap">
-    <div class="sq-sec-head">
-      <div><p class="sq-kicker">SELECTED WORK / 03</p><h2><?= $sqLang ? 'Work that had<br>a job to do.' : '不是好看，<br>是要好用。' ?></h2></div>
-      <a class="sq-text-link" href="<?= sq_e(sq_url('/c/shiqi-works')) ?>"><?= sq_t('全部案例', 'All work') ?> <i>→</i></a>
+<section class="sqc-clients">
+  <div class="sqc-wrap">
+    <div class="sqc-head">
+      <h2><?= $sqLang ? '300+ growing companies served.' : '我们已经服务过300余家成长型企业' ?></h2>
+      <p><?= $sqLang ? 'We help them look as good as the company actually is.' : '帮助他们实现形象与品牌提升' ?></p>
     </div>
-    <div class="sq-work-grid">
-      <?php if ($works): foreach ($works as $idx => $w):
-        $wt = ($sqLang && !empty($w['title_en'])) ? $w['title_en'] : $w['title'];
-        $wc = sq_cat_name((int) $w['category_id']);
-        $cover = sq_cover($w['cover'] ?? '', ['work-brand.webp','work-pack.webp','work-store.webp','work-book.webp'][$idx % 4]);
+    <div class="sqc-filter" role="tablist">
+      <button type="button" class="is-active" data-filter="all"><?= sq_t('全部案例','All') ?></button>
+      <button type="button" data-filter="vi">LOGO / VI设计</button>
+      <button type="button" data-filter="book">画册设计</button>
+      <button type="button" data-filter="pack">包装设计</button>
+      <button type="button" data-filter="store">终端专卖店</button>
+      <button type="button" data-filter="web">网站建设</button>
+      <button type="button" data-filter="mascot">吉祥物 / 插画</button>
+      <button type="button" data-filter="brand">品牌全案策划</button>
+    </div>
+    <div class="sqc-client-grid">
+      <?php foreach ($clientWorks as $i => $cw):
+        $cat = ['vi','vi','vi','vi','pack','store','vi','book'][$i];
       ?>
-      <a class="sq-work<?= $idx === 0 ? ' is-lead' : '' ?>" href="<?= sq_e(sq_url('/a/' . (int) $w['id'])) ?>">
-        <img src="<?= sq_e($cover) ?>" alt="<?= sq_e($wt) ?>" loading="lazy">
-        <span class="sq-work-shade"></span>
-        <span class="sq-work-cap"><i><?= sq_e($wc) ?></i><b><?= sq_e($wt) ?></b><em>0<?= $idx + 1 ?> / VIEW CASE ↗</em></span>
+      <a href="<?= sq_e(sq_url('/c/shiqi-works')) ?>" data-cat="<?= $cat ?>">
+        <img src="/theme/assets/classic/<?= sq_e($cw[0]) ?>" alt="<?= sq_e($cw[1]) ?>" loading="lazy">
+        <span><b><?= sq_e($cw[1]) ?></b><i><?= sq_e($cw[2]) ?></i></span>
       </a>
-      <?php endforeach; else: ?>
-      <?php foreach ([['work-brand.webp','KOWI 耳机','VI 形象'],['work-pack.webp','椰芝吉','包装设计'],['work-store.webp','饰之宝','终端门店'],['work-book.webp','民兴电缆','画册物料']] as $idx => $d): ?>
-      <a class="sq-work<?= $idx === 0 ? ' is-lead' : '' ?>" href="<?= sq_e(sq_url('/c/shiqi-works')) ?>">
-        <img src="/theme/<?= sq_e($d[0]) ?>" alt="<?= sq_e($d[1]) ?>" loading="lazy">
-        <span class="sq-work-shade"></span>
-        <span class="sq-work-cap"><i><?= sq_e($d[2]) ?></i><b><?= sq_e($d[1]) ?></b><em>0<?= $idx + 1 ?> / VIEW CASE ↗</em></span>
-      </a>
-      <?php endforeach; endif; ?>
-    </div>
-  </div>
-</section>
-
-<section class="sq-method sq-reveal" id="method">
-  <div class="sq-wrap sq-method-grid">
-    <div class="sq-method-intro">
-      <p class="sq-kicker sq-kicker--light">HOW WE THINK / 04</p>
-      <h2><?= $sqLang ? 'Effective, not<br>decorative.' : '有效出击，<br>才是制胜之道。' ?></h2>
-      <p><?= $sqLang ? 'Four moves, in this order. Skipping one usually means paying for it later.' : '四步，按顺序来。跳一步，后面通常要补学费。' ?></p>
-      <span class="sq-method-stamp">17<small>DESIGN<br>METHOD</small></span>
-    </div>
-    <div class="sq-method-list">
-      <?php $ms = [
-        ['01','深洞察','A deep insight','把品牌过去、现在和未来翻一遍，找到真正能成立的差异点。','Audit the brand, the category and the customer before drawing anything.'],
-        ['02','精策略','Pure strategy','把差异翻译成一句能对内统一、对外说清的话。','Turn the difference into one sentence the whole company can use.'],
-        ['03','塑符号','Plastic symbol','标志、字体、色彩、版式，长成一套能重复使用的系统。','Build a flexible identity system, not a one-off logo.'],
-        ['04','重体验','Heavy experience','从货架到门店，从画册到朋友圈，每一次出现都一致。','Make every touchpoint — shelf, store, print, feed — feel the same.'],
-      ]; foreach ($ms as $m): ?>
-      <article><b><?= $m[0] ?></b><div><h3><?= $sqLang ? $m[2] : $m[1] ?></h3><p><?= sq_e($sqLang ? $m[4] : $m[3]) ?></p></div><i>＋</i></article>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section class="sq-clients sq-reveal" id="clients">
-  <div class="sq-wrap">
-    <div class="sq-sec-head">
-      <div><p class="sq-kicker">CLIENTS / 05</p><h2><?= $sqLang ? '300+ companies<br>have trusted us.' : '已经服务过<br>300 余家成长型企业。' ?></h2></div>
-      <p class="sq-sec-note"><?= $sqLang ? 'Different industries, same job: make the brand look as good as the company actually is.' : '行业不同，事情一样：让品牌看起来，配得上这家公司真正的实力。' ?></p>
+<section class="sqc-voices">
+  <div class="sqc-voices-bg"></div>
+  <div class="sqc-wrap">
+    <div class="sqc-voices-head">
+      <h2><?= $sqLang ? 'Client voices' : '客户评价' ?></h2>
+      <p><?= $sqLang ? 'For brands that want design quality and commercial sense.' : '对那些追求设计品质并渴求经济的品牌而言，朗橙是最佳伙伴' ?></p>
     </div>
-    <div class="sq-client-tabs" role="tablist">
-      <?php $cts = [['all','全部','All'],['brand','品牌全案','Brand'],['vi','VI 形象','Identity'],['pack','包装设计','Packaging'],['store','终端门店','Retail'],['book','画册物料','Print']]; foreach ($cts as $ct): ?>
-      <button type="button" class="sq-client-tab<?= $ct[0] === 'all' ? ' is-active' : '' ?>" data-filter="<?= $ct[0] ?>"><?= $sqLang ? $ct[2] : $ct[1] ?></button>
-      <?php endforeach; ?>
-    </div>
-    <div class="sq-client-wall">
-      <?php foreach ($clients as $c): ?>
-      <div class="sq-client sq-client--<?= sq_e($c['style']) ?>" data-cat="<?= sq_e($c['cat']) ?>"><b><?= sq_e($sqLang ? $c['en'] : $c['name']) ?></b><span><?= sq_e($sqLang ? $c['name'] : $c['en']) ?></span></div>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
-
-<section class="sq-voices sq-reveal">
-  <div class="sq-wrap">
-    <div class="sq-sec-head">
-      <div><p class="sq-kicker">CLIENT VOICES / 06</p><h2><?= $sqLang ? 'They said it<br>better than us.' : '客户怎么说，<br>比我们自己说可信。' ?></h2></div>
-      <p class="sq-sec-note"><?= $sqLang ? 'Long-term clients, not one-off projects. Most of them came back for the second and third round.' : '多数不是一锤子买卖。第二轮、第三轮还找过来，才算数。' ?></p>
-    </div>
-    <div class="sq-voice-track">
-      <?php $vs = [
-        ['中投','与十七合作一年多，从几百个用户做到一万多。设计团队专业，沟通不绕弯。'],
-        ['西奈子胶粘剂','品牌策划和产品设计都很有设计感，诉求把握准确，合作过程很愉快。'],
-        ['海贤实业','服务过程对客户诉求把握非常准确，能力强、响应快，后期效果很满意。'],
-        ['浙江粤牛实业','合作快一年，品牌营销策划和 VI 设计服务都很专业，能感受到用心。'],
-        ['鱼粉官人','不只是拿到一套满意的设计，还学到一套严谨、科学、实用的品牌方法。'],
-      ]; foreach ($vs as $v): ?>
-      <article><div class="sq-stars">★★★★★</div><p>“<?= sq_e($v[1]) ?>”</p><footer><b><?= sq_e($v[0]) ?></b><span><?= sq_t('品牌负责人', 'Brand lead') ?></span></footer></article>
+    <div class="sqc-voice-grid">
+      <?php foreach ($voices as $v): ?>
+      <article>
+        <h3><?= sq_e($v[0]) ?></h3>
+        <p><?= sq_e($v[1]) ?></p>
+        <div class="sqc-stars">★★★★★</div>
+      </article>
       <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section class="sq-why sq-reveal">
-  <div class="sq-wrap">
-    <div class="sq-sec-head">
-      <div><p class="sq-kicker">WHY SHIQI / 07</p><h2><?= $sqLang ? 'Why clients<br>stay.' : '为什么选择我们。' ?></h2></div>
-      <p class="sq-sec-note"><?= $sqLang ? 'Integrated creative, but judged by business results.' : '整合创意的设计模式，懂创意，更懂营销。' ?></p>
+<section class="sqc-why">
+  <div class="sqc-wrap">
+    <div class="sqc-head">
+      <h2><?= $sqLang ? 'Why choose us' : '为什么选择我们' ?></h2>
+      <p><?= $sqLang ? 'Integrated creative: we understand design, and we understand selling.' : '整合创意的设计模式　懂创意，更懂营销' ?></p>
     </div>
-    <div class="sq-why-grid">
-      <article><span>01</span><h3><?= $sqLang ? 'Sharp strategy' : '策略精准' ?></h3><b><?= $sqLang ? 'Straight to the real problem.' : '剑走偏锋，出奇制胜' ?></b><p><?= $sqLang ? 'We ask the uncomfortable questions first, so the design does not solve the wrong problem.' : '顾问式品牌设计咨询，快速诊断企业定位与真实需求。' ?></p><i>◎</i></article>
-      <article><span>02</span><h3><?= $sqLang ? 'Original thinking' : '创意独到' ?></h3><b><?= $sqLang ? 'Not another template.' : '不落俗套，脱颖而出' ?></b><p><?= $sqLang ? 'Category experience, but no recycled layouts. The idea has to belong to you.' : '多行业服务经验积累，精准洞察设计表现的方向。' ?></p><i>✦</i></article>
-      <article><span>03</span><h3><?= $sqLang ? 'Execution that lands' : '执行高效' ?></h3><b><?= $sqLang ? 'One team, all the way down.' : '专属服务，落地快捷' ?></b><p><?= $sqLang ? 'A dedicated team follows the artwork through print, production and store rollout.' : '一对一量身定制方案，专属服务团队定制化输出。' ?></p><i>↗</i></article>
-    </div>
-  </div>
-</section>
-
-<section class="sq-promise sq-reveal">
-  <div class="sq-wrap">
-    <div class="sq-sec-head">
-      <div><p class="sq-kicker">OUR PROMISE / 08</p><h2><?= $sqLang ? 'A service model<br>you can hold us to.' : '更好也更靠谱的<br>服务模式。' ?></h2></div>
-      <p class="sq-sec-note"><?= $sqLang ? 'Clear scope, clear ownership, clear consequences. No surprises at the end.' : '在十七，全面无忧的服务是客户最后的保障。' ?></p>
-    </div>
-    <div class="sq-promise-grid">
-      <article><span><?= sq_t('交易保障', 'TRANSACTION') ?><i>SECURITY</i></span><h3>100% 全款委托</h3><ul><li>100% 全责承担</li><li>不满意退款保障</li><li>商标注册失败免费修改</li></ul><b>01</b></article>
-      <article><span><?= sq_t('专业保障', 'PROFESSIONAL') ?><i>SECURITY</i></span><h3>1:3 设计服务</h3><ul><li>100% 实力原创作品</li><li>32 位专科设计师平均 6 年经验</li><li>4A 设计团队支持</li></ul><b>02</b></article>
-      <article><span><?= sq_t('经验保障', 'EXPERIENCE') ?><i>IN SECURITY</i></span><h3>累计 8000+ 项目</h3><ul><li>100 多个细分行业</li><li>50 家知名客户</li><li>10 家上市公司服务经验</li></ul><b>03</b></article>
+    <div class="sqc-why-grid">
+      <?php foreach ($why as $w): ?>
+      <article>
+        <h3><?= $sqLang ? '' : $w[0] ?></h3>
+        <b><?= $sqLang ? '' : $w[1] ?></b>
+        <i></i>
+        <p><?= $sqLang ? '' : $w[2] ?></p>
+        <span class="sqc-why-icon"><?= sqc_icon($w[3]) ?></span>
+      </article>
+      <?php endforeach; ?>
     </div>
   </div>
 </section>
 
-<section class="sq-journal sq-reveal">
-  <div class="sq-wrap">
-    <div class="sq-sec-head">
-      <div><p class="sq-kicker">JOURNAL / 09</p><h2><?= $sqLang ? 'Notes from<br>the studio.' : '十七动态。' ?></h2></div>
-      <a class="sq-text-link" href="<?= sq_e(sq_url('/c/shiqi-news')) ?>"><?= sq_t('全部动态', 'All notes') ?> <i>→</i></a>
+<section class="sqc-promise">
+  <div class="sqc-wrap">
+    <div class="sqc-head">
+      <h2><?= $sqLang ? 'A service model you can hold us to.' : '更好也更靠谱的服务模式' ?></h2>
+      <p><?= $sqLang ? 'At SHIQI, a worry-free process is the last line of protection for the client.' : '在深圳十七，全方面无忧的服务是客户最要的保障' ?></p>
     </div>
-    <div class="sq-journal-list">
+    <div class="sqc-promise-grid">
+      <?php foreach ($promise as $p): ?>
+      <article>
+        <div class="sqc-promise-tab"><b><?= $sqLang ? explode(' ', $p[1])[0] : $p[0] ?></b><span><?= sq_e($p[1]) ?></span></div>
+        <p><?= $sqLang ? '' : $p[2] ?></p>
+      </article>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<section class="sqc-news">
+  <div class="sqc-wrap sqc-news-grid">
+    <div class="sqc-news-intro">
+      <h2><?= $sqLang ? 'Journal' : '十七动态' ?></h2>
+      <small>A DEEP INSIGHT INTO</small>
+      <i></i>
+      <b><?= $sqLang ? 'Experience across industries,<br>turned into your brand image.' : '集多行业经验之大成<br>为你定制整体形象' ?></b>
+      <p><?= $sqLang ? 'Design and upgrade the whole brand image.' : '设计与升级整体品牌形象<br>欢迎致电咨询' ?></p>
+      <a href="tel:<?= sq_e($sqTel) ?>"><?= sq_e($sqPhone) ?></a>
+    </div>
+    <div class="sqc-news-list">
       <?php if ($news): foreach ($news as $n):
         $nt = ($sqLang && !empty($n['title_en'])) ? $n['title_en'] : $n['title'];
         $ns = ($sqLang && !empty($n['summary_en'])) ? $n['summary_en'] : ($n['summary'] ?? '');
         $nd = strtotime((string) ($n['create_time'] ?? 'now'));
       ?>
       <a href="<?= sq_e(sq_url('/a/' . (int) $n['id'])) ?>">
-        <time><b><?= date('m-d', $nd) ?></b><span><?= date('Y', $nd) ?></span></time>
-        <div><h3><?= sq_e($nt) ?></h3><p><?= sq_e(mb_substr(strip_tags($ns), 0, 90)) ?></p></div>
-        <i>↗</i>
+        <time><span><?= date('Y-m', $nd) ?></span><b><?= date('d', $nd) ?></b></time>
+        <div><h3><?= sq_e($nt) ?></h3><p><?= sq_e(mb_substr(strip_tags($ns), 0, 105)) ?></p></div>
       </a>
       <?php endforeach; else: ?>
-      <a href="<?= sq_e(sq_url('/p/contact')) ?>"><time><b>12-07</b><span>2026</span></time><div><h3>品牌设计到底能给公司带来什么好处？</h3><p>很多时候，品牌设计对一家公司的影响是无形的……</p></div><i>↗</i></a>
+      <a href="<?= sq_e(sq_url('/p/contact')) ?>"><time><span>2026-12</span><b>07</b></time><div><h3>品牌设计到底能给公司带来什么好处？</h3><p>很多时候，品牌设计对一家公司的影响是无形的，一个好的品牌设计能快速建立起品牌形象……</p></div></a>
       <?php endif; ?>
     </div>
   </div>
 </section>
 
-<section class="sq-cta">
-  <div class="sq-wrap sq-cta-in">
-    <div>
-      <p class="sq-kicker sq-kicker--light">START A PROJECT / 10</p>
-      <h2><?= $sqLang ? 'Your next brand upgrade<br>starts with one call.' : '下一次品牌升级，<br>从一个电话开始。' ?></h2>
-      <p><?= $sqLang ? 'Tell us what the company does and where you want it to go. We will tell you what we would do first.' : '说说公司现在做什么、接下来想去哪。我们先告诉你，第一步该做什么。' ?></p>
-    </div>
-    <div class="sq-cta-actions">
-      <a class="sq-btn sq-btn--white" href="<?= sq_e(sq_url('/p/contact#form')) ?>"><?= sq_t('预约品牌诊断', 'Book a brand audit') ?><i>→</i></a>
-      <a class="sq-cta-tel" href="tel:<?= sq_e($sqTel) ?>"><?= sq_e($sqPhone) ?></a>
-    </div>
-  </div>
-  <span class="sq-cta-mark" aria-hidden="true">17</span>
-</section>
+<script>
+(function () {
+  var tabs = document.querySelectorAll('.sqc-sol-tab');
+  var panels = document.querySelectorAll('.sqc-sol-panel');
+  Array.prototype.forEach.call(tabs, function (tab) {
+    tab.addEventListener('click', function () {
+      var i = tab.getAttribute('data-sol');
+      Array.prototype.forEach.call(tabs, function (t) { t.classList.remove('is-active'); t.setAttribute('aria-selected', 'false'); });
+      Array.prototype.forEach.call(panels, function (p) { p.classList.toggle('is-active', p.getAttribute('data-sol-panel') === i); });
+      tab.classList.add('is-active'); tab.setAttribute('aria-selected', 'true');
+    });
+  });
+
+  var filters = document.querySelectorAll('.sqc-filter button');
+  var grid = document.querySelector('.sqc-client-grid');
+  Array.prototype.forEach.call(filters, function (btn) {
+    btn.addEventListener('click', function () {
+      Array.prototype.forEach.call(filters, function (b) { b.classList.remove('is-active'); });
+      btn.classList.add('is-active');
+      var f = btn.getAttribute('data-filter');
+      Array.prototype.forEach.call(grid.children, function (a) {
+        a.classList.toggle('is-hide', f !== 'all' && a.getAttribute('data-cat') !== f);
+      });
+    });
+  });
+})();
+</script>
 
 <?php include __DIR__ . '/_bottom.php'; ?>
