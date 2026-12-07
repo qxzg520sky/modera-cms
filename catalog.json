@@ -88,13 +88,13 @@
       "type": "plugin",
       "name": "ai",
       "title": "AI 写作与知识库",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "author": "Modera",
       "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 67934,
-      "sha256": "7b72b961ad24f223c1c326b8443f6039423266bfaa093fa876325baf15663763"
+      "size": 69110,
+      "sha256": "7ba9200ec449f387e91a5c8246d02c5e8413062c21bbf9645dfabc09793752b3"
     },
     {
       "type": "plugin",
