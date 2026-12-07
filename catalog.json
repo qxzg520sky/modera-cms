@@ -2,6 +2,18 @@
   "items": [
     {
       "type": "theme",
+      "name": "atelier",
+      "title": "ATELIER 数字创意模板",
+      "version": "2.0.2",
+      "author": "Modera CMS",
+      "description": "冷白信号风格的数字创意机构主题：冷白、墨黑、电光蓝与酸性绿，深色分屏首屏、粗体无衬线大标题、作品网格、编号服务清单、四步工作方法、工作室介绍与日志。导航直连作品、服务、方法、工作室、日志与联系栏目，不再回落到首页；支持中英文、手机抽屉、客服、AI、会员与商城入口。",
+      "file": "themes/theme-atelier.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-atelier.zip",
+      "size": 2138136,
+      "sha256": "ad9b6e4691a4e033ae5a5c3c1637cc57dd48c8086e9fe36a0f90781b2459b869"
+    },
+    {
+      "type": "theme",
       "name": "shiqi",
       "title": "十七设计 品牌VI与画册包装公司模板",
       "version": "1.1.1",
@@ -11,18 +23,6 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shiqi.zip",
       "size": 3380038,
       "sha256": "bfab35cf8efdf1595406234621ebaae8747351f1eef601940960f3492381a536"
-    },
-    {
-      "type": "theme",
-      "name": "atelier",
-      "title": "ATELIER 数字创意模板",
-      "version": "2.0.1",
-      "author": "Modera CMS",
-      "description": "冷白信号风格的数字创意机构主题：冷白、墨黑、电光蓝与酸性绿，深色分屏首屏、粗体无衬线大标题、作品网格、编号服务清单、四步工作方法、工作室介绍与日志。导航直连作品、服务、方法、工作室、日志与联系栏目，不再回落到首页；支持中英文、手机抽屉、客服、AI、会员与商城入口。",
-      "file": "themes/theme-atelier.zip",
-      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-atelier.zip",
-      "size": 2138029,
-      "sha256": "da9842e01bc371f9bdf4875fae8178efa7adfae3d621d9392fc5545cf1010775"
     },
     {
       "type": "theme",
