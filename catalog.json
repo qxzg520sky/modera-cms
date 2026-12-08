@@ -9,8 +9,8 @@
    "description": "按「远见 INSIGHT」新闻资讯参考站整站仿制：冷灰 #f3f5f8 底 + 墨黑 #0c1218 + 香槟金 #a67c3f，8 个频道色按中文栏目名取色。电脑版与手机版为两套完全独立模板（不做自适应），电脑版含 topbar、频道导航、快讯跑马灯、头条双栏、要闻三卡、深色专题带、财经/科技双栏、视频横滑、观点三卡与粘性热榜侧栏；手机版含独立头部、横滑频道、通栏头条、双卡、编号速览、抽屉菜单与底部 Tabbar。支持深色模式、正文 TOC、点赞收藏分享、频道筛选、搜索分页，已接 kefu / member / ai 插件并统一换肤，自带 37 栏目 34 篇文章演示数据。",
    "file": "themes/theme-insight.zip",
    "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-insight.zip",
-   "size": 3385633,
-   "sha256": "59443b70b0d5f35547c17ffed21d564cfc1c10febfbd5f775252532a58b48ffe"
+   "size": 3385640,
+   "sha256": "0f99aae7ce2d66b4424598dda5b14fac82aba59a7e8c322579068f2b0afe6a1e"
   },
   {
    "type": "theme",
