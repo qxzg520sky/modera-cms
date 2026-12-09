@@ -19,4 +19,5 @@
   </div>
 </section>
 
+<?= article_comments($row) ?>
 <?php include __DIR__ . '/_bottom.php'; ?>
