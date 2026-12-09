@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "release": "2026-12-10",
-  "notes": "1.1.3：修掉直播、影视、壁纸专题页「加载失败」。旧主题把接口写成 /webnotes/api，站点换到 Modera 后这个地址 404；旧 Api 控制器又把自己代理回首页，前端拿到 HTML 解析失败。现在注册 /webnotes/api 与 /api/webnotes 两个路由，Api 控制器直接请求虎牙、360 壁纸和资源站，返回真正的 JSON。同步发布 SEO 插件 1.0.5：百度主动推送改成按真实剩余额度分批提交——先推 1 条探路拿 remain，再按剩余额度分批，额度用完自动停手，不再整批 over quota，也不会一次刷一屏失败日志；推送页直接显示百度真实剩余额度，待推送地址自动补全为完整 URL。",
+  "notes": "1.1.4：补齐主题契约，老主题不受影响。首页控制器新增 homeArticles / sticky / page / size / total / pagerBase 变量，支持主题做首页分页、置顶区和热门区；articles 仍保持原来的最近 6 条，老主题首页不变。文章页新增 relRows 同栏目相关阅读（最多 3 篇，不足用最新文章补齐），并把 comments 交给模板渲染，模板有评论区钩子时放在正文栏内，不会跑到页脚外；老主题不输出时仍按原逻辑兜底注入。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",

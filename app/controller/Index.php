@@ -67,6 +67,7 @@ class Index extends BaseController
 
     public function index()
     {
+        // 老主题沿用：首页固定 6 条，包含置顶
         $articles = Db::name('article')
             ->where('status', 1)
             ->order('is_top desc, id desc')
@@ -75,16 +76,34 @@ class Index extends BaseController
             ->toArray();
         $articles = $this->langify($articles, ['title', 'summary', 'content', 'seo_title', 'seo_keywords', 'seo_description']);
 
+        // 新变量：需要首页分页/置顶区的主题使用，老主题忽略也不受影响
+        $page = max(1, (int) $this->request->get('page', 1));
+        $size = (int) setting('article_page_size', 10);
+        $size = $size > 0 ? $size : 10;
+        $homeBuild = static fn () => Db::name('article')->where('status', 1)->where('is_top', 0);
+        $total = (int) $homeBuild()->count();
+        $homeArticles = $homeBuild()->order('id desc')->page($page, $size)->select()->toArray();
+        $homeArticles = $this->langify($homeArticles, ['title', 'summary', 'content', 'seo_title', 'seo_keywords', 'seo_description']);
+        $sticky = Db::name('article')->where('status', 1)->where('is_top', 1)
+            ->order('id desc')->limit(5)->select()->toArray();
+        $sticky = $this->langify($sticky, ['title', 'summary', 'content']);
+
         $pages = Db::name('page')->where('status', 1)->select()->toArray();
         $pages = $this->langify($pages, ['title', 'content']);
 
         return View::theme('index', [
-            'nav'         => $this->nav(),
-            'articles'    => $articles,
-            'pages'       => $pages,
-            'seoTitle'    => setting('site_name', '企业网站'),
-            'seoKeywords' => setting('site_keywords', ''),
-            'seoDesc'     => setting('site_description', ''),
+            'nav'          => $this->nav(),
+            'articles'     => $articles,
+            'homeArticles' => $homeArticles,
+            'sticky'       => $sticky,
+            'page'         => $page,
+            'size'         => $size,
+            'total'        => $total,
+            'pagerBase'    => lang_path('/'),
+            'pages'        => $pages,
+            'seoTitle'     => setting('site_name', '企业网站'),
+            'seoKeywords'  => setting('site_keywords', ''),
+            'seoDesc'      => setting('site_description', ''),
         ]);
     }
 
@@ -169,12 +188,41 @@ class Index extends BaseController
         $prev = $prev ? $this->langify([$prev], ['title'])[0] : null;
         $next = $next ? $this->langify([$next], ['title'])[0] : null;
 
+        // 相关阅读：优先同栏目，最多 3 篇；栏目文章不足时用最新文章补齐
+        $relRows = [];
+        if ((int) ($row['category_id'] ?? 0) > 0) {
+            $relRows = Db::name('article')->where('status', 1)
+                ->where('category_id', (int) $row['category_id'])
+                ->where('id', '<>', $id)
+                ->order('is_top desc, id desc')->limit(3)->select()->toArray();
+        }
+        if (count($relRows) < 3) {
+            $more = Db::name('article')->where('status', 1)
+                ->where('id', '<>', $id)
+                ->order('id desc')->limit(3)->select()->toArray();
+            $have = array_column($relRows, 'id');
+            foreach ($more as $mRow) {
+                if (!in_array($mRow['id'], $have, true)) {
+                    $relRows[] = $mRow;
+                }
+                if (count($relRows) >= 3) {
+                    break;
+                }
+            }
+        }
+        $relRows = $this->langify($relRows, ['title', 'summary', 'content']);
+
+        // 评论区在渲染前交给模板，模板自己决定挂在哪里；老主题不输出时下面再兜底
+        $comments = \app\service\CommentService::section((int) $row['id'], (int) ($row['allow_comment'] ?? 1));
+
         $html = View::theme('article', [
             'nav'         => $this->nav(),
             'row'         => $row,
             'cat'         => $cat,
             'prev'        => $prev,
             'next'        => $next,
+            'relRows'     => $relRows,
+            'comments'    => $comments,
             'seoTitle'    => ($row['seo_title'] ?: $row['title']) . ' - ' . setting('site_name', ''),
             'seoKeywords' => $row['seo_keywords'],
             'seoDesc'     => $row['seo_description'] ?: $row['summary'],
