@@ -70,7 +70,10 @@ try {
         </dl>
         <a class="sq-btn sq-btn--ink" href="<?= sq_e(sq_url('/p/contact#form')) ?>"><?= sq_t('做类似的项目','Start a similar project') ?><i>→</i></a>
       </aside>
-      <div class="sq-article-body sq-case-content"><?= $content ?: '<p>' . sq_e($summary) . '</p>' ?></div>
+      <div class="sq-article-body sq-case-content">
+        <?= $content ?: '<p>' . sq_e($summary) . '</p>' ?>
+        <?= article_comments($row) ?>
+      </div>
     </div>
   </div>
 
@@ -102,7 +105,10 @@ try {
 
   <div class="sq-article-body-wrap">
     <div class="sq-wrap">
-      <div class="sq-article-body"><?= $content ?: '<p>' . sq_e($summary) . '</p>' ?></div>
+      <div class="sq-article-body">
+        <?= $content ?: '<p>' . sq_e($summary) . '</p>' ?>
+        <?= article_comments($row) ?>
+      </div>
       <?php if ($tags): ?>
       <div class="sq-article-foot"><?php foreach (preg_split('/[,，\s]+/u', $tags) as $tg): if ($tg !== ''): ?><span>#<?= sq_e($tg) ?></span><?php endif; endforeach; ?></div>
       <?php endif; ?>
@@ -126,5 +132,4 @@ try {
   </div>
 </section>
 
-<?= article_comments($row) ?>
 <?php include __DIR__ . '/_bottom.php'; ?>
