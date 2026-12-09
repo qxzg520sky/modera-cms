@@ -13,7 +13,7 @@
       </div>
       <div class="form-item">
         <label>别名 slug <span class="req">*</span></label>
-        <input type="text" name="slug" value="<?= e($r['slug'] ?? '') ?>" required placeholder="如 news，前台地址 /c/news">
+        <input type="text" name="slug" value="<?= e($r['slug'] ?? '') ?>" required placeholder="如 news，前台地址 /<?= e(permalink_prefix('cat')) ?>/news">
       </div>
     </div>
     <div class="form-row">

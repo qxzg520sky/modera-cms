@@ -181,6 +181,43 @@ class Index extends BaseController
         ]);
     }
 
+    /** 老文章前缀（默认 /a/）301 到当前前缀，保留 slug / id 两种老地址 */
+    public function legacyPost(string $key = '')
+    {
+        $key = trim((string) $key);
+        $id  = ctype_digit($key) ? (int) $key : 0;
+
+        if ($id === 0 && $key !== '') {
+            $row = Db::name('article')->where('slug', $key)->where('status', 1)->find();
+            $id  = $row ? (int) $row['id'] : 0;
+        }
+        if ($id === 0) {
+            return redirect(lang_path('/'));
+        }
+        return redirect(lang_path('/' . permalink_prefix('post') . '/' . $id), 301);
+    }
+
+    /** 老栏目前缀（默认 /c/）301 到当前前缀 */
+    public function legacyCat(string $slug = '')
+    {
+        $url = lang_path('/' . permalink_prefix('cat') . '/' . $slug);
+        return redirect($url . $this->legacyQuery(), 301);
+    }
+
+    /** 老单页前缀（默认 /p/）301 到当前前缀 */
+    public function legacyPage(string $slug = '')
+    {
+        $url = lang_path('/' . permalink_prefix('page') . '/' . rawurlencode($slug));
+        return redirect($url . $this->legacyQuery(), 301);
+    }
+
+    /** 301 时把查询串（分页等）一起带过去 */
+    private function legacyQuery(): string
+    {
+        $qs = (string) ($_SERVER['QUERY_STRING'] ?? '');
+        return $qs === '' ? '' : '?' . $qs;
+    }
+
     public function page(string $slug = '')
     {
         $row = Db::name('page')->where('slug', $slug)->where('status', 1)->find();

@@ -240,10 +240,87 @@ if (!function_exists('ml')) {
     }
 }
 
+if (!function_exists('permalink_prefix')) {
+    /**
+     * 永久链接前缀（文章 / 栏目 / 单页），系统设置里可改，默认 a、c、p。
+     * 只认合法的字母数字短串；非法或重名时自动回落默认值，保证前台永远能路由。
+     */
+    function permalink_prefix(string $type = 'post'): string
+    {
+        static $prefixes = null;
+        if ($prefixes !== null) {
+            return $prefixes[$type] ?? $prefixes['post'];
+        }
+
+        $defaults = ['post' => 'a', 'cat' => 'c', 'page' => 'p'];
+        $prefixes = [];
+        $used     = [];
+
+        foreach ($defaults as $t => $default) {
+            $value = strtolower(trim((string) setting('permalink_' . $t . '_prefix', $default)));
+            $value = trim($value, '/');
+
+            if ($value === '' || !preg_match('/^[a-z0-9][a-z0-9_-]{0,29}$/', $value) || isset($used[$value])) {
+                $value = $default;
+            }
+            // 连默认值都被占用（例如把文章前缀设成了 c），就往后找一个没用过的
+            if (isset($used[$value])) {
+                for ($i = 1; $i < 20; $i++) {
+                    $alt = $default . $i;
+                    if (!isset($used[$alt])) {
+                        $value = $alt;
+                        break;
+                    }
+                }
+            }
+
+            $prefixes[$t] = $value;
+            $used[$value]  = true;
+        }
+
+        return $prefixes[$type] ?? $prefixes['post'];
+    }
+}
+
+if (!function_exists('permalink_path')) {
+    /**
+     * 把模板/插件里写死的 /a/、/c/、/p/ 换成当前配置的前缀。
+     * 所有主题、旧模板都走 lang_path()，在入口统一改写，改前缀后旧主题也不会链到 404。
+     */
+    function permalink_path(string $path): string
+    {
+        if ($path === '' || $path === '/') {
+            return $path;
+        }
+        if (preg_match('#^(https?:)?//#i', $path)) {
+            return $path;
+        }
+
+        $map = [
+            'a' => permalink_prefix('post'),
+            'c' => permalink_prefix('cat'),
+            'p' => permalink_prefix('page'),
+        ];
+
+        foreach ($map as $old => $new) {
+            if ($new === $old) {
+                continue;
+            }
+            if (preg_match('#^/' . $old . '(?=/|$)#', $path)) {
+                return '/' . $new . substr($path, strlen($old) + 1);
+            }
+        }
+
+        return $path;
+    }
+}
+
 if (!function_exists('lang_path')) {
-    /** 给内部链接加语言前缀（默认语言不加） */
+    /** 给内部链接加语言前缀（默认语言不加），同时应用永久链接前缀 */
     function lang_path(string $path = '/'): string
     {
+        $path = permalink_path($path);
+
         $cfg  = multilang_config();
         $code = current_lang();
 

@@ -1,7 +1,7 @@
 <?php $pageTitle = '单页管理'; include __DIR__ . '/../_header.php'; ?>
 
 <div class="toolbar">
-  <span class="muted">单页适合“关于我们 / 联系我们 / 服务条款”等固定页面，前台地址 /p/{slug}</span>
+  <span class="muted">单页适合“关于我们 / 联系我们 / 服务条款”等固定页面，前台地址 /<?= e(permalink_prefix('page')) ?>/{slug}</span>
   <a class="btn btn-primary" href="/admin/page/edit">＋ 新建单页</a>
 </div>
 

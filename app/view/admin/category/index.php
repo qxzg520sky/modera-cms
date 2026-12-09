@@ -32,7 +32,7 @@ $render = function (int $pid, int $level, array $byPid, callable $render): void 
 ?>
 
 <div class="toolbar">
-  <span class="muted">栏目决定前台导航结构，slug 对应前台 /c/{slug}</span>
+  <span class="muted">栏目决定前台导航结构，slug 对应前台 /<?= e(permalink_prefix('cat')) ?>/{slug}</span>
   <a class="btn btn-primary" href="/admin/category/edit">＋ 新建栏目</a>
 </div>
 
