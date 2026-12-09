@@ -10,6 +10,9 @@ namespace app\service;
  */
 class View
 {
+    /** 当前渲染上下文（模板名 + 模板变量），供插件读取：SEO 等整页钩子要用 */
+    public static $context = [];
+
     public static function admin(string $tpl, array $data = []): string
     {
         return self::fetch(root_path() . 'app/view/admin/' . $tpl . '.php', $data);
@@ -34,10 +37,15 @@ class View
 
         foreach ($files as $file) {
             if (is_file($file)) {
+                self::$context = ['tpl' => $tpl, 'data' => $data];
                 $html = self::fetch($file, $data);
                 // 首页 HTML 输出钩子：插件可在不修改主题模板的前提下增强首屏
                 if ($tpl === 'index' && function_exists('plugin_filter')) {
                     $html = plugin_filter('theme_home_output', $html);
+                }
+                // 整页输出钩子：SEO / 统计等插件改 head、正文与页脚（所有模板都过一遍）
+                if (function_exists('plugin_filter')) {
+                    $html = plugin_filter('theme_output', $html);
                 }
                 return $html;
             }
