@@ -19,6 +19,7 @@
       "plugins/editor",
       "public/static/admin",
       "public/static/editor/wangeditor",
+      "public/static/editor/vditor",
       "public/static/editor/vendor",
       "version.json"
     ],
