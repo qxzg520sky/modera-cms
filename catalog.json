@@ -4,13 +4,13 @@
       "type": "plugin",
       "name": "seo",
       "title": "SEO 优化 · 站点地图/内链/百度推送",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "Modera CMS",
-      "description": "搜索引擎优化全家桶：全站 TDK 自动生成（文章取标题/摘要、栏目取栏目描述，手写优先）、canonical、robots meta、Open Graph / Twitter 卡片、Article / WebSite / BreadcrumbList 结构化数据、动态 sitemap.xml（自动分片 + 图片 sitemap）与人可读 sitemap 页、动态 robots.txt、图片 alt 自动补全与懒加载、正文相关阅读、关键词自动内链、百度普通收录主动推送（配额与日志）、IndexNow（Bing / Yandex）推送、百度/谷歌/必应验证文件、SEO 体检。全部开关在后台，停用后前台不留痕迹；模板不用改。",
+      "description": "搜索引擎优化全家桶：全站 TDK 自动生成（文章取标题/摘要、栏目取栏目描述，手写优先）、canonical、robots meta、Open Graph / Twitter 卡片、Article / WebSite / BreadcrumbList 结构化数据、动态 sitemap.xml（小站直接输出完整 urlset，大站自动分片 + 图片 sitemap）与人可读 sitemap 页、动态 robots.txt、正文图片 alt 自动补全与懒加载、正文相关阅读、关键词自动内链（只改文章正文，不污染标题/面包屑/摘要）、百度普通收录主动推送（配额与日志，site 参数自动去协议）、IndexNow（Bing / Yandex）推送、百度/谷歌/必应验证文件、SEO 体检。全部开关在后台，停用后前台不留痕迹；模板不用改。",
       "file": "plugins/plugin-seo.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-seo.zip",
-      "size": 36229,
-      "sha256": "1a1ccaeea90907645261735c68614a0a2dbe0ebcd1e8392bff0e1675ce2edbf3"
+      "size": 37453,
+      "sha256": "c9e77619f6922e8532bc65aab20f36d849154080e953d52f07c0b00dd4111478"
     },
     {
       "type": "theme",
@@ -532,5 +532,5 @@
       "sha256": "f11e9b67b85fd6c84b83f017e5912aa3f581e5ebf3f86deef3647b9ee6fd79d7"
     }
   ],
-  "updated_at": "2026-12-09"
+  "updated_at": "2026-12-10"
 }
