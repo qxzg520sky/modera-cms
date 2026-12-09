@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "release": "2026-12-09",
-  "notes": "博客能力补齐：文章编辑页改为左内容+右侧选项/附件标签布局；附件独立于编辑器，支持任意类型上传、后台可配置允许类型与大小、上传后插入正文；修复 Vditor/WangEditor 图片上传并新增上传按钮；评论系统上线，前台文章可评论（审核/分页/回复/敏感词/IP 间隔/Gravatar），后台可审核回复删除，系统设置新增评论与上传两张设置卡。",
+  "notes": "1.1.1：全部主题文章模板接入系统评论钩子 article_comments($row)（含手机模板），评论区在正文后、页脚前输出，不再由控制器按页脚字符串猜位置；第三方主题没钩子仍保留 Index 兜底。同步修复 insight/shiwei 未分类文章报错，重新发布全部主题与 editor/seo/wechat/multilang 插件。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",

@@ -509,6 +509,20 @@ if (!function_exists('plugin_filter')) {
     }
 }
 
+if (!function_exists('article_comments')) {
+    /**
+     * 模板评论钩子：所有主题在文章正文后调用，评论区样式与逻辑由系统统一输出。
+     * 主题只传当前文章行，不自己查库、不自己写表单。
+     */
+    function article_comments($row): string
+    {
+        if (!is_array($row) || empty($row['id'])) {
+            return '';
+        }
+        return \app\service\CommentService::section((int) $row['id'], (int) ($row['allow_comment'] ?? 1));
+    }
+}
+
 if (!function_exists('plugin_badge')) {
     /**
      * 后台插件菜单角标：插件在 hook/admin_badge.php 里 echo 一个数字即可。

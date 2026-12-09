@@ -180,9 +180,9 @@ class Index extends BaseController
             'seoDesc'     => $row['seo_description'] ?: $row['summary'],
         ]);
 
-        // 评论区统一注入所有主题，避免每个主题各写一份
+        // 评论区统一由模板钩子输出；老主题没钩子时这里兜底注入，避免重复
         $comments = \app\service\CommentService::section((int) $row['id'], (int) ($row['allow_comment'] ?? 1));
-        if ($comments !== '' && is_string($html)) {
+        if ($comments !== '' && is_string($html) && strpos($html, '<!--modera-comments-section-->') === false) {
             // 优先插在页脚前，评论区跟着文章内容；不同主题页脚标签不统一，逐个探测
             // 优先用语义化 <footer>；没有再用常见页脚 div（取第一个，避免命中页脚内部子块）
             $footerPos = stripos($html, '<footer');

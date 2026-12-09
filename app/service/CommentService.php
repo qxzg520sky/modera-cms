@@ -16,7 +16,7 @@ class CommentService
         return (string) setting('comment_enable', '1') === '1';
     }
 
-    /** 前台评论区 HTML（由 Index::show 注入到文章模板输出的 </body> 前） */
+    /** 前台评论区 HTML；模板通过 article_comments($row) 调用，第三方主题没钩子时由 Index 兜底注入 */
     public static function section(int $articleId, int $allow = 1): string
     {
         if (!self::enabled() || $allow !== 1 || $articleId <= 0) {
@@ -61,7 +61,7 @@ class CommentService
 
         ob_start();
         include root_path() . 'app/view/front/comment.php';
-        return (string) ob_get_clean();
+        return '<!--modera-comments-section-->' . (string) ob_get_clean();
     }
 
     /**
