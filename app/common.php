@@ -426,8 +426,8 @@ if (!function_exists('rich_editor')) {
         $out = '';
         if (!$loaded) {
             $loaded = true;
-            $out .= '<link rel="stylesheet" href="/static/wangeditor/style.css">';
-            $out .= '<script src="/static/wangeditor/index.js"></script>';
+            $out .= '<link rel="stylesheet" href="/static/editor/wangeditor/style.css">';
+            $out .= '<script src="/static/editor/wangeditor/index.js"></script>';
             $out .= '<style>.re-box{border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#fff}'
                 . '.re-toolbar{border-bottom:1px solid #e5e7eb;background:#fafbfc}'
                 . '.re-body{overflow-y:auto}.re-body .w-e-text-container{background:#fff}'

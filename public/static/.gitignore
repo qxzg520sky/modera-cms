@@ -1,2 +1,9 @@
 *
 !.gitignore
+# 后台编辑器核心资源随仓库发布，新装系统不装编辑器插件也有富文本
+!/editor/
+/editor/*
+!/editor/wangeditor/
+!/editor/wangeditor/**
+!/editor/vendor/
+!/editor/vendor/**

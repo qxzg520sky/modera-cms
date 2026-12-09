@@ -20,12 +20,23 @@
         <td><?= ((int) $row['status'] === 1) ? '<span class="badge badge-ok">显示</span>' : '<span class="badge badge-gray">隐藏</span>' ?></td>
         <td class="muted"><?= e($row['update_time'] ?? $row['create_time'] ?? '') ?></td>
         <td class="actions">
-          <a class="btn-ghost" href="/page/<?= e($row['slug']) ?>" target="_blank">预览</a>
-          <a class="btn-ghost" href="/admin/page/edit/<?= (int) $row['id'] ?>">编辑</a>
-          <form method="post" action="/admin/page/delete" data-confirm="确定删除这个单页？" style="display:inline">
-            <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-            <button class="btn-ghost" type="submit" style="color:#dc2626">删除</button>
-          </form>
+          <div class="at-actions">
+            <a class="at-act" href="/<?= e(permalink_prefix('page')) ?>/<?= e($row['slug']) ?>" target="_blank" title="预览">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.6-6 9.5-6 9.5 6 9.5 6-3.6 6-9.5 6S2.5 12 2.5 12z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+              <span class="at-act-lbl">预览</span>
+            </a>
+            <a class="at-act at-act-edit" href="/admin/page/edit/<?= (int) $row['id'] ?>" title="编辑">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l4.2-1L19 8.2 15.8 5 5 15.8z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M13.8 7l3.2 3.2" stroke="currentColor" stroke-width="1.7"/></svg>
+              <span class="at-act-lbl">编辑</span>
+            </a>
+            <form method="post" action="/admin/page/delete" data-confirm="确定删除这个单页？" style="display:inline">
+              <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
+              <button class="at-act at-act-del" type="submit" title="删除">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M8 7l.8 12h6.4L16 7" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M10.5 10.5v5M13.5 10.5v5" stroke="currentColor" stroke-width="1.4"/></svg>
+                <span class="at-act-lbl">删除</span>
+              </button>
+            </form>
+          </div>
         </td>
       </tr>
     <?php endforeach; ?>

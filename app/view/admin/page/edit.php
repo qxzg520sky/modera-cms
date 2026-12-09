@@ -20,7 +20,18 @@
           <option value="0" <?= (int) ($r['status'] ?? 1) === 0 ? 'selected' : '' ?>>隐藏</option>
         </select>
       </div>
-      <div class="form-item"><label>模板文件（留空用 page）</label><input type="text" name="template" value="<?= e($r['template'] ?? '') ?>"></div>
+      <div class="form-item"><label>页面模板</label>
+        <?php $curTpl = (string) ($r['template'] ?? ''); ?>
+        <select name="template">
+          <?php foreach (($templates ?? [['value' => '', 'label' => '默认 · page.php']]) as $tpl): ?>
+            <option value="<?= e($tpl['value']) ?>" <?= $curTpl === $tpl['value'] ? 'selected' : '' ?>><?= e($tpl['label']) ?></option>
+          <?php endforeach; ?>
+          <?php if ($curTpl !== '' && !in_array($curTpl, array_column($templates ?? [], 'value'), true)): ?>
+            <option value="<?= e($curTpl) ?>" selected><?= e($curTpl) ?>（模板文件不存在，会回落 page.php）</option>
+          <?php endif; ?>
+        </select>
+        <div class="hint">默认 page.php 会输出标题 + 正文。要单独设计版式，就在当前主题目录放一个 page-xxx.php（手机版放 mobile/page-xxx.php），这里选中即可，例如 page-movie.php → 选 movie。选了自定义模板的单页，还会自动获得 /<?= e($r['slug'] ?: 'slug') ?>.html 这样的独立地址。</div>
+      </div>
     </div>
   </div>
 </div>

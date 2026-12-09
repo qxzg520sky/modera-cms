@@ -220,19 +220,67 @@ class Index extends BaseController
 
     public function page(string $slug = '')
     {
+        return $this->renderPage($slug);
+    }
+
+    /** 单页的伪静态地址：/movie.html（与 /p/movie 内容一致） */
+    public function pageHtml(string $slug = '')
+    {
+        return $this->renderPage($slug);
+    }
+
+    /** /movie、/movie.html 这类按 slug 直接注册的地址：从当前路径反推 slug */
+    public function pageAlias()
+    {
+        $path = trim((string) $this->request->pathinfo(), '/');
+        $path = preg_replace('/\.html$/i', '', $path);
+        return $this->renderPage($path);
+    }
+
+    private function renderPage(string $slug)
+    {
         $row = Db::name('page')->where('slug', $slug)->where('status', 1)->find();
         if (!$row) {
             return redirect(lang_path('/'));
         }
         $row = $this->langify([$row], ['title', 'content', 'seo_title', 'seo_keywords', 'seo_description'])[0];
 
-        return View::theme('page', [
+        return View::theme($this->pageTemplate((string) ($row['template'] ?? '')), [
             'nav'         => $this->nav(),
             'row'         => $row,
             'seoTitle'    => ($row['seo_title'] ?: $row['title']) . ' - ' . setting('site_name', ''),
             'seoKeywords' => $row['seo_keywords'],
             'seoDesc'     => $row['seo_description'],
         ]);
+    }
+
+    /** 单页模板：空 = page.php；填 movie = page-movie.php；文件不存在时回落 page.php */
+    private function pageTemplate(string $raw): string
+    {
+        $raw = preg_replace('/\.php$/i', '', trim($raw));
+        $raw = preg_replace('/[^a-z0-9\-_]/i', '', $raw);
+
+        if ($raw === '' || $raw === 'page') {
+            return 'page';
+        }
+
+        $theme  = \app\service\ThemeManager::current();
+        $bases  = [$raw];
+        if (!str_starts_with($raw, 'page-')) {
+            $bases[] = 'page-' . $raw;
+        }
+
+        $mobile = function_exists('is_mobile') && is_mobile() && setting('mobile_enable', '1') === '1';
+
+        foreach ($bases as $base) {
+            $hasPc = is_file(root_path() . 'themes/' . $theme . '/' . $base . '.php')
+                || is_file(root_path() . 'themes/default/' . $base . '.php');
+            if ($hasPc || ($mobile && is_file(root_path() . 'themes/' . $theme . '/mobile/' . $base . '.php'))) {
+                return $base;
+            }
+        }
+
+        return 'page';
     }
 
     public function search()

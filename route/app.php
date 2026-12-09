@@ -19,6 +19,26 @@ Route::get($plCat . '/:slug', 'Index/lists')->pattern(['slug' => '[\w\-]+']);
 Route::get($plPost . '/:key', 'Index/show')->pattern(['key' => '[\w\.\-]+']);
 Route::get($plPage . '/:slug', 'Index/page')->pattern(['slug' => '[\w\-]+']);
 
+// 选了自定义模板的单页，额外给一个 /movie.html 这样的独立地址（和 /p/movie 同一篇内容）
+try {
+    $pageSlugs = \think\facade\Db::name('page')->where('status', 1)
+        ->whereNotIn('template', ['', 'page'])->column('slug');
+    $reserved  = ['admin', 'theme', 'static', 'search', 'install', 'upload', 'uploads', 'api',
+                  'sitemap', 'robots', 'feed', 'runtime', 'plugins', 'mobile', 'index'];
+    foreach ((array) $pageSlugs as $pageSlug) {
+        $pageSlug = trim((string) $pageSlug);
+        if ($pageSlug === '' || in_array(strtolower($pageSlug), $reserved, true)
+            || !preg_match('/^[a-z0-9][a-z0-9\-_]*$/i', $pageSlug)) {
+            continue;
+        }
+        // 同时注册 /movie 与 /movie.html：TP 路由会先去掉 .html 后缀再匹配
+        Route::get($pageSlug, 'Index/pageAlias');
+        Route::get($pageSlug . '.html', 'Index/pageAlias');
+    }
+} catch (\Throwable $e) {
+    // 还没装库 / 查询失败时不注册，不影响其它路由
+}
+
 // 老前缀 301 到新地址：主题里写死的 /a/、/c/、/p/ 链接、站外旧链接都不会 404
 if ($plPost !== 'a') {
     Route::get('a/:key', 'Index/legacyPost')->pattern(['key' => '[\w\.\-]+']);

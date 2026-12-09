@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.0.11",
-  "release": "2026-12-07",
-  "notes": "新增首页 HTML 输出插件钩子，轮播广告插件无需修改主题模板即可接管各模板首屏；插件字符串过滤返回值支持整页 HTML 增强。",
+  "version": "1.0.12",
+  "release": "2026-12-09",
+  "notes": "永久链接前缀可配置（文章/栏目/单页，旧前缀 301）；单页可选自定义模板并支持 /movie.html 这类独立地址；新装系统自带富文本编辑器资源，不再依赖编辑器插件；栏目/单页列表操作按钮统一。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",
@@ -17,6 +17,8 @@
       "extend",
       "error",
       "public/static/admin",
+      "public/static/editor/wangeditor",
+      "public/static/editor/vendor",
       "version.json"
     ],
     "exclude": [
