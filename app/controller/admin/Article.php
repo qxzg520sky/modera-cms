@@ -64,17 +64,25 @@ class Article extends Base
         if ($id && !$row) {
             return $this->back('/admin/article', '文章不存在');
         }
+        \app\service\SchemaService::ensure();
+        $attachments = $id ? Db::name('attachment')->where('article_id', $id)->order('id asc')->select()->toArray() : [];
+        foreach ($attachments as &$a) {
+            $a['size_text'] = \app\controller\admin\Attachment::sizeText((int) $a['size']);
+        }
+        unset($a);
         return $this->view('article/edit', [
-            'active'    => 'article',
-            'pageTitle' => $id ? '编辑文章' : '发布文章',
-            'row'       => $row ?: [],
-            'cats'      => Db::name('category')->order('sort asc, id asc')->select()->toArray(),
+            'active'      => 'article',
+            'pageTitle'   => $id ? '编辑文章' : '发布文章',
+            'row'         => $row ?: [],
+            'cats'        => Db::name('category')->order('sort asc, id asc')->select()->toArray(),
+            'attachments' => $attachments,
         ]);
     }
 
     public function save()
     {
         $id   = (int) $this->request->post('id', 0);
+        $wasNew = $id === 0;
         $data = [
             'id'              => $id,
             'category_id'     => (int) $this->request->post('category_id', 0),
@@ -90,17 +98,28 @@ class Article extends Base
             'seo_title'       => trim((string) $this->request->post('seo_title', '')),
             'seo_keywords'    => trim((string) $this->request->post('seo_keywords', '')),
             'seo_description' => trim((string) $this->request->post('seo_description', '')),
+            'allow_comment'   => (string) $this->request->post('allow_comment', '0') === '1' ? 1 : 0,
+            'create_time'     => trim((string) $this->request->post('publish_time', '')),
         ];
 
         try {
-            ArticleService::save($data, [
+            \app\service\SchemaService::ensure();
+            $saved = ArticleService::save($data, [
                 'author' => (string) ($this->admin['nickname'] ?? $this->admin['username'] ?? '管理员'),
             ]);
+
+            // 新文章先上传的附件，保存后绑定到文章
+            $rawIds = (string) $this->request->post('attachment_ids', '');
+            $ids = array_values(array_unique(array_filter(array_map('intval', explode(',', $rawIds)))));
+            if ($ids) {
+                Db::name('attachment')->whereIn('id', $ids)->where('article_id', 0)->update(['article_id' => (int) $saved['id']]);
+            }
+            $id = (int) $saved['id'];
         } catch (\Throwable $e) {
             return $this->back('/admin/article', $e->getMessage());
         }
 
-        return $this->back('/admin/article', $id ? '文章已更新' : '文章已发布');
+        return $this->back('/admin/article/edit/' . $id, $wasNew ? '文章已发布' : '文章已更新');
     }
 
     public function delete()

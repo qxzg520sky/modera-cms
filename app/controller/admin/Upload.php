@@ -3,43 +3,53 @@ declare(strict_types=1);
 
 namespace app\controller\admin;
 
+use app\service\SchemaService;
+use app\service\UploadService;
+
 /**
- * 编辑器图片上传：返回 wangEditor 约定的 {errno, data:{url,alt,href}}
+ * 系统统一上传入口：
+ * - /admin/upload        编辑器图片（兼容老路径）
+ * - /admin/upload/image  编辑器图片
+ * - /admin/upload/file   附件文件
+ * 返回 wangEditor 约定的 {errno, data:{url,alt,href}}
  */
 class Upload extends Base
 {
+    protected function initialize()
+    {
+        parent::initialize();
+        SchemaService::ensure();
+    }
+
     public function image()
     {
-        $file = $this->request->file('file');
-        if (!$file) {
-            return json(['errno' => 1, 'message' => '没有收到文件']);
-        }
+        return $this->doUpload('image');
+    }
 
-        $ext = strtolower(pathinfo((string) $file->getOriginalName(), PATHINFO_EXTENSION));
-        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) {
-            return json(['errno' => 1, 'message' => '只允许 jpg / png / gif / webp']);
-        }
-        if ($file->getSize() > 5 * 1024 * 1024) {
-            return json(['errno' => 1, 'message' => '图片不能超过 5MB']);
-        }
+    public function file()
+    {
+        return $this->doUpload('file');
+    }
 
-        $sub = date('Ym');
-        $dir = root_path() . 'public/uploads/' . $sub;
-        if (!is_dir($dir) && !mkdir($dir, 0777, true)) {
-            return json(['errno' => 1, 'message' => '上传目录创建失败']);
-        }
-
-        $new = date('YmdHis') . '_' . bin2hex(random_bytes(4)) . '.' . $ext;
-        if (!move_uploaded_file($file->getPathname(), $dir . DIRECTORY_SEPARATOR . $new)) {
-            return json(['errno' => 1, 'message' => '文件保存失败']);
+    private function doUpload(string $kind)
+    {
+        try {
+            $info = UploadService::store($this->request->file('file'), $kind);
+        } catch (\Throwable $e) {
+            return json(['errno' => 1, 'message' => $e->getMessage()]);
         }
 
         return json([
             'errno' => 0,
             'data'  => [
-                'url'  => '/uploads/' . $sub . '/' . $new,
-                'alt'  => '',
-                'href' => '',
+                'url'      => $info['url'],
+                'alt'      => '',
+                'href'     => '',
+                'name'     => $info['name'],
+                'size'     => $info['size'],
+                'ext'      => $info['ext'],
+                'mime'     => $info['mime'],
+                'is_image' => $info['is_image'],
             ],
         ]);
     }

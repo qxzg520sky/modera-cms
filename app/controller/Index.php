@@ -169,7 +169,7 @@ class Index extends BaseController
         $prev = $prev ? $this->langify([$prev], ['title'])[0] : null;
         $next = $next ? $this->langify([$next], ['title'])[0] : null;
 
-        return View::theme('article', [
+        $html = View::theme('article', [
             'nav'         => $this->nav(),
             'row'         => $row,
             'cat'         => $cat,
@@ -179,6 +179,23 @@ class Index extends BaseController
             'seoKeywords' => $row['seo_keywords'],
             'seoDesc'     => $row['seo_description'] ?: $row['summary'],
         ]);
+
+        // 评论区统一注入所有主题，避免每个主题各写一份
+        $comments = \app\service\CommentService::section((int) $row['id'], (int) ($row['allow_comment'] ?? 1));
+        if ($comments !== '' && is_string($html)) {
+            // 优先插在页脚前，评论区跟着文章内容；不同主题页脚标签不统一，逐个探测
+            // 优先用语义化 <footer>；没有再用常见页脚 div（取第一个，避免命中页脚内部子块）
+            $footerPos = stripos($html, '<footer');
+            if ($footerPos === false && preg_match('/<div[^>]+class="[^"]*(?:footer|site-footer|xt-ft)[^"]*"[^>]*>/i', $html, $m, PREG_OFFSET_CAPTURE)) {
+                $footerPos = (int) $m[0][1];
+            }
+            if ($footerPos === false) {
+                $footerPos = stripos($html, '</body>');
+            }
+            $html = $footerPos !== false ? substr($html, 0, $footerPos) . $comments . substr($html, $footerPos) : $html . $comments;
+        }
+
+        return $html;
     }
 
     /** 老文章前缀（默认 /a/）301 到当前前缀，保留 slug / id 两种老地址 */
@@ -345,6 +362,41 @@ class Index extends BaseController
         ][$ext] ?? 'application/octet-stream';
 
         return response((string) file_get_contents($path), 200, ['Content-Type' => $mime]);
+    }
+
+    /**
+     * 上传文件兜底：站点根目录指向项目根而不是 public 时，/uploads 由 PHP 输出
+     */
+    public function uploadsAsset(string $file = '')
+    {
+        $file = ltrim(str_replace('\\', '/', (string) $file), '/');
+        if ($file === '' || strpos($file, '..') !== false) {
+            return response('', 404);
+        }
+        if (!preg_match('#^[\w\-\./]+$#', $file)) {
+            return response('', 404);
+        }
+        $base = realpath(public_path() . 'uploads');
+        if ($base === false) {
+            return response('', 404);
+        }
+        $path = realpath($base . '/' . $file);
+        if ($path === false || strpos($path, $base . DIRECTORY_SEPARATOR) !== 0 || !is_file($path)) {
+            return response('', 404);
+        }
+        $mime = 'application/octet-stream';
+        if (function_exists('finfo_open')) {
+            $fi = finfo_open(FILEINFO_MIME_TYPE);
+            if ($fi) {
+                $mime = (string) finfo_file($fi, $path) ?: $mime;
+                finfo_close($fi);
+            }
+        }
+        return response((string) file_get_contents($path), 200, [
+            'Content-Type'   => $mime,
+            'Content-Length' => (string) filesize($path),
+            'Cache-Control'  => 'public, max-age=86400',
+        ]);
     }
 
     /**

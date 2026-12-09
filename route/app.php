@@ -51,7 +51,10 @@ if ($plPage !== 'p') {
 }
 
 Route::get('search', 'Index/search');
+Route::post('comment/post', 'Comment/post');
 Route::get('theme/:file', 'Index/asset')->pattern(['file' => '[\w\.\-\/]+']);
+// 上传文件兜底：站点根不在 public 时 /uploads 走 PHP
+Route::get('uploads/:file', 'Index/uploadsAsset')->pattern(['file' => '[\w\.\-\/]+']);
 Route::get('static/admin/:file', 'Index/adminAsset');
 // 站点根目录不在 public 时的兜底：编辑器静态资源由 PHP 输出（public/static 下真实存在）
 Route::get('static/editor/:dir/:file', 'Index/editorAsset')

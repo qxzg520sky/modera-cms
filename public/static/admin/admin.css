@@ -429,3 +429,7 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; margin
   .at-table th:nth-child(7), .at-table td:nth-child(7){display:none}
   .at-table th:nth-child(3), .at-table td:nth-child(3){display:table-cell}
 }
+
+/* 复选框行（评论/上传设置） */
+.chk{display:flex;align-items:center;gap:8px;font-size:13px;color:#475569;margin:8px 0;cursor:pointer}
+.chk input{width:16px;height:16px;margin:0;accent-color:#2563eb}

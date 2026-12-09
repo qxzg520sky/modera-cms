@@ -38,7 +38,7 @@ class ArticleService
 
         $categoryId = (int) ($data['category_id'] ?? ($existing['category_id'] ?? 0));
         $category   = $categoryId > 0 ? Db::name('category')->where('id', $categoryId)->find() : null;
-        if (!$category) {
+        if ($categoryId > 0 && !$category) {
             throw new \RuntimeException('请选择有效的文章栏目');
         }
 
@@ -83,8 +83,14 @@ class ArticleService
             'seo_title'       => trim((string) ($data['seo_title'] ?? ($existing['seo_title'] ?? ''))),
             'seo_keywords'    => trim((string) ($data['seo_keywords'] ?? ($existing['seo_keywords'] ?? ''))),
             'seo_description' => trim((string) ($data['seo_description'] ?? ($existing['seo_description'] ?? ''))),
+            'allow_comment'   => ((int) ($data['allow_comment'] ?? ($existing['allow_comment'] ?? 1)) === 1) ? 1 : 0,
             'update_time'     => $now,
         ];
+
+        $publishTime = trim((string) ($data['create_time'] ?? ''));
+        if ($publishTime !== '' && strtotime($publishTime) !== false) {
+            $row['create_time'] = date('Y-m-d H:i:s', strtotime($publishTime));
+        }
 
         if ($row['author'] === '') {
             $row['author'] = (string) ($options['author'] ?? '管理员');
@@ -117,7 +123,9 @@ class ArticleService
             $savedId = $id;
             $created = false;
         } else {
-            $row['create_time'] = $now;
+            if (empty($row['create_time'])) {
+                $row['create_time'] = $now;
+            }
             $savedId = (int) Db::name('article')->insertGetId($row);
             $created = true;
         }

@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.0.13",
+  "version": "1.1.0",
   "release": "2026-12-09",
-  "notes": "修复站点根目录指向项目根（非 public）时 /static/editor 资源 404 导致后台正文空白；其余同 1.0.12：单页自定义模板与 /movie.html、永久链接前缀、列表按钮统一。",
+  "notes": "博客能力补齐：文章编辑页改为左内容+右侧选项/附件标签布局；附件独立于编辑器，支持任意类型上传、后台可配置允许类型与大小、上传后插入正文；修复 Vditor/WangEditor 图片上传并新增上传按钮；评论系统上线，前台文章可评论（审核/分页/回复/敏感词/IP 间隔/Gravatar），后台可审核回复删除，系统设置新增评论与上传两张设置卡。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",
@@ -16,6 +16,7 @@
       "config",
       "extend",
       "error",
+      "plugins/editor",
       "public/static/admin",
       "public/static/editor/wangeditor",
       "public/static/editor/vendor",

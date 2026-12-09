@@ -62,6 +62,14 @@ $navBaseGroups = [
         ['key' => 'article', 'title' => '文章管理', 'url' => '/admin/article', 'ico' => '📝'],
         ['key' => 'category', 'title' => '栏目管理', 'url' => '/admin/category', 'ico' => '🗂'],
         ['key' => 'page', 'title' => '单页管理', 'url' => '/admin/page', 'ico' => '📄'],
+        ['key' => 'comment', 'title' => '评论管理', 'url' => '/admin/comment', 'ico' => '💬', 'badge' => (function () {
+            try {
+                \app\service\SchemaService::ensure();
+                return (int) \think\facade\Db::name('comment')->where('status', 0)->count();
+            } catch (\Throwable $e) {
+                return 0;
+            }
+        })()],
     ],
     '外观' => [
         ['key' => 'theme', 'title' => '模板主题', 'url' => '/admin/theme', 'ico' => '🎨'],

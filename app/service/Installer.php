@@ -319,6 +319,7 @@ class Installer
   `sort` int(10) NOT NULL DEFAULT '0',
   `status` tinyint(3) NOT NULL DEFAULT '1',
   `is_top` tinyint(3) NOT NULL DEFAULT '0',
+  `allow_comment` tinyint(3) NOT NULL DEFAULT '1',
   `seo_title` varchar(255) NOT NULL DEFAULT '',
   `seo_keywords` varchar(255) NOT NULL DEFAULT '',
   `seo_description` varchar(255) NOT NULL DEFAULT '',
@@ -371,6 +372,39 @@ class Installer
   PRIMARY KEY (`id`),
   UNIQUE KEY `name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;",
+
+"CREATE TABLE IF NOT EXISTS `{$p}comment` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `article_id` int(10) unsigned NOT NULL DEFAULT '0',
+  `parent_id` int(10) unsigned NOT NULL DEFAULT '0',
+  `author` varchar(60) NOT NULL DEFAULT '',
+  `email` varchar(120) NOT NULL DEFAULT '',
+  `url` varchar(200) NOT NULL DEFAULT '',
+  `content` text,
+  `status` tinyint(3) NOT NULL DEFAULT '0',
+  `ip` varchar(64) NOT NULL DEFAULT '',
+  `ua` varchar(255) NOT NULL DEFAULT '',
+  `create_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `article_id` (`article_id`),
+  KEY `status` (`status`),
+  KEY `parent_id` (`parent_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;",
+
+"CREATE TABLE IF NOT EXISTS `{$p}attachment` (
+  `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+  `article_id` int(10) unsigned NOT NULL DEFAULT '0',
+  `name` varchar(200) NOT NULL DEFAULT '',
+  `url` varchar(255) NOT NULL DEFAULT '',
+  `path` varchar(255) NOT NULL DEFAULT '',
+  `ext` varchar(20) NOT NULL DEFAULT '',
+  `mime` varchar(100) NOT NULL DEFAULT '',
+  `size` int(10) unsigned NOT NULL DEFAULT '0',
+  `is_image` tinyint(3) NOT NULL DEFAULT '0',
+  `create_time` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `article_id` (`article_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;",
         ];
     }
 
@@ -410,6 +444,13 @@ class Installer
             'site_address'     => '',
             'theme'            => 'default',
             'article_page_size' => '10',
+            'comment_enable' => '1', 'comment_moderation' => '1', 'comment_require_email' => '1',
+            'comment_require_url' => '0', 'comment_gravatar' => '1', 'comment_page_size' => '20',
+            'comment_order' => 'old', 'comment_reply_depth' => '5', 'comment_close_days' => '0',
+            'comment_interval' => '60', 'comment_blacklist' => '',
+            'upload_image_ext' => 'jpg,jpeg,png,gif,webp,svg', 'upload_image_max_size' => '5',
+            'upload_attachment_ext' => 'pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,7z,txt,csv,mp3,mp4,webm,ogg',
+            'upload_attachment_max_size' => '50',
         ];
         foreach ($defaults as $k => $v) {
             if (!Db::name('setting')->where('name', $k)->find()) {

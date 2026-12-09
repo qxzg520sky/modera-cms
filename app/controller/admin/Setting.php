@@ -23,14 +23,27 @@ class Setting extends Base
             'site_name', 'site_slogan', 'site_keywords', 'site_description', 'site_logo',
             'site_icp', 'site_copyright', 'site_phone', 'site_email', 'site_address',
             'article_page_size', 'mobile_enable',
+            'comment_page_size', 'comment_order', 'comment_reply_depth',
+            'comment_close_days', 'comment_interval', 'comment_blacklist',
+            'upload_image_ext', 'upload_image_max_size', 'upload_attachment_ext', 'upload_attachment_max_size',
         ];
         $data = [];
+        // 复选框没提交就是关闭
+        foreach (['comment_enable', 'comment_moderation', 'comment_require_email', 'comment_require_url', 'comment_gravatar'] as $cb) {
+            $data[$cb] = (string) $this->request->post($cb, '0') === '1' ? '1' : '0';
+        }
         foreach ($fields as $field) {
             $data[$field] = (string) $this->request->post($field, '');
         }
         if ($data['site_name'] === '') {
             $data['site_name'] = '我的企业网站';
         }
+        $data['comment_page_size'] = (string) max(1, (int) $data['comment_page_size']);
+        $data['comment_reply_depth'] = (string) max(1, (int) $data['comment_reply_depth']);
+        $data['comment_close_days'] = (string) max(0, (int) $data['comment_close_days']);
+        $data['comment_interval'] = (string) max(0, (int) $data['comment_interval']);
+        $data['upload_image_max_size'] = (string) max(1, (float) $data['upload_image_max_size']);
+        $data['upload_attachment_max_size'] = (string) max(1, (float) $data['upload_attachment_max_size']);
 
         // 永久链接前缀：文章 / 栏目 / 单页
         $defaults = ['post' => 'a', 'cat' => 'c', 'page' => 'p'];

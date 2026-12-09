@@ -65,6 +65,94 @@
 </div>
 
 <div class="card">
+  <div class="card-head"><span>评论设置</span><span class="muted" style="font-weight:400;font-size:12px">博客文章底部的评论区</span></div>
+  <div class="card-body">
+    <div class="form-row">
+      <div class="form-item">
+        <label>评论功能</label>
+        <label class="chk"><input type="checkbox" name="comment_enable" value="1" <?= ($s['comment_enable'] ?? '1') === '1' ? 'checked' : '' ?>> 开启文章评论</label>
+        <div class="hint">关闭后前台不显示评论区，已有评论保留。</div>
+      </div>
+      <div class="form-item">
+        <label>审核</label>
+        <label class="chk"><input type="checkbox" name="comment_moderation" value="1" <?= ($s['comment_moderation'] ?? '1') === '1' ? 'checked' : '' ?>> 所有评论先审核后显示</label>
+        <div class="hint">关闭则直接显示；带敏感词或 3 个以上链接的评论仍会自动转待审。</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-item">
+        <label>昵称 / 邮箱 / 网站</label>
+        <label class="chk"><input type="checkbox" name="comment_require_email" value="1" <?= ($s['comment_require_email'] ?? '1') === '1' ? 'checked' : '' ?>> 必须填邮箱（不公开）</label>
+        <label class="chk"><input type="checkbox" name="comment_require_url" value="1" <?= ($s['comment_require_url'] ?? '0') === '1' ? 'checked' : '' ?>> 必须填网站地址</label>
+        <label class="chk"><input type="checkbox" name="comment_gravatar" value="1" <?= ($s['comment_gravatar'] ?? '1') === '1' ? 'checked' : '' ?>> 使用 Gravatar 头像</label>
+      </div>
+      <div class="form-item">
+        <label>列表与排序</label>
+        <div style="display:flex;gap:8px">
+          <input type="number" name="comment_page_size" min="1" max="100" value="<?= e($s['comment_page_size'] ?? '20') ?>" style="width:90px">
+          <select name="comment_order" style="flex:1">
+            <option value="old" <?= ($s['comment_order'] ?? 'old') === 'old' ? 'selected' : '' ?>>较早的在前</option>
+            <option value="new" <?= ($s['comment_order'] ?? 'old') === 'new' ? 'selected' : '' ?>>最新的在前</option>
+          </select>
+        </div>
+        <div class="hint">数字为每页顶层评论数。</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-item">
+        <label>回复与关闭</label>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <span>最多</span><input type="number" name="comment_reply_depth" min="1" max="20" value="<?= e($s['comment_reply_depth'] ?? '5') ?>" style="width:70px"><span>层回复</span>
+          <span>发布</span><input type="number" name="comment_close_days" min="0" value="<?= e($s['comment_close_days'] ?? '0') ?>" style="width:80px"><span>天后关闭（0 不关）</span>
+        </div>
+      </div>
+      <div class="form-item">
+        <label>防刷</label>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span>同一 IP 间隔</span><input type="number" name="comment_interval" min="0" value="<?= e($s['comment_interval'] ?? '60') ?>" style="width:90px"><span>秒</span>
+        </div>
+        <div class="hint">0 表示不限制。</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-item">
+        <label>敏感词 / 黑名单</label>
+        <textarea name="comment_blacklist" style="min-height:80px" placeholder="词1 词2，空格或逗号分隔；命中先转待审"><?= e($s['comment_blacklist'] ?? '') ?></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-head"><span>上传与附件</span><span class="muted" style="font-weight:400;font-size:12px">系统统一上传，编辑器和附件共用</span></div>
+  <div class="card-body">
+    <div class="form-row">
+      <div class="form-item">
+        <label>图片类型</label>
+        <input type="text" name="upload_image_ext" value="<?= e($s['upload_image_ext'] ?? 'jpg,jpeg,png,gif,webp,svg') ?>">
+        <div class="hint">逗号分隔。编辑器插图只能传这些类型。</div>
+      </div>
+      <div class="form-item">
+        <label>图片大小上限（MB）</label>
+        <input type="number" step="0.1" min="1" name="upload_image_max_size" value="<?= e($s['upload_image_max_size'] ?? '5') ?>">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-item">
+        <label>附件类型</label>
+        <input type="text" name="upload_attachment_ext" value="<?= e($s['upload_attachment_ext'] ?? 'pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,7z,txt,csv,mp3,mp4,webm,ogg') ?>">
+        <div class="hint">文章「附件」标签页可上传的类型，逗号分隔；图片类型也能直接当附件传。</div>
+      </div>
+      <div class="form-item">
+        <label>附件大小上限（MB）</label>
+        <input type="number" step="0.1" min="1" name="upload_attachment_max_size" value="<?= e($s['upload_attachment_max_size'] ?? '50') ?>">
+        <div class="hint">PHP / Nginx 的 upload_max_filesize、client_max_body_size 也要不小于这个值。</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
   <div class="card-head"><span>永久链接（URL 结构）</span></div>
   <div class="card-body">
     <div class="form-row">

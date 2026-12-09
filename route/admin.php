@@ -59,7 +59,19 @@ Route::group('admin', function () {
     Route::get('plugin/config/:name', 'admin.Plugin/config');
     Route::post('plugin/save', 'admin.Plugin/save');
 
-    // 编辑器图片上传
+    // 评论
+    Route::get('comment', 'admin.Comment/index');
+    Route::post('comment/action', 'admin.Comment/action');
+    Route::post('comment/reply', 'admin.Comment/reply');
+
+    // 文章附件（系统统一上传，前端只负责插入）
+    Route::post('attachment/upload', 'admin.Attachment/upload');
+    Route::post('attachment/delete', 'admin.Attachment/delete');
+    Route::get('attachment/list', 'admin.Attachment/list');
+
+    // 编辑器上传（系统统一入口）
+    Route::post('upload/image', 'admin.Upload/image');
+    Route::post('upload/file', 'admin.Upload/file');
     Route::post('upload', 'admin.Upload/image');
 
     // 系统设置
