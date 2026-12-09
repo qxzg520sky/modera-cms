@@ -4,13 +4,13 @@
       "type": "plugin",
       "name": "seo",
       "title": "SEO 优化 · 站点地图/内链/百度推送",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "Modera CMS",
-      "description": "搜索引擎优化全家桶：全站 TDK 自动生成（文章取标题/摘要、栏目取栏目描述，手写优先）、canonical、robots meta、Open Graph / Twitter 卡片、Article / WebSite / BreadcrumbList 结构化数据、动态 sitemap.xml（小站直接输出完整 urlset，大站自动分片 + 图片 sitemap）与人可读 sitemap 页、动态 robots.txt、正文图片 alt 自动补全与懒加载、正文相关阅读、关键词自动内链（只改文章正文，不污染标题/面包屑/摘要）、百度普通收录主动推送（配额与日志，site 参数自动去协议）、IndexNow（Bing / Yandex）推送、百度/谷歌/必应验证文件、SEO 体检。全部开关在后台，停用后前台不留痕迹；模板不用改。",
+      "description": "搜索引擎优化全家桶：全站 TDK 自动生成、canonical、robots、OG/Twitter、结构化数据、动态 sitemap、正文图片 alt、相关阅读、关键词内链、百度主动推送（按真实剩余额度分批，先探路再批量，额度不足自动停手）、IndexNow、验证文件与 SEO 体检。全部开关在后台，模板不用改。",
       "file": "plugins/plugin-seo.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-seo.zip",
-      "size": 37453,
-      "sha256": "c9e77619f6922e8532bc65aab20f36d849154080e953d52f07c0b00dd4111478"
+      "size": 38711,
+      "sha256": "6d7a1dbdab6d14f519610fe1876db7b29566ee1841bb057b4ada86f7a62e1572"
     },
     {
       "type": "theme",
