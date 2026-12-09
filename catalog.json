@@ -4,13 +4,13 @@
       "type": "plugin",
       "name": "seo",
       "title": "SEO 优化 · 站点地图/内链/百度推送",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Modera CMS",
       "description": "搜索引擎优化全家桶：全站 TDK 自动生成（文章取标题/摘要、栏目取栏目描述，手写优先）、canonical、robots meta、Open Graph / Twitter 卡片、Article / WebSite / BreadcrumbList 结构化数据、动态 sitemap.xml（自动分片 + 图片 sitemap）与人可读 sitemap 页、动态 robots.txt、图片 alt 自动补全与懒加载、正文相关阅读、关键词自动内链、百度普通收录主动推送（配额与日志）、IndexNow（Bing / Yandex）推送、百度/谷歌/必应验证文件、SEO 体检。全部开关在后台，停用后前台不留痕迹；模板不用改。",
       "file": "plugins/plugin-seo.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-seo.zip",
-      "size": 35781,
-      "sha256": "0395e77dd6134e95fda0f489807d78eccd144c9eba79709c1138cb6b454700ee"
+      "size": 35821,
+      "sha256": "adf3c6bcbadca460406d27e296562360396b0ea631aa0d463b07002da5721601"
     },
     {
       "type": "theme",
@@ -196,13 +196,13 @@
       "type": "plugin",
       "name": "multilang",
       "title": "多语言",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "系统内置",
       "description": "给栏目、文章、单页、站点设置增加外语字段；前台 /en/ 前缀切换语言，PC 与手机模板同步切换。卸载后自动删除字段与数据，站点还原为纯中文。",
       "file": "plugins/plugin-multilang.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-multilang.zip",
-      "size": 13595,
-      "sha256": "86f7dbe032e43568262091bce7325d29849da95ddd584c29268ad3a3a95f65b2"
+      "size": 20097,
+      "sha256": "81285510d0b8750acf0f0e1870cd3f3ef2896a4636b82bae2fcb7ad4b980d604"
     },
     {
       "type": "plugin",
@@ -223,13 +223,13 @@
       "type": "plugin",
       "name": "wechat",
       "title": "微信生态（公众号+支付+登录）",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Modera",
       "description": "一站式微信对接：公众号网页授权登录并绑定会员（已有账号校验密码绑定，新号可自动注册）；商城订单页新增微信支付 V3，电脑端 Native 扫码、微信内 JSAPI，回调验签 + AES-256-GCM 解密、幂等更新订单并扣积分；站内文章一键进公众号草稿箱/发布，封面与正文图片自动转存素材；另有关键词自动回复、自定义菜单、JSSDK 分享、小程序 code 登录/绑定与带参小程序码。安装自动建 5 张表，并自动为会员登录页和商城订单页注入入口（幂等、留备份），卸载只清自身数据。附 Nginx 静态资源 404 修复说明：location ^~ /wechat/asset/ 转发到 index.php。",
       "file": "plugins/plugin-wechat.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-wechat.zip",
-      "size": 177370,
-      "sha256": "4892042e1f11fd913c114af62d8e14d8dec6a0fd6b1a953335a8b8ee97bc51bb"
+      "size": 177407,
+      "sha256": "dedfc421fd10718d6baaa070356900833f7f2d5ea00b7115dbe9811c1b652144"
     },
     {
       "type": "plugin",
