@@ -63,7 +63,9 @@ class Seo
             /* 推送 */
             'baidu_token'      => '',
             'baidu_site'       => '',
-            'baidu_daily'      => '3000',
+            'baidu_daily'      => '10',
+            'baidu_remain'     => '',
+            'baidu_remain_date'=> '',
             'indexnow_key'     => '',
             'cron_key'         => '',
 
@@ -592,56 +594,141 @@ class Seo
         return $out;
     }
 
+    /**
+     * 百度主动推送。
+     * 百度是「整批算额度」：一次提交 30 条而当天只剩 6 条，会整批返回 over quota，
+     * 一条都不进。所以这里按单次批量上限分批提交，并依据返回的 remain 随时停手。
+     */
     public static function pushBaidu(array $urls): array
     {
-        $cfg  = self::cfg();
-        $tok  = trim((string) $cfg['baidu_token']);
+        $cfg = self::cfg();
+        $tok = trim((string) $cfg['baidu_token']);
         if ($tok === '') {
             return ['ok' => false, 'msg' => '还没填百度推送 token'];
         }
-        $urls = array_values(array_filter(array_map('trim', $urls)));
+        $urls = array_values(array_unique(array_filter(array_map('trim', $urls))));
         if (!$urls) {
             return ['ok' => false, 'msg' => '没有要推送的地址'];
         }
-        $url = 'http://data.zz.baidu.com/urls?site=' . rawurlencode(self::host()) . '&token=' . rawurlencode($tok);
-        $res = self::httpPost($url, implode("\n", $urls), 'text/plain');
 
-        $json = json_decode($res['body'], true);
-        $ok   = is_array($json) && isset($json['success']);
-        $msgParts = [];
-        if (is_array($json)) {
-            if (isset($json['success'])) {
-                $msgParts[] = '成功 ' . (int) $json['success'] . ' 条';
+        // 百度只收完整 URL；pending() 在命令行或没配 site_url 时会给出相对地址
+        $base = self::base();
+        if ($base === '') {
+            $h = self::host();
+            $base = $h !== '' ? 'https://' . $h : '';
+        }
+        if ($base !== '') {
+            $urls = array_map(static function ($u) use ($base) {
+                return preg_match('#^https?://#i', $u) ? $u : $base . '/' . ltrim((string) $u, '/');
+            }, $urls);
+        }
+
+        // 单批上限：配置值就是每批最多提交多少条，10 条比较稳
+        $chunk = max(1, min(10, (int) $cfg['baidu_daily']));
+        $endpoint = 'http://data.zz.baidu.com/urls?site=' . rawurlencode(self::host()) . '&token=' . rawurlencode($tok);
+
+        $attempted = [];
+        $success   = [];
+        $failed    = 0;
+        $msgParts  = [];
+        $lastCode  = 200;
+        $lastBody  = '';
+        $remain    = null;
+
+        $queue = $urls;
+        $chunk = max(1, min(10, (int) $cfg['baidu_daily']));
+        while ($queue) {
+            // 还不知道真实剩余额度时先推 1 条探路，拿到 remain 后再决定每批多少
+            $size = $chunk;
+            if ($remain === null && !$attempted) {
+                $size = 1;
+            } elseif ($remain !== null) {
+                $size = min($chunk, $remain);
+            }
+            if ($size < 1) {
+                $msgParts[] = '今日额度已用完，剩下的明天再推';
+                break;
+            }
+            $batch = array_splice($queue, 0, $size);
+
+            $res  = self::httpPost($endpoint, implode("\n", $batch), 'text/plain');
+            $json = json_decode($res['body'], true);
+            $lastCode = (int) $res['code'];
+            $lastBody = (string) $res['body'];
+
+            if (!is_array($json)) {
+                $msgParts[] = '返回无法解析：' . mb_substr($lastBody, 0, 120);
+                $attempted  = array_merge($attempted, $batch);
+                $failed    += count($batch);
+                break;
             }
             if (isset($json['remain'])) {
-                $msgParts[] = '今日剩余额度 ' . (int) $json['remain'];
+                $remain = (int) $json['remain'];
             }
-            if (!empty($json['not_same_site'])) {
-                $msgParts[] = '站点不匹配 ' . count((array) $json['not_same_site']);
+
+            if (isset($json['success'])) {
+                $n = (int) $json['success'];
+                $okUrls = array_slice($batch, 0, $n);
+                $success = array_merge($success, $okUrls);
+                $attempted = array_merge($attempted, $batch);
+                $failed += count($batch) - count($okUrls);
+                $msgParts[] = '本批提交 ' . count($batch) . ' 条，成功 ' . $n . ' 条'
+                    . ($remain !== null ? '，剩余额度 ' . $remain : '');
+
+                if (!empty($json['not_same_site'])) {
+                    $msgParts[] = '站点不匹配 ' . count((array) $json['not_same_site']);
+                }
+                if (!empty($json['not_valid'])) {
+                    $msgParts[] = '无效 ' . count((array) $json['not_valid']);
+                }
+                if ($remain !== null && $remain <= 0) {
+                    $msgParts[] = '今日额度已用完，剩下的明天再推';
+                    break;
+                }
+                continue;
             }
-            if (!empty($json['not_valid'])) {
-                $msgParts[] = '无效 ' . count((array) $json['not_valid']);
-            }
-            if (!empty($json['message'])) {
-                $msgParts[] = (string) $json['message'];
-            }
-        } else {
-            $msgParts[] = '返回无法解析：' . mb_substr((string) $res['body'], 0, 120);
+
+            // 失败：百度常见返回 {"error":400,"message":"over quota"}
+            $err = (string) ($json['message'] ?? '推送失败');
+            $msgParts[] = '本批 ' . count($batch) . ' 条失败：' . $err;
+            // 失败只记一条，避免一次额度不足刷几十条失败日志
+            $attempted = array_merge($attempted, array_slice($batch, 0, 1));
+            $failed   += count($batch);
+            break;
         }
 
-        $successUrls = [];
-        if ($ok) {
-            $n = (int) $json['success'];
-            $successUrls = array_slice($urls, 0, $n);
+        if ($remain !== null) {
+            self::saveCfg([
+                'baidu_remain'      => (string) $remain,
+                'baidu_remain_date' => date('Y-m-d'),
+            ]);
         }
-        self::logPush('baidu', $urls, $successUrls, $res['code'], implode('，', $msgParts));
+
+        $msg = implode('；', $msgParts);
+        if ($attempted) {
+            self::logPush('baidu', $attempted, $success, $lastCode, $msg);
+        }
 
         return [
-            'ok'    => $ok,
-            'msg'   => implode('，', $msgParts),
-            'code'  => $res['code'],
-            'body'  => $res['body'],
+            'ok'      => count($success) > 0,
+            'msg'     => $msg,
+            'code'    => $lastCode,
+            'body'    => $lastBody,
+            'success' => count($success),
+            'failed'  => $failed,
+            'remain'  => $remain,
         ];
+    }
+
+    /** 百度今日剩余额度：只信当天缓存，过期就当未知 */
+    public static function baiduRemain(): ?int
+    {
+        $cfg = self::cfg();
+        if (!empty($cfg['baidu_remain_date']) && $cfg['baidu_remain'] !== ''
+            && $cfg['baidu_remain_date'] === date('Y-m-d')) {
+            return (int) $cfg['baidu_remain'];
+        }
+        return null;
     }
 
     public static function pushIndexNow(array $urls): array

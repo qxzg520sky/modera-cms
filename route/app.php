@@ -10,6 +10,13 @@ Route::get('install/done', 'Install/done');
 
 Route::get('/', 'Index/index');
 
+// 专题页同源接口：直播 / 壁纸 / 影视。
+// 旧主题写的是 /webnotes/api，新版统一走 /api/webnotes，这里两个地址都保留。
+if (is_file(root_path() . 'app/controller/Api.php')) {
+    Route::get('api/webnotes', 'Api/webnotes');
+    Route::get('webnotes/api', 'Api/webnotes');
+}
+
 // 永久链接前缀可在「系统设置 → 永久链接」里改（默认 a / c / p）
 $plPost = permalink_prefix('post');
 $plCat  = permalink_prefix('cat');

@@ -194,6 +194,7 @@ class Admin extends \app\controller\admin\Base
             'today'    => Seo::todayCount('baidu'),
             'pending'  => Seo::pending(20),
             'pushed'   => count(Seo::pushedUrls('baidu')),
+            'remain'   => Seo::baiduRemain(),
         ]);
     }
 

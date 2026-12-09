@@ -126,7 +126,7 @@
           <div class="seo-hint">要和搜索资源平台里绑定的站点完全一致，不带 http://</div>
         </div>
         <div class="form-item">
-          <label>每日上限（仅记录用）</label>
+          <label>单批上限（每批最多提交几条，建议 10）</label>
           <input type="number" name="baidu_daily" min="1" max="5000" value="<?= (int) $cfg['baidu_daily'] ?>">
         </div>
       </div>

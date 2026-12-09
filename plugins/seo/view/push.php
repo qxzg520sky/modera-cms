@@ -2,11 +2,13 @@
 <?php include __DIR__ . '/_style.php'; ?>
 <?php $tokenOk = trim((string) $cfg['baidu_token']) !== ''; ?>
 <?php $pushSite = \plugins\seo\service\Seo::host(); ?>
+<?php $remain = $remain ?? null; ?>
 
 <div class="seo-links">
   <span class="seo-chip">百度 token：<b><?= $tokenOk ? '已配置' : '未配置' ?></b></span>
   <span class="seo-chip">推送站点：<b><?= e($pushSite) ?></b></span>
-  <span class="seo-chip">今日已推送 <b><?= (int) $today ?></b> / <?= (int) $cfg['baidu_daily'] ?></span>
+  <span class="seo-chip">今日成功 <b><?= (int) $today ?></b> 条</span>
+  <span class="seo-chip">百度剩余额度：<b><?= $remain === null ? '待查询' : (int) $remain ?></b><?= $remain === null ? '' : ' 条' ?></span>
   <span class="seo-chip">历史成功推送 <b><?= (int) $pushed ?></b> 条</span>
   <span class="seo-chip">待推送 <b><?= count(\plugins\seo\service\Seo::pending(200)) ?></b> 条</span>
 </div>
@@ -24,10 +26,10 @@
     <form method="post" action="/admin/plugin/seo/push/baidu" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <input type="hidden" name="mode" value="pending">
       <label style="font-size:12px;color:#4b5563">本次推送</label>
-      <input type="number" name="n" min="1" max="200" value="30" style="width:88px">
+      <input type="number" name="n" min="1" max="200" value="<?= max(1, min(30, (int) $cfg['baidu_daily'])) ?>" style="width:88px">
       <span style="font-size:12px;color:#6b7280">条</span>
       <button class="btn btn-primary" type="submit">推送未推送的地址</button>
-      <span class="muted" style="font-size:12px">按文章 ID 倒序取，已经成功推送过的不会重复推</span>
+      <span class="muted" style="font-size:12px">插件会按 <?= max(1, min(10, (int) $cfg['baidu_daily'])) ?> 条一批提交，额度不够时自动停下，不会整批失败</span>
     </form>
 
     <form method="post" action="/admin/plugin/seo/push/baidu" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px">
