@@ -53,6 +53,9 @@ if ($plPage !== 'p') {
 Route::get('search', 'Index/search');
 Route::get('theme/:file', 'Index/asset')->pattern(['file' => '[\w\.\-\/]+']);
 Route::get('static/admin/:file', 'Index/adminAsset');
+// 站点根目录不在 public 时的兜底：编辑器静态资源由 PHP 输出（public/static 下真实存在）
+Route::get('static/editor/:dir/:file', 'Index/editorAsset')
+    ->pattern(['dir' => 'wangeditor|vendor', 'file' => '[A-Za-z0-9_\-\.]+']);
 
 // 已启用插件的路由（启用即生效）
 foreach (\app\service\PluginManager::enabled() as $plugin) {

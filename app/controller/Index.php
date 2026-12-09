@@ -369,4 +369,34 @@ class Index extends BaseController
         ][$ext] ?? 'application/octet-stream';
         return response((string) file_get_contents($path), 200, ['Content-Type' => $mime]);
     }
+
+    /**
+     * 编辑器静态资源兜底（站点根目录指向项目根而不是 public 时）
+     */
+    public function editorAsset(string $dir = '', string $file = '')
+    {
+        $dir = strtolower($dir);
+        if (!in_array($dir, ['wangeditor', 'vendor'], true)) {
+            return response('', 404);
+        }
+        $file = basename(str_replace('\\', '/', $file));
+        if (!preg_match('/^[\w\-\.]+\.(css|js|png|jpg|jpeg|gif|svg|webp|woff|woff2)$/i', $file)) {
+            return response('', 404);
+        }
+        $path = public_path() . 'static' . DIRECTORY_SEPARATOR . 'editor' . DIRECTORY_SEPARATOR . $dir . DIRECTORY_SEPARATOR . $file;
+        if (!is_file($path)) {
+            return response('', 404);
+        }
+        $ext  = strtolower(pathinfo($file, PATHINFO_EXTENSION));
+        $mime = [
+            'css' => 'text/css', 'js' => 'application/javascript', 'png' => 'image/png',
+            'jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'gif' => 'image/gif',
+            'svg' => 'image/svg+xml', 'webp' => 'image/webp',
+            'woff' => 'font/woff', 'woff2' => 'font/woff2',
+        ][$ext] ?? 'application/octet-stream';
+        return response((string) file_get_contents($path), 200, [
+            'Content-Type'  => $mime,
+            'Cache-Control' => 'public, max-age=43200',
+        ]);
+    }
 }
