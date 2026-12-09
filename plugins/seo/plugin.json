@@ -1,8 +1,8 @@
 {
   "title": "SEO 优化",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "author": "Modera CMS",
-  "description": "一整套搜索结果优化：全站 TDK 自动生成（文章取标题/摘要、栏目取栏目描述、缺哪补哪，后台手写优先）、canonical、robots meta、Open Graph / Twitter 卡片、Article / WebSite / BreadcrumbList 结构化数据、动态 sitemap.xml（分片 + 图片 sitemap）+ 人类可读 sitemap 页、动态 robots.txt、文章正文图片 alt 自动补全与整页懒加载、正文相关阅读、关键词自动内链（后台维护词库与跳转地址）、百度普通收录主动推送（含配额与日志）、IndexNow（Bing / Yandex）推送、百度/谷歌/必应验证文件、SEO 体检（缺描述、标题过长、重复标题、缺图、正文过薄、图片缺 alt）。全部开关在后台，停用插件前台不留痕迹。",
+  "description": "一整套搜索结果优化：全站 TDK 自动生成（文章取标题/摘要、栏目取栏目描述、缺哪补哪，后台手写优先）、canonical、robots meta、Open Graph / Twitter 卡片、Article / WebSite / BreadcrumbList 结构化数据、动态 sitemap.xml（小站直接输出完整 urlset，大站自动分片 + 图片 sitemap）+ 人类可读 sitemap 页、动态 robots.txt、文章正文图片 alt 自动补全与整页懒加载、正文相关阅读、关键词自动内链（只改文章正文，不碰标题/面包屑/摘要；后台维护词库与跳转地址）、百度普通收录主动推送（含配额与日志，site 参数自动去掉协议）、IndexNow（Bing / Yandex）推送、百度/谷歌/必应验证文件、SEO 体检（缺描述、标题过长、重复标题、缺图、正文过薄、图片缺 alt）。全部开关在后台，停用插件前台不留痕迹。",
   "admin_url": "/admin/plugin/seo",
   "uninstall": true,
   "admin_menu": [

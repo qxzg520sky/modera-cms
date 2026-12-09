@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.1.1",
-  "release": "2026-12-09",
-  "notes": "1.1.1：全部主题文章模板接入系统评论钩子 article_comments($row)（含手机模板），评论区在正文后、页脚前输出，不再由控制器按页脚字符串猜位置；第三方主题没钩子仍保留 Index 兜底。同步修复 insight/shiwei 未分类文章报错，重新发布全部主题与 editor/seo/wechat/multilang 插件。",
+  "version": "1.1.2",
+  "release": "2026-12-10",
+  "notes": "1.1.2：后台侧栏改为按当前 URL 最长前缀自动高亮，插件设置页、SEO 子页不再错亮；永久链接旧地址 301 时剔除框架内部参数 s，修掉 ?s=/category/build&s=... 反复叠加；新增主题数据钩子 theme_data，SEO 关键词内链只改文章正文，不再污染 <title>、面包屑、摘要和 H1；sitemap.xml 在小站直接输出完整 urlset，大站仍用 sitemap index。同步发布 SEO 插件 1.0.4（百度推送 site 参数自动去协议、推送页显示实际接口地址、sitemap 合并输出）。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",

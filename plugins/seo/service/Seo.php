@@ -140,15 +140,22 @@ class Seo
         return $scheme . '://' . $host;
     }
 
-    /** 只取主机名（百度推送的 site 参数要这种形式） */
+    /** 只取主机名（百度推送的 site 参数要这种形式，不能带协议和路径） */
     public static function host(): string
     {
-        $cfg   = self::cfg();
-        $site  = trim((string) $cfg['baidu_site']);
+        $cfg  = self::cfg();
+        $site = trim((string) $cfg['baidu_site']);
         if ($site === '') {
-            $site = (string) parse_url(self::base(), PHP_URL_HOST);
+            $site = self::base();
         }
-        return preg_replace('#^https?://#i', '', rtrim($site, '/')) ?? $site;
+        if ($site === '') {
+            return '';
+        }
+        if (!preg_match('#^https?://#i', $site)) {
+            $site = 'http://' . $site;
+        }
+        $host = (string) parse_url($site, PHP_URL_HOST);
+        return $host !== '' ? $host : trim((string) preg_replace('#^https?://#i', '', rtrim($site, '/')));
     }
 
     public static function siteName(): string
@@ -380,6 +387,22 @@ class Seo
 
     public static function sitemapPart(string $type, int $page = 1): string
     {
+        return self::sitemapUrlset(self::sitemapItems($type, $page));
+    }
+
+    /** 站点不大时直接把首页、栏目、单页、文章输出成一个 urlset，避免根地址只看到 3 个子地图 */
+    public static function sitemapAll(): string
+    {
+        $urls = array_merge(
+            self::sitemapItems('categories'),
+            self::sitemapItems('pages'),
+            self::sitemapItems('articles', 1)
+        );
+        return self::sitemapUrlset($urls);
+    }
+
+    private static function sitemapItems(string $type, int $page = 1): array
+    {
         $cfg   = self::cfg();
         $size  = max(200, (int) $cfg['sitemap_size']);
         $urls  = [];
@@ -397,14 +420,18 @@ class Seo
             $rows = self::articles($size, ($page - 1) * $size);
             $withImg = ($cfg['sitemap_images'] ?? '1') === '1';
             foreach ($rows as $r) {
-                $item = [
+                $urls[] = [
                     'loc' => self::artUrl($r), 'last' => self::lastmod($r), 'pri' => '0.7', 'freq' => 'weekly',
                     'img' => $withImg ? self::imageOf($r) : '',
                 ];
-                $urls[] = $item;
             }
         }
 
+        return $urls;
+    }
+
+    private static function sitemapUrlset(array $urls): string
+    {
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n"
             . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
             . ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">' . "\n";
@@ -1092,12 +1119,31 @@ class Seo
             }
         }
 
-        /* ---------- 关键词自动内链 ---------- */
-        if (($cfg['kw_link'] ?? '1') === '1' && $tpl === 'article') {
-            $html = self::autoLink($html, max(1, (int) $cfg['kw_max']));
-        }
+        /* ---------- 关键词自动内链：交给主题数据钩子，只处理正文 ---------- */
+        // 旧版在这里对整个 $html 做替换，会把 <title>、面包屑、摘要、H1 一起加上链接。
+        // 现在由 hook/filter_theme_data.php 在渲染前只改 $row['content']。
 
         return $html;
+    }
+
+    /**
+     * 主题渲染前的数据过滤：只对文章正文做关键词内链。
+     * 主题可能把正文输出到 <title>、面包屑、摘要等位置，直接改整页 HTML 必然误伤。
+     */
+    public static function filterThemeData(array $data): array
+    {
+        $cfg = self::cfg();
+        $tpl = (string) ($data['__tpl'] ?? '');
+        if (($cfg['enabled'] ?? '1') !== '1' || ($cfg['kw_link'] ?? '1') !== '1' || $tpl !== 'article') {
+            return $data;
+        }
+        if (empty($data['row']) || !is_array($data['row']) || empty($data['row']['content'])) {
+            return $data;
+        }
+
+        $max = max(1, (int) ($cfg['kw_max'] ?? 3));
+        $data['row']['content'] = self::autoLink((string) $data['row']['content'], $max);
+        return $data;
     }
 
     public static function related(int $id, int $catId, int $num = 6): array
@@ -1118,7 +1164,7 @@ class Seo
         }
     }
 
-    /** 只在正文文本节点里替换关键词，且跳过 a / h1-h6 / script / style */
+    /** 只在正文文本节点里替换关键词，跳过链接、代码、标题和语义外壳 */
     public static function autoLink(string $html, int $max = 3): string
     {
         $kws = self::keywords();
@@ -1131,7 +1177,8 @@ class Seo
             return $html;
         }
 
-        $skip = 0;         // 在 a / script / style / h1-h6 里
+        $skipTags = 'a|script|style|h1|h2|h3|h4|h5|h6|code|pre|kbd|samp|textarea|button|select|option|header|nav|aside|footer|figcaption|time';
+        $skip = 0;         // 在 a / script / h1-h6 / code / header 等标签里
         $linked = [];      // 已用过的关键词
         $count = 0;
         $byKw = [];
@@ -1148,9 +1195,9 @@ class Seo
                 continue;
             }
             if ($p[0] === '<') {
-                if (preg_match('#^<(a|script|style|h1|h2|h3|h4|h5|h6)\b#i', $p) && !preg_match('#/\s*>$#', $p)) {
+                if (preg_match('#^<(' . $skipTags . ')\b#i', $p) && !preg_match('#/\s*>$#', $p)) {
                     $skip++;
-                } elseif (preg_match('#^</(a|script|style|h1|h2|h3|h4|h5|h6)\b#i', $p)) {
+                } elseif (preg_match('#^</(' . $skipTags . ')\b#i', $p)) {
                     $skip = max(0, $skip - 1);
                 }
                 continue;

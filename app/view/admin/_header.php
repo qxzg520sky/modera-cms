@@ -118,6 +118,32 @@ if ($navSoloPluginItems) {
 }
 $navGroups += $navSystemGroups;
 
+// 按当前 URL 做最长前缀匹配，自动高亮对应的菜单项。
+// 各控制器写死的 $active 只能保证 /admin/plugin 这种一级页；插件设置页、SEO 子页会高亮错。
+$currentPath = '/' . ltrim((string) request()->pathinfo(), '/');
+$currentPath = '/' . trim(preg_replace('#/#', '/', $currentPath) ?? $currentPath, '/');
+$bestKey     = '';
+$bestLen     = -1;
+foreach ($navGroups as $navMenuItems) {
+    foreach ($navMenuItems as $navMenuItem) {
+        $urlPath = (string) parse_url((string) $navMenuItem['url'], PHP_URL_PATH);
+        $urlPath = $urlPath === '' ? '/' : rtrim($urlPath, '/');
+        if ($urlPath === '') {
+            $urlPath = '/';
+        }
+        $hit = $urlPath === '/admin'
+            ? ($currentPath === '/admin' || $currentPath === '/admin/index')
+            : ($currentPath === $urlPath || strpos($currentPath, $urlPath . '/') === 0);
+        if ($hit && strlen($urlPath) > $bestLen) {
+            $bestLen = strlen($urlPath);
+            $bestKey = (string) $navMenuItem['key'];
+        }
+    }
+}
+if ($bestKey !== '') {
+    $active = $bestKey;
+}
+
 ?>
 <!DOCTYPE html>
 <html lang="zh-CN">

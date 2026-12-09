@@ -1,9 +1,11 @@
 <?php $pageTitle = $pageTitle ?? '推送与日志'; include __DIR__ . '/../../../app/view/admin/_header.php'; ?>
 <?php include __DIR__ . '/_style.php'; ?>
 <?php $tokenOk = trim((string) $cfg['baidu_token']) !== ''; ?>
+<?php $pushSite = \plugins\seo\service\Seo::host(); ?>
 
 <div class="seo-links">
   <span class="seo-chip">百度 token：<b><?= $tokenOk ? '已配置' : '未配置' ?></b></span>
+  <span class="seo-chip">推送站点：<b><?= e($pushSite) ?></b></span>
   <span class="seo-chip">今日已推送 <b><?= (int) $today ?></b> / <?= (int) $cfg['baidu_daily'] ?></span>
   <span class="seo-chip">历史成功推送 <b><?= (int) $pushed ?></b> 条</span>
   <span class="seo-chip">待推送 <b><?= count(\plugins\seo\service\Seo::pending(200)) ?></b> 条</span>
@@ -12,6 +14,8 @@
 <div class="card">
   <div class="card-head"><span>百度普通收录</span><span class="muted" style="font-weight:400;font-size:12px">主动推送，最快几分钟内被抓取</span></div>
   <div class="card-body">
+    <div class="seo-code" style="margin-bottom:8px">http://data.zz.baidu.com/urls?site=<?= e($pushSite) ?>&amp;token=<?= e((string) $cfg['baidu_token']) ?></div>
+    <div class="seo-hint" style="margin-bottom:14px">百度接口的 <b>site 只填域名</b>，不要带 <code>https://</code>；带协议会直接返回“推送失败”。插件已经自动去掉协议，后台只需要填域名或完整网址都行。</div>
     <?php if (!$tokenOk): ?>
       <div class="alert alert-warn" style="margin-bottom:14px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:10px 12px;border-radius:6px;font-size:13px">
         还没填百度推送 token，先到「SEO 设置 → 主动推送」里填。

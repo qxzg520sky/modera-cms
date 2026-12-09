@@ -20,7 +20,9 @@ class Front
         $p = max(1, (int) request()->get('p', 1));
         $t = in_array($t, ['articles', 'categories', 'pages'], true) ? $t : '';
 
-        $xml = $t === '' ? Seo::sitemapIndex() : Seo::sitemapPart($t, $p);
+        $xml = $t === ''
+            ? (Seo::sitemapChunks() <= 1 ? Seo::sitemapAll() : Seo::sitemapIndex())
+            : Seo::sitemapPart($t, $p);
         return response($xml, 200, [
             'Content-Type'  => 'application/xml; charset=utf-8',
             'Cache-Control' => 'public, max-age=3600',

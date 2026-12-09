@@ -228,10 +228,24 @@ class Index extends BaseController
         return redirect($url . $this->legacyQuery(), 301);
     }
 
-    /** 301 时把查询串（分页等）一起带过去 */
+    /** 301 时只保留分页等业务参数，剔除框架内部参数 s，避免 ?s=/category/build&s=... 反复叠加 */
     private function legacyQuery(): string
     {
-        $qs = (string) ($_SERVER['QUERY_STRING'] ?? '');
+        $query = [];
+        $raw   = (string) ($_SERVER['QUERY_STRING'] ?? '');
+        if ($raw !== '') {
+            parse_str($raw, $parsed);
+            if (is_array($parsed)) {
+                $query = $parsed;
+            }
+        }
+        unset($query['s'], $query['S']);
+        foreach ($query as $k => $v) {
+            if (str_starts_with((string) $k, 's/')) {
+                unset($query[$k]);
+            }
+        }
+        $qs = http_build_query($query, '', '&', PHP_QUERY_RFC3986);
         return $qs === '' ? '' : '?' . $qs;
     }
 

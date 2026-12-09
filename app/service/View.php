@@ -27,6 +27,17 @@ class View
         $theme = (string) ThemeManager::current();
         $dev   = device_type();
         $data['__device'] = $dev;
+        $data['__tpl']    = $tpl;
+
+        // 主题数据钩子：在渲染前给插件一次只改正文数据的机会（SEO 关键词内链只改 $row['content']）
+        if (function_exists('plugin_filter')) {
+            $data = plugin_filter('theme_data', $data);
+            if (!is_array($data)) {
+                $data = [];
+            }
+            $data['__device'] = $dev;
+            $data['__tpl']    = $tpl;
+        }
 
         $files = [];
         if ($dev === 'mobile' && setting('mobile_enable', '1') === '1') {
