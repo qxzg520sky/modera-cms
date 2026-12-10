@@ -552,8 +552,8 @@
       "description": "按「二三四五建站笔记」原站打造的双端独立博客/笔记主题：纸感米白与墨绿、衬线大标题、刊头编号与要目式侧栏。电脑版含通栏头条、本周读得多、精选双卡、文章列表与粘性侧栏；手机版含抽屉菜单、通栏头图、横滑分类、两列精选、分类索引与底部 Tabbar，两套模板不做缩放。1.2.0 新增后台可视化广告设置：首页广告、文章顶部/中间/底部广告四个位置，空值不占位，中间广告按正文段落中点自动插入；同时支持 head、body 开头、footer 三段代码注入。内置模板文件在线编辑，兼容 SEO、客服、AI 与会员插件。",
       "file": "themes/theme-webnotes.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-webnotes.zip",
-      "size": 984996,
-      "sha256": "f4a8552b7b6dce4466cd775d271b2e7afadea0606e6afd6da0157ac965e0123d"
+      "size": 1010882,
+      "sha256": "1d764f94aa97368952272e362fb50cd4d8f723e5cb77d527e191138fbaed393e"
     }
   ],
   "updated_at": "2026-12-10 17:23:31"
