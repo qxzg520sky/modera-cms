@@ -540,8 +540,8 @@
       "description": "按「西窗手记」参考站整站仿制：纸感米白与墨绿、衬线大字、刊头与编号要目。电脑版与手机版是两套完全独立的模板，不做自适应：电脑版含通栏头条、最新文章、分类索引、精选双卡与订阅暗带；手机版含抽屉菜单、通栏头图、横滑分类、两列精选、分类索引与底部 Tabbar。文章、分类、分页、归档全部接 Modera 数据库，自带 5 分类 67 篇演示文章。 1.0.1 起支持后台模板设置：Logo、站点名、页头广告、head/footer 注入、页脚说明，均可视化配置。",
       "file": "themes/theme-xichuang.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-xichuang.zip",
-      "size": 5722048,
-      "sha256": "ec73414fc77a5afc06e519b8cfbc964cfba0b3e1fd40d678d0b396570512bb3b"
+      "size": 5722045,
+      "sha256": "280b864adf7fbe7b1df8f64f2e48ab5cd71b8fcf77bbbbed9240a829a40c1303"
     }
   ],
   "updated_at": "2026-12-10"
