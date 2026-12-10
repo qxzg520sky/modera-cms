@@ -859,7 +859,7 @@ class Updater
         return is_array($json) ? $json : null;
     }
 
-    private function head(string $url, int $timeout = 20): array
+    private function head(string $url, int $timeout = 20, int $depth = 0): array
     {
         $ch = curl_init($url);
         $headers = [];
@@ -884,7 +884,29 @@ class Updater
         $ok   = curl_exec($ch);
         $err  = curl_error($ch);
         $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $location = (string) ($headers['location'] ?? '');
         curl_close($ch);
+
+        // Gitee 的 /raw/ 会先回 302，NOBODY 时 PHP 不跟随，拿到的是 302 外壳的 419 字节。
+        // 手动跟一次，才能拿到真实包大小。
+        if ($code >= 300 && $code < 400 && $location !== '' && $depth < 3) {
+            if (str_starts_with($location, '//')) {
+                $scheme = (string) (parse_url($url, PHP_URL_SCHEME) ?: 'https');
+                $location = $scheme . ':' . $location;
+            } elseif (str_starts_with($location, '/')) {
+                $scheme = (string) (parse_url($url, PHP_URL_SCHEME) ?: 'https');
+                $host   = (string) parse_url($url, PHP_URL_HOST);
+                $port   = parse_url($url, PHP_URL_PORT);
+                $location = $scheme . '://' . $host . ($port ? ':' . $port : '') . $location;
+            } elseif (!preg_match('#^https?://#i', $location)) {
+                $scheme = (string) (parse_url($url, PHP_URL_SCHEME) ?: 'https');
+                $host   = (string) parse_url($url, PHP_URL_HOST);
+                $port   = parse_url($url, PHP_URL_PORT);
+                $location = $scheme . '://' . $host . ($port ? ':' . $port : '') . '/' . ltrim($location, '/');
+            }
+            return $this->head($location, $timeout, $depth + 1);
+        }
+
         if (!$ok || $code < 200 || $code >= 400) {
             throw new RuntimeException('HTTP ' . $code . ($err !== '' ? ' · ' . $err : ''));
         }
