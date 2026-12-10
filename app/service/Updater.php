@@ -212,6 +212,20 @@ class Updater
             $head = ['error' => $e->getMessage()];
         }
 
+        // Gitee 的 raw HEAD 在某些 PHP-FPM 环境只拿到 302 外壳的 419 字节。
+        // 真实包大小不影响下载校验，这里借用另一个源的 HEAD 给页面显示一个准数。
+        if ((int) ($head['size'] ?? 0) < 1024) {
+            $other = $mirror === 'gitee' ? 'github' : 'gitee';
+            try {
+                $alt = $this->head($this->archiveUrl($other, (string) $s[$other], $branch), 10);
+                if ((int) ($alt['size'] ?? 0) >= 1024) {
+                    $head['size'] = (int) $alt['size'];
+                }
+            } catch (Throwable $e) {
+                // 大小只是展示，拿不到不影响更新
+            }
+        }
+
         $revision = $commit['sha'] ?? '';
         if ($revision === '') {
             $revision = trim((string) ($head['etag'] ?? ''), " \t\n\r\0\x0B\"");
