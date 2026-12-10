@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\controller\admin;
 
+use app\service\ThemeFiles;
 use app\service\ThemeManager;
 
 class Theme extends Base
@@ -16,6 +17,126 @@ class Theme extends Base
             'list'      => $list,
             'current'   => ThemeManager::current(),
         ]);
+    }
+
+    /** 模板自定义设置：字段来自 theme.json 的 config 数组 */
+    public function settings()
+    {
+        $name = trim((string) $this->request->get('name', ''));
+        if ($name === '') {
+            $name = ThemeManager::current();
+        }
+        $meta = ThemeManager::meta($name);
+        if (!$meta) {
+            return $this->back('/admin/theme', '模板不存在');
+        }
+        return $this->view('theme/settings', [
+            'active'    => 'theme-settings',
+            'pageTitle' => '模板设置 · ' . ($meta['title'] ?? $name),
+            'name'      => $name,
+            'meta'      => $meta,
+            'fields'    => ThemeManager::configFields($name),
+            'config'    => ThemeManager::config($name),
+        ]);
+    }
+
+    public function saveSettings()
+    {
+        $name = trim((string) $this->request->post('name', ''));
+        $input = (array) $this->request->post('config', []);
+        [$ok, $msg] = ThemeManager::saveConfig($name, $input);
+        return $this->back('/admin/theme/settings?name=' . rawurlencode($name), $ok ? $msg : '保存失败：' . $msg);
+    }
+
+    /** 模板文件列表 */
+    public function files()
+    {
+        $name = trim((string) $this->request->get('name', ''));
+        if ($name === '') {
+            $name = ThemeManager::current();
+        }
+        $meta = ThemeManager::meta($name);
+        if (!$meta) {
+            return $this->back('/admin/theme', '模板不存在');
+        }
+        $entries = [];
+        $error = '';
+        try {
+            $entries = ThemeFiles::listFlat($name);
+        } catch (\Throwable $e) {
+            $error = $e->getMessage();
+        }
+        return $this->view('theme/files', [
+            'active'    => 'theme-files',
+            'pageTitle' => '模板文件 · ' . ($meta['title'] ?? $name),
+            'name'      => $name,
+            'meta'      => $meta,
+            'entries'   => $entries,
+            'error'     => $error,
+        ]);
+    }
+
+    /** 在线编辑单个文件 */
+    public function file()
+    {
+        $name = trim((string) $this->request->get('name', ''));
+        $path = (string) $this->request->get('path', '');
+        if ($name === '' || $path === '') {
+            return $this->back('/admin/theme/files?name=' . rawurlencode($name), '缺少模板名或文件路径');
+        }
+        $meta = ThemeManager::meta($name);
+        if (!$meta) {
+            return $this->back('/admin/theme', '模板不存在');
+        }
+        try {
+            $file = ThemeFiles::read($name, $path);
+        } catch (\Throwable $e) {
+            return $this->back('/admin/theme/files?name=' . rawurlencode($name), $e->getMessage());
+        }
+        return $this->view('theme/file', [
+            'active'    => 'theme-files',
+            'pageTitle' => '编辑 · ' . $file['path'],
+            'name'      => $name,
+            'meta'      => $meta,
+            'editFile'  => $file,
+        ]);
+    }
+
+    public function saveFile()
+    {
+        $name = trim((string) $this->request->post('name', ''));
+        $path = (string) $this->request->post('path', '');
+        $content = (string) $this->request->post('content', '');
+        try {
+            ThemeFiles::save($name, $path, $content);
+        } catch (\Throwable $e) {
+            return $this->back('/admin/theme/file?name=' . rawurlencode($name) . '&path=' . rawurlencode($path), '保存失败：' . $e->getMessage());
+        }
+        return $this->back('/admin/theme/file?name=' . rawurlencode($name) . '&path=' . rawurlencode($path), '已保存：' . $path);
+    }
+
+    public function createFile()
+    {
+        $name = trim((string) $this->request->post('name', ''));
+        $path = (string) $this->request->post('path', '');
+        try {
+            ThemeFiles::create($name, $path, '');
+        } catch (\Throwable $e) {
+            return $this->back('/admin/theme/files?name=' . rawurlencode($name), '新建失败：' . $e->getMessage());
+        }
+        return $this->back('/admin/theme/file?name=' . rawurlencode($name) . '&path=' . rawurlencode($path), '已新建：' . $path);
+    }
+
+    public function deleteFile()
+    {
+        $name = trim((string) $this->request->post('name', ''));
+        $path = (string) $this->request->post('path', '');
+        try {
+            ThemeFiles::delete($name, $path);
+        } catch (\Throwable $e) {
+            return $this->back('/admin/theme/files?name=' . rawurlencode($name), '删除失败：' . $e->getMessage());
+        }
+        return $this->back('/admin/theme/files?name=' . rawurlencode($name), '已删除：' . $path);
     }
 
     public function enable()
@@ -34,3 +155,4 @@ class Theme extends Base
         return $this->back('/admin/theme', $ok ? $msg : '卸载失败：' . $msg);
     }
 }
+

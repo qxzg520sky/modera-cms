@@ -3,6 +3,17 @@
 <?php $tokenOk = trim((string) $cfg['baidu_token']) !== ''; ?>
 <?php $pushSite = \plugins\seo\service\Seo::host(); ?>
 <?php $remain = $remain ?? null; ?>
+<?php
+$quotaOut = ($remain !== null && (int) $remain <= 0);
+$quotaLog = false;
+foreach ((array) $logs as $l) {
+    if (($l['engine'] ?? '') === 'baidu' && (int) ($l['status'] ?? 1) === 0
+        && substr((string) ($l['created_at'] ?? ''), 0, 10) === date('Y-m-d')
+        && (stripos((string) $l['message'], 'over quota') !== false || strpos((string) $l['message'], '配额') !== false)) {
+        $quotaLog = true;
+    }
+}
+?>
 
 <div class="seo-links">
   <span class="seo-chip">百度 token：<b><?= $tokenOk ? '已配置' : '未配置' ?></b></span>
@@ -13,11 +24,18 @@
   <span class="seo-chip">待推送 <b><?= count(\plugins\seo\service\Seo::pending(200)) ?></b> 条</span>
 </div>
 
+<?php if ($quotaOut || $quotaLog): ?>
+  <div class="alert alert-warn" style="margin-bottom:16px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:11px 14px;border-radius:6px;font-size:13px;line-height:1.8">
+    <b>今天百度配额已经用完，不是你配错了。</b><br>
+    日志里的 <code>over quota</code> 是百度返回的“今日推送额度已满”。token 和 site 都是对的，今天再点多少次都会返回同一句；明天 0 点后额度重置，再推就行。IndexNow 不受这个限制，可以继续推 Bing / Yandex。
+  </div>
+<?php endif; ?>
+
 <div class="card">
   <div class="card-head"><span>百度普通收录</span><span class="muted" style="font-weight:400;font-size:12px">主动推送，最快几分钟内被抓取</span></div>
   <div class="card-body">
     <div class="seo-code" style="margin-bottom:8px">http://data.zz.baidu.com/urls?site=<?= e($pushSite) ?>&amp;token=<?= e((string) $cfg['baidu_token']) ?></div>
-    <div class="seo-hint" style="margin-bottom:14px">百度接口的 <b>site 只填域名</b>，不要带 <code>https://</code>；带协议会直接返回“推送失败”。插件已经自动去掉协议，后台只需要填域名或完整网址都行。</div>
+    <div class="seo-hint" style="margin-bottom:14px">百度接口的 <b>site 只填域名</b>，不要带 <code>https://</code>；带协议会直接返回“推送失败”。插件已经自动去掉协议，后台只需要填域名或完整网址都行。<br>如果返回 <code>over quota</code>，是当天免费配额用完，不是配置错误，明天自动恢复。</div>
     <?php if (!$tokenOk): ?>
       <div class="alert alert-warn" style="margin-bottom:14px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;padding:10px 12px;border-radius:6px;font-size:13px">
         还没填百度推送 token，先到「SEO 设置 → 主动推送」里填。

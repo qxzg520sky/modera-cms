@@ -41,6 +41,13 @@ Route::group('admin', function () {
 
     // 模板
     Route::get('theme', 'admin.Theme/index');
+    Route::get('theme/settings', 'admin.Theme/settings');
+    Route::post('theme/settings/save', 'admin.Theme/saveSettings');
+    Route::get('theme/files', 'admin.Theme/files');
+    Route::get('theme/file', 'admin.Theme/file');
+    Route::post('theme/file/save', 'admin.Theme/saveFile');
+    Route::post('theme/file/create', 'admin.Theme/createFile');
+    Route::post('theme/file/delete', 'admin.Theme/deleteFile');
     Route::post('theme/enable', 'admin.Theme/enable');
     Route::post('theme/uninstall', 'admin.Theme/uninstall');
 

@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.1.4",
+  "version": "1.2.0",
   "release": "2026-12-10",
-  "notes": "1.1.4：补齐主题契约，老主题不受影响。首页控制器新增 homeArticles / sticky / page / size / total / pagerBase 变量，支持主题做首页分页、置顶区和热门区；articles 仍保持原来的最近 6 条，老主题首页不变。文章页新增 relRows 同栏目相关阅读（最多 3 篇，不足用最新文章补齐），并把 comments 交给模板渲染，模板有评论区钩子时放在正文栏内，不会跑到页脚外；老主题不输出时仍按原逻辑兜底注入。",
+  "notes": "1.2.0：新增 Typecho 风格的「每个模板独立设置」和「后台模板文件在线编辑」。模板在 theme.json 的 config 数组声明字段，后台自动生成表单并保存到 tp_setting（theme_config_模板名），模板用 theme_setting() 读取；支持 text/textarea/code/image/select/switch/number/color，图片字段带后台上传。后台外观菜单新增「模板设置」「模板文件」，文件管理只允许操作当前 themes/模板名/ 下的文本文件，禁止目录穿越，保存 PHP 自动 php -l，语法错误会还原。同时把文章相关阅读从 3 篇改为 4 篇（桌面 2 列正好两行），SEO 百度推送把 over quota 翻译成「今日配额用完」，并在推送页给出醒目提示。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",

@@ -23,7 +23,10 @@
           <?php endif; ?>
           <div style="display:flex;align-items:center;justify-content:space-between">
             <strong><?= e($t['title']) ?></strong>
-            <?php if ($t['name'] === $current): ?><span class="badge badge-ok">当前使用</span><?php endif; ?>
+            <span style="display:inline-flex;gap:6px;align-items:center">
+              <?php if (count(\app\service\ThemeManager::configFields($t['name']))): ?><span class="badge" style="background:#ecfdf5;color:#047857;border:1px solid #a7f3d0">可配置</span><?php endif; ?>
+              <?php if ($t['name'] === $current): ?><span class="badge badge-ok">当前使用</span><?php endif; ?>
+            </span>
           </div>
           <div class="muted" style="font-size:12px;margin:6px 0">目录：themes/<?= e($t['name']) ?> · v<?= e($t['version']) ?> <?= $t['author'] ? '· ' . e($t['author']) : '' ?></div>
           <div style="min-height:42px;color:#4b5563;font-size:13px"><?= e($t['description']) ?></div>
@@ -46,6 +49,8 @@
                 <button class="btn btn-sm" type="submit" style="color:#b42318;border-color:#f0c9c4">卸载</button>
               </form>
             <?php endif; ?>
+            <a class="btn btn-sm" href="/admin/theme/settings?name=<?= e($t['name']) ?>">模板设置</a>
+            <a class="btn btn-sm" href="/admin/theme/files?name=<?= e($t['name']) ?>">文件管理</a>
           </div>
         </div>
       <?php endforeach; ?>
@@ -57,6 +62,8 @@
   <div class="card-head"><span>模板开发约定</span></div>
   <div class="card-body" style="font-size:13px;color:#374151;line-height:1.9">
     <div>模板目录：<code>themes/{主题名}/</code>，其中 <code>theme.json</code> 描述名称、版本、作者、说明。</div>
+    <div>模板设置：在 <code>theme.json</code> 里加 <code>config</code> 数组声明字段，后台「模板设置」会自动生成表单；模板里用 <code>theme_setting('字段名', '默认值')</code> 读取。支持 text / textarea / code / image / select / switch / number / color。</div>
+    <div>文件管理：后台「模板文件」可以在线浏览、编辑、新建、删除模板内的 php / css / js / json 等文本文件，保存 PHP 时自动语法检查，不通过会还原。</div>
     <div>默认模板文件：<code>index.php</code>（首页）、<code>list.php</code>（栏目列表）、<code>article.php</code>（文章详情）、<code>page.php</code>（单页）、<code>layout.php</code>（公共头尾，可选）。</div>
     <div>模板为原生 PHP，可直接使用 <code>e()</code> 输出、<code>setting()</code> 读取配置，无需任何模板标签学习成本。</div>
     <div>手机模板：在 <code>themes/{主题名}/mobile/</code> 下写同名文件（index/list/article/page/_top/_bottom + style.css），系统按手机 UA 自动切换；没写的文件会自动回落 PC 模板。PC 上预览 <code>?mobile=1</code>，回电脑版 <code>?mobile=0</code>。</div>

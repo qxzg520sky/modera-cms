@@ -17,6 +17,50 @@ if (!function_exists('setting')) {
     }
 }
 
+if (!function_exists('theme_setting')) {
+    /**
+     * 读取当前模板的自定义设置。
+     * 模板在 theme.json 的 config 数组里声明字段，后台保存后这里按字段名读取。
+     */
+    function theme_setting(string $key, $default = null)
+    {
+        $theme = \app\service\ThemeManager::current();
+        static $cache = [];
+        if (!array_key_exists($theme, $cache)) {
+            $raw = (string) \app\model\Setting::getValue('theme_config_' . $theme, '');
+            $vals = $raw !== '' ? (json_decode($raw, true) ?: []) : [];
+            $metaFile = root_path() . 'themes/' . $theme . '/theme.json';
+            $meta = is_file($metaFile) ? (json_decode((string) file_get_contents($metaFile), true) ?: []) : [];
+            foreach ((array) ($meta['config'] ?? []) as $field) {
+                $name = (string) ($field['name'] ?? '');
+                if ($name !== '' && !array_key_exists($name, $vals)) {
+                    $vals[$name] = $field['default'] ?? '';
+                }
+            }
+            $cache[$theme] = $vals;
+        }
+        return array_key_exists($key, $cache[$theme]) ? $cache[$theme][$key] : $default;
+    }
+}
+
+if (!function_exists('theme_config_all')) {
+    /** 当前模板的全部自定义设置 */
+    function theme_config_all(): array
+    {
+        $keys = [];
+        $theme = \app\service\ThemeManager::current();
+        $metaFile = root_path() . 'themes/' . $theme . '/theme.json';
+        $meta = is_file($metaFile) ? (json_decode((string) file_get_contents($metaFile), true) ?: []) : [];
+        foreach ((array) ($meta['config'] ?? []) as $field) {
+            $name = (string) ($field['name'] ?? '');
+            if ($name !== '') {
+                $keys[$name] = theme_setting($name, $field['default'] ?? '');
+            }
+        }
+        return $keys;
+    }
+}
+
 if (!function_exists('asset_public_url')) {
     /** public 资源地址：兼容「项目根目录」与「public 为站点根」两种部署 */
     function asset_public_url(string $path): string

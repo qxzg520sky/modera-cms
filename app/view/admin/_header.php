@@ -73,6 +73,8 @@ $navBaseGroups = [
     ],
     '外观' => [
         ['key' => 'theme', 'title' => '模板主题', 'url' => '/admin/theme', 'ico' => '🎨'],
+        ['key' => 'theme-settings', 'title' => '模板设置', 'url' => '/admin/theme/settings', 'ico' => '⚙️'],
+        ['key' => 'theme-files', 'title' => '模板文件', 'url' => '/admin/theme/files', 'ico' => '📝'],
     ],
     '扩展' => [
         ['key' => 'module', 'title' => '模块中心', 'url' => '/admin/module', 'ico' => '📦'],

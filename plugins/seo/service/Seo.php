@@ -690,7 +690,7 @@ class Seo
 
             // 失败：百度常见返回 {"error":400,"message":"over quota"}
             $err = (string) ($json['message'] ?? '推送失败');
-            $msgParts[] = '本批 ' . count($batch) . ' 条失败：' . $err;
+            $msgParts[] = '本批 ' . count($batch) . ' 条失败：' . self::friendlyPushError($err);
             // 失败只记一条，避免一次额度不足刷几十条失败日志
             $attempted = array_merge($attempted, array_slice($batch, 0, 1));
             $failed   += count($batch);
@@ -718,6 +718,25 @@ class Seo
             'failed'  => $failed,
             'remain'  => $remain,
         ];
+    }
+
+    /** 把百度返回的英文错误翻译成后台能看懂的提示 */
+    public static function friendlyPushError(string $err): string
+    {
+        $low = strtolower($err);
+        if (strpos($low, 'over quota') !== false || strpos($low, 'quota') !== false) {
+            return '百度今日推送配额已用完（接口原文 over quota），不是 token / site 配错；明天 0 点后自动恢复，今天再点也会失败';
+        }
+        if (strpos($low, 'site') !== false && strpos($low, 'error') !== false) {
+            return '百度认为站点不匹配：site 只填域名（如 www.webfixer.cn），不要带 https:// 或路径；token 要和这个域名对应';
+        }
+        if (strpos($low, 'token') !== false && (strpos($low, 'invalid') !== false || strpos($low, 'error') !== false)) {
+            return '百度 token 无效：到百度搜索资源平台重新复制推送 token';
+        }
+        if (strpos($low, 'empty') !== false) {
+            return '提交内容为空：没有可推送的 URL';
+        }
+        return $err;
     }
 
     /** 百度今日剩余额度：只信当天缓存，过期就当未知 */

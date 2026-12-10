@@ -188,24 +188,24 @@ class Index extends BaseController
         $prev = $prev ? $this->langify([$prev], ['title'])[0] : null;
         $next = $next ? $this->langify([$next], ['title'])[0] : null;
 
-        // 相关阅读：优先同栏目，最多 3 篇；栏目文章不足时用最新文章补齐
+        // 相关阅读：优先同栏目，最多 4 篇（桌面端 2 列正好两行）；栏目文章不足时用最新文章补齐
         $relRows = [];
         if ((int) ($row['category_id'] ?? 0) > 0) {
             $relRows = Db::name('article')->where('status', 1)
                 ->where('category_id', (int) $row['category_id'])
                 ->where('id', '<>', $id)
-                ->order('is_top desc, id desc')->limit(3)->select()->toArray();
+                ->order('is_top desc, id desc')->limit(4)->select()->toArray();
         }
-        if (count($relRows) < 3) {
+        if (count($relRows) < 4) {
             $more = Db::name('article')->where('status', 1)
                 ->where('id', '<>', $id)
-                ->order('id desc')->limit(3)->select()->toArray();
+                ->order('id desc')->limit(4)->select()->toArray();
             $have = array_column($relRows, 'id');
             foreach ($more as $mRow) {
                 if (!in_array($mRow['id'], $have, true)) {
                     $relRows[] = $mRow;
                 }
-                if (count($relRows) >= 3) {
+                if (count($relRows) >= 4) {
                     break;
                 }
             }

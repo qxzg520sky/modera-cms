@@ -66,6 +66,88 @@ class ThemeManager
         return true;
     }
 
+    /** 读取主题元数据 */
+    public static function meta(string $name): array
+    {
+        if (!preg_match('/^[A-Za-z0-9_\-]{2,40}$/', $name)) {
+            return [];
+        }
+        $file = root_path() . 'themes/' . $name . '/theme.json';
+        if (!is_file($file)) {
+            return [];
+        }
+        return json_decode((string) file_get_contents($file), true) ?: [];
+    }
+
+    /** 主题声明了哪些自定义设置字段 */
+    public static function configFields(string $name): array
+    {
+        $meta = self::meta($name);
+        $fields = [];
+        foreach ((array) ($meta['config'] ?? []) as $field) {
+            if (!is_array($field)) {
+                continue;
+            }
+            $key = (string) ($field['name'] ?? '');
+            if ($key === '' || !preg_match('/^[A-Za-z0-9_\-]{1,40}$/', $key)) {
+                continue;
+            }
+            $field['type'] = (string) ($field['type'] ?? 'text');
+            $field['label'] = (string) ($field['label'] ?? $key);
+            $fields[$key] = $field;
+        }
+        return $fields;
+    }
+
+    /** 读取主题设置（带默认值） */
+    public static function config(string $name): array
+    {
+        $fields = self::configFields($name);
+        $raw = (string) \app\model\Setting::getValue('theme_config_' . $name, '');
+        $saved = $raw !== '' ? (json_decode($raw, true) ?: []) : [];
+        $values = [];
+        foreach ($fields as $key => $field) {
+            $values[$key] = array_key_exists($key, $saved) ? $saved[$key] : ($field['default'] ?? '');
+        }
+        return $values;
+    }
+
+    /** 保存主题设置：只接收 theme.json 里声明过的字段 */
+    public static function saveConfig(string $name, array $input): array
+    {
+        $fields = self::configFields($name);
+        if (!$fields) {
+            return [false, '这个模板没有声明可配置字段'];
+        }
+        $values = [];
+        foreach ($fields as $key => $field) {
+            $type = (string) ($field['type'] ?? 'text');
+            $value = $input[$key] ?? ($field['default'] ?? '');
+            if (is_array($value)) {
+                $value = '';
+            }
+            if ($type === 'switch') {
+                $value = ($value === '1' || $value === 'on' || $value === true) ? '1' : '0';
+            } elseif ($type === 'number') {
+                $value = is_numeric($value) ? (string) $value : (string) ($field['default'] ?? '0');
+            } elseif ($type === 'select') {
+                $opts = (array) ($field['options'] ?? []);
+                $value = array_key_exists((string) $value, $opts) ? (string) $value : (string) ($field['default'] ?? '');
+            } else {
+                $value = (string) $value;
+                // 纯文本配置去掉首尾空白；代码/HTML 类保留原样，方便注入整段脚本
+                if (in_array($type, ['text', 'url', 'image', 'color'], true)) {
+                    $value = trim($value);
+                }
+            }
+            $values[$key] = $value;
+        }
+        \app\model\Setting::saveMany([
+            'theme_config_' . $name => json_encode($values, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+        ]);
+        return [true, '模板设置已保存'];
+    }
+
     /**
      * 卸载主题：删除 themes/{name} 目录并清理 tp_theme 记录。
      * 内置主题与当前启用主题不允许卸载。
