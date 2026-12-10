@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "release": "2026-12-10",
-  "notes": "1.2.0：新增 Typecho 风格的「每个模板独立设置」和「后台模板文件在线编辑」。模板在 theme.json 的 config 数组声明字段，后台自动生成表单并保存到 tp_setting（theme_config_模板名），模板用 theme_setting() 读取；支持 text/textarea/code/image/select/switch/number/color，图片字段带后台上传。后台外观菜单新增「模板设置」「模板文件」，文件管理只允许操作当前 themes/模板名/ 下的文本文件，禁止目录穿越，保存 PHP 自动 php -l，语法错误会还原。同时把文章相关阅读从 3 篇改为 4 篇（桌面 2 列正好两行），SEO 百度推送把 over quota 翻译成「今日配额用完」，并在推送页给出醒目提示。",
+  "notes": "1.2.1：在线更新默认走 Gitee，GitHub raw 在国内服务器下载大文件容易 30 秒断流；主更新源下载失败会自动切另一个源，两个都失败才报错。更新页会显示当前实际使用的源。\n\n1.2.0：新增 Typecho 风格的「每个模板独立设置」和「后台模板文件在线编辑」；模板用 theme.json 的 config 声明字段，theme_setting() 读取；文件管理只动 themes/模板名，保存 PHP 自动 php -l；相关阅读 3 改 4；SEO 百度 over quota 给出中文解释。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",

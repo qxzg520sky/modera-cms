@@ -88,7 +88,7 @@ class Updater
         $meta = $this->meta();
         $repo = (array) ($meta['repo'] ?? []);
         $default = [
-            'mirror'  => 'github',
+            'mirror'  => 'gitee',
             'branch'  => (string) ($repo['branch'] ?? 'main'),
             'github'  => (string) ($repo['github'] ?? 'qxzg520sky/modera-cms'),
             'gitee'   => (string) ($repo['gitee'] ?? '51iqx/modera-cms'),
@@ -108,7 +108,7 @@ class Updater
     {
         $mirror = strtolower((string) ($s['mirror'] ?? 'github'));
         if (!in_array($mirror, ['github', 'gitee'], true)) {
-            $mirror = 'github';
+            $mirror = 'gitee';
         }
         $branch = trim((string) ($s['branch'] ?? 'main'));
         if ($branch === '' || !preg_match('/^[A-Za-z0-9._\/-]{1,80}$/', $branch) || str_contains($branch, '..')) {
@@ -304,20 +304,10 @@ class Updater
         $result  = [];
 
         try {
-            $remote = $this->remote($s);
-            if (!empty($remote['error']) && (int) $remote['archive_status'] === 0) {
-                throw new RuntimeException('无法访问更新源：' . $remote['error']);
-            }
-            if ((int) $remote['archive_status'] !== 200) {
-                throw new RuntimeException('更新源返回 HTTP ' . (int) $remote['archive_status']);
-            }
-
-            $log[] = '更新源：' . $s['mirror'] . ' / ' . $s[$s['mirror']] . ' / ' . $s['branch'];
+            $remote = $this->downloadPackage($s, $zipFile, $log);
             if (!$dryRun) {
                 $this->guardDowngrade($remote);
             }
-            $this->download($remote['archive_url'], $zipFile, 120 * 1024 * 1024);
-            $log[] = '源码包下载完成：' . $this->humanSize((int) filesize($zipFile));
 
             $this->extract($zipFile, $stage, $log);
             $source = $this->detectSourceRoot($stage);
@@ -746,7 +736,54 @@ class Updater
         return '';
     }
 
-    private function download(string $url, string $target, int $maxBytes): void
+    /**
+     * 主源下载失败时自动切另一个源
+     * GitHub raw 在国内服务器经常 30 秒后断流，Gitee 通常正常。
+     */
+    private function downloadPackage(array &$s, string $zipFile, array &$log): array
+    {
+        $primary = $s['mirror'];
+        $mirrors = [$primary, $primary === 'gitee' ? 'github' : 'gitee'];
+        $last = null;
+
+        foreach ($mirrors as $i => $mirror) {
+            $try = $s;
+            $try['mirror'] = $mirror;
+            try {
+                $remote = $this->remote($try);
+                if (!empty($remote['error']) && (int) $remote['archive_status'] === 0) {
+                    throw new RuntimeException('无法访问更新源：' . $remote['error']);
+                }
+                if ((int) $remote['archive_status'] !== 200) {
+                    throw new RuntimeException('更新源返回 HTTP ' . (int) $remote['archive_status']);
+                }
+
+                $log[] = '更新源：' . $mirror . ' / ' . $try[$mirror] . ' / ' . $try['branch'];
+                $this->download(
+                    (string) $remote['archive_url'],
+                    $zipFile,
+                    120 * 1024 * 1024,
+                    $mirror === 'github' ? 90 : 300
+                );
+                if ($i > 0) {
+                    $log[] = '主源下载失败，已自动切换到 ' . strtoupper($mirror);
+                }
+                $log[] = '源码包下载完成：' . $this->humanSize((int) filesize($zipFile));
+                $s = $try;
+                return $remote;
+            } catch (Throwable $e) {
+                $last = $e;
+                @unlink($zipFile);
+                if ($i === 0) {
+                    $log[] = '更新源 ' . strtoupper($mirror) . ' 下载失败：' . $e->getMessage() . '，尝试备用源';
+                }
+            }
+        }
+
+        throw new RuntimeException('GitHub 与 Gitee 两个更新源都下载失败：' . ($last ? $last->getMessage() : '未知错误'));
+    }
+
+    private function download(string $url, string $target, int $maxBytes, int $timeout = 300): void
     {
         $fp = fopen($target, 'wb');
         if (!$fp) {
@@ -759,7 +796,7 @@ class Updater
             CURLOPT_FOLLOWLOCATION => true,
             CURLOPT_MAXREDIRS      => 5,
             CURLOPT_CONNECTTIMEOUT => 15,
-            CURLOPT_TIMEOUT        => 300,
+            CURLOPT_TIMEOUT        => $timeout,
             CURLOPT_USERAGENT      => 'Modera-CMS-Updater/1.0',
             CURLOPT_SSL_VERIFYPEER => $this->caFile !== '',
             CURLOPT_SSL_VERIFYHOST => 2,

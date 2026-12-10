@@ -49,13 +49,13 @@ $backup = (string) ($cur['backup'] ?? '');
 <div class="card">
   <div class="card-head">
     <span>更新源</span>
-    <span class="muted" style="font-weight:400;font-size:12px">GitHub 与 Gitee 二选一，自动走 HTTPS</span>
+    <span class="muted" style="font-weight:400;font-size:12px">默认 Gitee；主源下载失败会自动切另一个源</span>
   </div>
   <div class="card-body">
     <form method="post" action="/admin/update/check">
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
         <label style="display:flex;gap:8px;align-items:center;border:1px solid #dbe2ea;border-radius:9px;padding:10px 14px;background:#fff;cursor:pointer">
-          <input type="radio" name="mirror" value="github" <?= ($s['mirror'] ?? 'github') === 'github' ? 'checked' : '' ?>>
+          <input type="radio" name="mirror" value="github" <?= ($s['mirror'] ?? 'gitee') === 'github' ? 'checked' : '' ?>>
           <span><b>GitHub</b><br><span class="muted" style="font-size:12px"><?= e($s['github'] ?? '') ?></span></span>
         </label>
         <label style="display:flex;gap:8px;align-items:center;border:1px solid #dbe2ea;border-radius:9px;padding:10px 14px;background:#fff;cursor:pointer">

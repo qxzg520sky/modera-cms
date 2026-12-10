@@ -68,9 +68,9 @@ class Update extends Base
 
     private function options(): array
     {
-        $mirror = strtolower((string) $this->request->post('mirror', 'github'));
+        $mirror = strtolower((string) $this->request->post('mirror', 'gitee'));
         if (!in_array($mirror, ['github', 'gitee'], true)) {
-            $mirror = 'github';
+            $mirror = 'gitee';
         }
         return [
             'mirror' => $mirror,
