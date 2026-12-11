@@ -57,7 +57,19 @@ class RssService
         $catNames = [];
         if ($rows) {
             $ids = array_map(static fn ($r) => (int) $r['id'], $rows);
-            $catIds = Db::name('article_category')->whereIn('article_id', $ids)->column('category_id');
+            $catIds = [];
+            $rel = [];
+            try {
+                $catIds = Db::name('article_category')->whereIn('article_id', $ids)->column('category_id');
+                $rel = [];
+                foreach (Db::name('article_category')->whereIn('article_id', $ids)->select()->toArray() as $item) {
+                    $rel[(int) $item['article_id']][] = (int) $item['category_id'];
+                }
+            } catch (\Throwable $e) {
+                // 老站 / 开发库还没建多栏目透视表时，退回只输出主栏目，别让 RSS 直接 500
+                $catIds = [];
+                $rel = [];
+            }
             $primary = Db::name('article')->whereIn('id', $ids)->column('category_id');
             $allIds = array_values(array_unique(array_filter(array_merge(
                 array_map('intval', $primary),
@@ -67,10 +79,6 @@ class RssService
                 foreach (Db::name('category')->whereIn('id', $allIds)->select()->toArray() as $cat) {
                     $catNames[(int) $cat['id']] = (string) $cat['name'];
                 }
-            }
-            $rel = [];
-            foreach (Db::name('article_category')->whereIn('article_id', $ids)->select()->toArray() as $item) {
-                $rel[(int) $item['article_id']][] = (int) $item['category_id'];
             }
         }
 
@@ -148,13 +156,21 @@ class RssService
     }
 
     /**
+     * 页脚小链接。模板可以直接调用，也可通过全局函数 rss_footer_link()。
+     */
+    public static function footerLink(): string
+    {
+        return self::footerHtml(self::feedUrl(), (string) setting('site_name', 'Modera CMS'));
+    }
+
+    /**
      * 给任意前台 HTML 注入 RSS 发现链接和页脚小链接。
      * 这是系统级渲染增强，不是插件：主题不用改文件，所有现有和以后新增的模板都会生效。
      * 已经注入过则原样返回，避免重复调用时出现两个入口。
      */
     public static function inject(string $html): string
     {
-        if ($html === '' || stripos($html, 'modera-rss-foot') !== false) {
+        if ($html === '') {
             return $html;
         }
         $site = (string) setting('site_name', 'Modera CMS');
@@ -173,8 +189,13 @@ class RssService
             }
         }
 
+        // 模板已经显式调用 rss_footer_link()，页脚入口不再重复注入
+        if (stripos($html, 'modera-rss-foot') !== false) {
+            return $html;
+        }
+
         // 放进最后一个 </footer> 里，跟着模板自己的页脚背景走，不悬浮、不抢眼
-        $block = self::footerHtml($url, $site);
+        $block = self::footerLink();
         $pos   = strripos($html, '</footer>');
         if ($pos !== false) {
             return substr_replace($html, $block, $pos, 0);

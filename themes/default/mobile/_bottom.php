@@ -9,6 +9,7 @@
     <div class="mfoot-line"><a href="https://beian.miit.gov.cn" target="_blank" rel="nofollow"><?= e(setting('site_icp', '')) ?></a></div>
   <?php endif; ?>
   <div class="mfoot-switch"><a href="<?= e(lang_path('/')) ?>?mobile=0"><?= e(lang('电脑版')) ?></a></div>
+<?= rss_footer_link() ?>
 </footer>
 
 <?php if (setting('site_phone', '')): ?>

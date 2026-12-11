@@ -17,6 +17,18 @@ if (!function_exists('setting')) {
     }
 }
 
+if (!function_exists('rss_footer_link')) {
+    /**
+     * 页脚 RSS 小链接。模板在 </footer> 前调用：
+     * <?= rss_footer_link() ?>
+     * 以后新开发模板也按这一行加，系统级兜底仍会覆盖没加的主题。
+     */
+    function rss_footer_link(): string
+    {
+        return \app\service\RssService::footerLink();
+    }
+}
+
 if (!function_exists('theme_setting')) {
     /**
      * 读取当前模板的自定义设置。

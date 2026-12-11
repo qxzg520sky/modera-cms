@@ -35,6 +35,7 @@
     <p><a href="https://beian.miit.gov.cn/" target="_blank" rel="nofollow noopener">粤ICP备2024000017号</a><span>·</span><a href="<?= sq_e(sq_url('/p/about')) ?>"><?= sq_t('品牌方法论', 'Method') ?></a><span>·</span><a href="<?= sq_e(sq_url('/p/contact')) ?>"><?= sq_t('隐私说明', 'Privacy') ?></a></p>
   </div>
   <span class="sq-footer-mark" aria-hidden="true">SHIQI</span>
+<?= rss_footer_link() ?>
 </footer>
 
 <a class="sq-totop" href="#top" aria-label="<?= sq_t('回到顶部', 'Back to top') ?>">↑</a>

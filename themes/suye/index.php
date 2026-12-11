@@ -204,7 +204,8 @@ $seoDesc = '素野 SUYE｜天然材料的家居生活选物：香氛、手作器
   <div class="foot__bar"><span>© 2019–2026 <?= e($cfg['brand_en']) ?> <?= e($cfg['brand']) ?> · <?= e($cfg['addr']) ?></span>
     <span class="pay"><span>微信支付</span><span>支付宝</span><span>银联</span><span>顺丰</span></span>
   </div>
-</div></footer>
+</div><?= rss_footer_link() ?>
+</footer>
 
 <script src="/theme/assets/js/suye.js"></script>
 </body>

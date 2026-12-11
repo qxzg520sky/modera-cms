@@ -11,6 +11,7 @@
       <div class="ftr-line"><a href="https://beian.miit.gov.cn" target="_blank" rel="nofollow"><?= e(setting('site_icp', '')) ?></a></div>
     </div>
   </div>
+<?= rss_footer_link() ?>
 </footer>
 <?= plugin_hook('front_footer') ?>
 <?php if (!empty(multilang_config()['langs'])): ?>

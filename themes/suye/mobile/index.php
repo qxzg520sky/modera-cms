@@ -143,6 +143,7 @@ $seoDesc = '素野 SUYE｜天然材料的家居生活选物：香氛、手作器
     <a href="mailto:<?= e($cfg['mail']) ?>"><?= e($cfg['mail']) ?></a><a href="tel:<?= e($cfg['phone']) ?>"><?= e($cfg['phone']) ?></a>
   </div>
   <div class="mfoot__bar">© 2019–2026 <?= e($cfg['brand_en']) ?> <?= e($cfg['brand']) ?> · <?= e($cfg['addr']) ?></div>
+<?= rss_footer_link() ?>
 </footer>
 
 <nav class="mtab">
