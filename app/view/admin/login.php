@@ -11,10 +11,14 @@
   <div class="login-box">
     <h1><?= e($siteName) ?></h1>
     <p class="sub">企业管理系统 · 后台登录</p>
+    <?php if (!empty($notice)): ?>
+      <div class="alert alert-err"><?= e($notice) ?></div>
+    <?php endif; ?>
     <?php if (!empty($error)): ?>
       <div class="alert alert-err"><?= e($error) ?></div>
     <?php endif; ?>
     <form method="post" action="/admin/login">
+      <input type="hidden" name="redirect" value="<?= e($redirect ?? '') ?>">
       <div class="form-item">
         <label>管理员账号</label>
         <input type="text" name="username" autofocus required placeholder="请输入账号">

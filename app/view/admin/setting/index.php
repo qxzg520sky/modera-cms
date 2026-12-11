@@ -124,7 +124,7 @@
 </div>
 
 <div class="card">
-  <div class="card-head"><span>上传与附件</span><span class="muted" style="font-weight:400;font-size:12px">系统统一上传，编辑器和附件共用</span></div>
+  <div class="card-head"><span>上传与附件</span><span class="muted" style="font-weight:400;font-size:12px">图片超限自动压缩，附件按上限拒绝</span></div>
   <div class="card-body">
     <div class="form-row">
       <div class="form-item">
@@ -133,8 +133,21 @@
         <div class="hint">逗号分隔。编辑器插图只能传这些类型。</div>
       </div>
       <div class="form-item">
-        <label>图片大小上限（MB）</label>
+        <label>图片目标大小（MB）</label>
         <input type="number" step="0.1" min="1" name="upload_image_max_size" value="<?= e($s['upload_image_max_size'] ?? '5') ?>">
+        <div class="hint">超过这个大小会自动压缩，不是直接拒绝；GIF/SVG 无法压缩，超限会提示。</div>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-item">
+        <label>图片最长边（px）</label>
+        <input type="number" step="1" min="0" name="upload_image_max_edge" value="<?= e($s['upload_image_max_edge'] ?? '1920') ?>">
+        <div class="hint">超过就等比缩小，0 表示不限制尺寸，只按大小压缩。</div>
+      </div>
+      <div class="form-item">
+        <label>图片压缩质量</label>
+        <input type="number" step="1" min="50" max="95" name="upload_image_quality" value="<?= e($s['upload_image_quality'] ?? '82') ?>">
+        <div class="hint">50–95，默认 82。越高越清晰，文件也越大。</div>
       </div>
     </div>
     <div class="form-row">
@@ -146,7 +159,7 @@
       <div class="form-item">
         <label>附件大小上限（MB）</label>
         <input type="number" step="0.1" min="1" name="upload_attachment_max_size" value="<?= e($s['upload_attachment_max_size'] ?? '50') ?>">
-        <div class="hint">PHP / Nginx 的 upload_max_filesize、client_max_body_size 也要不小于这个值。</div>
+        <div class="hint">超过直接拒绝，不会压缩。PHP 的 upload_max_filesize 和 Nginx client_max_body_size 也要不小于这个值。</div>
       </div>
     </div>
   </div>

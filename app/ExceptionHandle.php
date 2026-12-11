@@ -50,9 +50,51 @@ class ExceptionHandle extends Handle
      */
     public function render($request, Throwable $e): Response
     {
-        // 添加自定义异常处理机制
+        // 重定向、JSON 响应等已经是完整响应，不要再套错误页
+        if ($e instanceof HttpResponseException) {
+            return $e->getResponse();
+        }
 
-        // 其他错误交给系统处理
+        $status = $e instanceof HttpException ? $e->getStatusCode() : 500;
+        $path   = '/' . trim((string) $request->pathinfo(), '/');
+        $isAdmin = (bool) preg_match('#^/admin(?:/|$)#', $path);
+        $accept  = strtolower((string) $request->header('accept', ''));
+        $wantsJson = $request->isAjax() || str_contains($accept, 'application/json');
+
+        if ($isAdmin && !$wantsJson) {
+            if ($e instanceof ValidateException) {
+                $message = (string) $e->getError();
+            } elseif ($status === 404) {
+                $message = '这个后台页面不存在，可能地址输错了。';
+            } elseif ($status === 403) {
+                $message = '没有权限访问这个页面。';
+            } else {
+                $message = $this->app->isDebug() ? $e->getMessage() : '系统开小差了，请稍后再试。';
+            }
+            $detail = $this->app->isDebug()
+                ? get_class($e) . ' @ ' . $e->getFile() . ':' . $e->getLine()
+                : '';
+
+            return response($this->adminErrorHtml($status, $message, $detail), $status);
+        }
+
+        if ($wantsJson) {
+            $message = $e instanceof ValidateException
+                ? (string) $e->getError()
+                : ($this->app->isDebug() ? $e->getMessage() : '系统开小差了，请稍后再试');
+            return json(['code' => $status, 'msg' => $message, 'data' => null], $status);
+        }
+
         return parent::render($request, $e);
+    }
+
+    private function adminErrorHtml(int $status, string $message, string $detail = ''): string
+    {
+        ob_start();
+        $status  = $status;
+        $message = $message;
+        $detail  = $detail;
+        include root_path() . 'app/view/admin/error.php';
+        return (string) ob_get_clean();
     }
 }

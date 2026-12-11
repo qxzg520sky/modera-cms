@@ -49,8 +49,12 @@ class Attachment extends Base
         $id = (int) Db::name('attachment')->insertGetId($row);
         $row['id'] = $id;
         $row['size_text'] = self::sizeText((int) $info['size']);
+        $row['compressed'] = (bool) ($info['compressed'] ?? false);
+        $row['original_size'] = (int) ($info['original_size'] ?? $info['size']);
+        $row['width'] = (int) ($info['width'] ?? 0);
+        $row['height'] = (int) ($info['height'] ?? 0);
 
-        return json(['errno' => 0, 'data' => $row, 'message' => '上传成功']);
+        return json(['errno' => 0, 'data' => $row, 'message' => $row['compressed'] ? '上传成功，图片已自动压缩' : '上传成功']);
     }
 
     public function delete()

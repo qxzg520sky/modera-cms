@@ -25,7 +25,8 @@ class Setting extends Base
             'article_page_size', 'mobile_enable',
             'comment_page_size', 'comment_order', 'comment_reply_depth',
             'comment_close_days', 'comment_interval', 'comment_blacklist',
-            'upload_image_ext', 'upload_image_max_size', 'upload_attachment_ext', 'upload_attachment_max_size',
+            'upload_image_ext', 'upload_image_max_size', 'upload_image_max_edge', 'upload_image_quality',
+            'upload_attachment_ext', 'upload_attachment_max_size',
         ];
         $data = [];
         // 复选框没提交就是关闭
@@ -43,6 +44,8 @@ class Setting extends Base
         $data['comment_close_days'] = (string) max(0, (int) $data['comment_close_days']);
         $data['comment_interval'] = (string) max(0, (int) $data['comment_interval']);
         $data['upload_image_max_size'] = (string) max(1, (float) $data['upload_image_max_size']);
+        $data['upload_image_max_edge'] = (string) max(0, (int) $data['upload_image_max_edge']);
+        $data['upload_image_quality'] = (string) min(95, max(50, (int) $data['upload_image_quality']));
         $data['upload_attachment_max_size'] = (string) max(1, (float) $data['upload_attachment_max_size']);
 
         // 永久链接前缀：文章 / 栏目 / 单页

@@ -449,6 +449,7 @@ class Installer
             'comment_order' => 'old', 'comment_reply_depth' => '5', 'comment_close_days' => '0',
             'comment_interval' => '60', 'comment_blacklist' => '',
             'upload_image_ext' => 'jpg,jpeg,png,gif,webp,svg', 'upload_image_max_size' => '5',
+            'upload_image_max_edge' => '1920', 'upload_image_quality' => '82',
             'upload_attachment_ext' => 'pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,7z,txt,csv,mp3,mp4,webm,ogg',
             'upload_attachment_max_size' => '50',
         ];

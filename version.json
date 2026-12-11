@@ -1,8 +1,8 @@
 {
   "name": "modera-cms",
-  "version": "1.2.1",
-  "release": "2026-12-10",
-  "notes": "1.2.1：在线更新默认走 Gitee，GitHub raw 在国内服务器下载大文件容易 30 秒断流；主更新源下载失败会自动切另一个源，两个都失败才报错。更新页会显示当前实际使用的源。\n\n1.2.0：新增 Typecho 风格的「每个模板独立设置」和「后台模板文件在线编辑」；模板用 theme.json 的 config 声明字段，theme_setting() 读取；文件管理只动 themes/模板名，保存 PHP 自动 php -l；相关阅读 3 改 4；SEO 百度 over quota 给出中文解释。",
+  "version": "1.2.2",
+  "release": "2026-12-11",
+  "notes": "1.2.2：后台会话过期或系统异常时不再把一行 JSON 顶到页面上；普通页面跳登录并带回原地址，AJAX 统一返回 401。站内搜索改为标题、摘要、正文一起查，列表会显示正文命中片段。附件上传支持图片目标体积和最长边自动压缩，非图片附件按后台设置的上限直接拒绝；新增压缩质量和最长边设置。\n\n1.2.1：在线更新默认走 Gitee，GitHub raw 在国内服务器下载大文件容易 30 秒断流；主更新源下载失败会自动切另一个源，两个都失败才报错。更新页会显示当前实际使用的源。\n\n1.2.0：新增 Typecho 风格的「每个模板独立设置」和「后台模板文件在线编辑」；模板用 theme.json 的 config 声明字段，theme_setting() 读取；文件管理只动 themes/模板名，保存 PHP 自动 php -l；相关阅读 3 改 4；SEO 百度 over quota 给出中文解释。",
   "repo": {
     "github": "qxzg520sky/modera-cms",
     "gitee": "51iqx/modera-cms",

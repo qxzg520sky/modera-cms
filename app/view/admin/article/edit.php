@@ -163,7 +163,7 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
         <div class="at-attach-drop" id="at-drop">
           <b>拖放文件到这里</b>
           <span>或者点击选择文件上传</span>
-          <div style="margin-top:6px;font-size:11px;color:#98a2b3">允许 <?= e(implode(' / ', array_slice($attachExts, 0, 8))) ?><?= count($attachExts) > 8 ? ' 等' : '' ?>，单个最大 <?= e((string) round($attachMax)) ?>MB</div>
+          <div style="margin-top:6px;font-size:11px;color:#98a2b3">允许 <?= e(implode(' / ', array_slice($attachExts, 0, 8))) ?><?= count($attachExts) > 8 ? ' 等' : '' ?>，附件最大 <?= e((string) round($attachMax)) ?>MB；图片目标 <?= e((string) round($imageMax)) ?>MB，超过自动压缩</div>
         </div>
         <input type="file" id="at-file" multiple accept="<?= e($attachAccept) ?>" style="display:none">
         <div class="at-attach-status" id="at-status"></div>
@@ -298,7 +298,7 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
           empty.style.display = 'none';
           bindItem(el, d);
           addId(d.id);
-          statusEl.textContent = '已上传：' + d.name;
+          statusEl.textContent = '已上传：' + d.name + (d.compressed ? '（图片已自动压缩）' : '');
         })
         .catch(function () { uploading--; statusEl.textContent = '上传失败，检查网络或文件大小'; });
     });

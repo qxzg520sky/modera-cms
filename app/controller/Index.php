@@ -362,16 +362,64 @@ class Index extends BaseController
         return 'page';
     }
 
+    /**
+     * 搜索结果的命中片段：优先摘要，其次正文；正文命中时截取关键词附近的内容。
+     */
+    private function searchExcerpt(array $row, string $kw): string
+    {
+        $summary = trim(preg_replace('/\s+/u', ' ', strip_tags((string) ($row['summary'] ?? ''))) ?? '');
+        if ($summary !== '' && mb_stripos($summary, $kw) !== false) {
+            return mb_substr($summary, 0, 120);
+        }
+
+        $content = html_entity_decode(strip_tags((string) ($row['content'] ?? '')), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        $content = trim(preg_replace('/[\s\x{00A0}]+/u', ' ', $content) ?? '');
+        $pos     = $content !== '' ? mb_stripos($content, $kw) : false;
+
+        if ($pos === false) {
+            $text = $summary !== '' ? $summary : $content;
+            return mb_substr($text, 0, 120);
+        }
+
+        $start   = max(0, $pos - 45);
+        $snippet = mb_substr($content, $start, 130);
+        if ($start > 0) {
+            $snippet = '…' . $snippet;
+        }
+        if (mb_strlen($content) > $start + 130) {
+            $snippet .= '…';
+        }
+        return $snippet;
+    }
+
     public function search()
     {
         $kw   = trim((string) $this->request->get('kw', ''));
         $page = max(1, (int) $this->request->get('page', 1));
         $size = 10;
 
-        $build = static fn () => Db::name('article')->where('status', 1)->whereLike('title', '%' . $kw . '%');
+        $like  = '%' . $kw . '%';
+        $build = static function () use ($kw, $like) {
+            $q = Db::name('article')->where('status', 1);
+            if ($kw !== '') {
+                // 标题、摘要、正文都查；正文命中后列表里会替换成命中片段
+                $q->where(function ($sub) use ($like) {
+                    $sub->whereLike('title', $like)
+                        ->whereOr('summary', 'like', $like)
+                        ->whereOr('content', 'like', $like);
+                });
+            }
+            return $q;
+        };
         $total = $kw === '' ? 0 : (int) $build()->count();
         $rows  = $kw === '' ? [] : $build()->order('id desc')->page($page, $size)->select()->toArray();
-        $rows  = $this->langify($rows, ['title', 'summary']);
+        $rows  = $this->langify($rows, ['title', 'summary', 'content']);
+        foreach ($rows as &$row) {
+            if ($kw !== '') {
+                $row['summary'] = $this->searchExcerpt($row, $kw);
+            }
+        }
+        unset($row);
 
         return View::theme('list', [
             'nav'         => $this->nav(),
