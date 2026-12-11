@@ -58,6 +58,8 @@ class View
                 if (function_exists('plugin_filter')) {
                     $html = plugin_filter('theme_output', $html);
                 }
+                // 全站 RSS：head 补发现链接，页尾右下角补固定订阅按钮（不改任何主题文件）
+                $html = RssService::inject($html);
                 return $html;
             }
         }

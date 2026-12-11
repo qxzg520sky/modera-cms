@@ -10,6 +10,12 @@ Route::get('install/done', 'Install/done');
 
 Route::get('/', 'Index/index');
 
+// RSS 2.0：多个常见地址都指向同一份订阅源
+Route::get('feed', 'Index/feed');
+Route::get('feed.xml', 'Index/feed');
+Route::get('rss', 'Index/feed');
+Route::get('rss.xml', 'Index/feed');
+
 // 专题页同源接口：直播 / 壁纸 / 影视。
 // 旧主题写的是 /webnotes/api，新版统一走 /api/webnotes，这里两个地址都保留。
 if (is_file(root_path() . 'app/controller/Api.php')) {
@@ -31,7 +37,7 @@ try {
     $pageSlugs = \think\facade\Db::name('page')->where('status', 1)
         ->whereNotIn('template', ['', 'page'])->column('slug');
     $reserved  = ['admin', 'theme', 'static', 'search', 'install', 'upload', 'uploads', 'api',
-                  'sitemap', 'robots', 'feed', 'runtime', 'plugins', 'mobile', 'index'];
+                  'sitemap', 'robots', 'feed', 'rss', 'runtime', 'plugins', 'mobile', 'index'];
     foreach ((array) $pageSlugs as $pageSlug) {
         $pageSlug = trim((string) $pageSlug);
         if ($pageSlug === '' || in_array(strtolower($pageSlug), $reserved, true)

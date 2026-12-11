@@ -107,6 +107,19 @@ class Index extends BaseController
         ]);
     }
 
+    /**
+     * RSS 2.0 订阅源：/feed、/feed.xml、/rss、/rss.xml 都走这里
+     */
+    public function feed()
+    {
+        \app\service\SchemaService::ensure();
+        $xml = \app\service\RssService::xml();
+        return response($xml, 200, [
+            'Content-Type'  => 'application/rss+xml; charset=utf-8',
+            'Cache-Control' => 'public, max-age=1800',
+        ]);
+    }
+
     public function lists(string $slug = '')
     {
         \app\service\SchemaService::ensure();
