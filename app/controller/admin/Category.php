@@ -82,6 +82,7 @@ class Category extends Base
             Db::name('category')->where('id', $id)->delete();
             Db::name('category')->where('pid', $id)->update(['pid' => 0]);
             Db::name('article')->where('category_id', $id)->update(['category_id' => 0]);
+            Db::name('article_category')->where('category_id', $id)->delete();
         }
         return $this->back('/admin/category', '已删除');
     }

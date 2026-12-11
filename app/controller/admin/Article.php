@@ -16,13 +16,15 @@ class Article extends Base
         $size  = (int) setting('article_page_size', 10);
         $size  = $size > 0 ? $size : 10;
 
-        $build = static function () use ($kw, $catId) {
+        $p = (string) config('database.connections.mysql.prefix');
+        $build = static function () use ($kw, $catId, $p) {
             $q = Db::name('article');
             if ($kw !== '') {
                 $q->whereLike('title', '%' . $kw . '%');
             }
             if ($catId > 0) {
-                $q->where('category_id', $catId);
+                // 多栏目：后台筛选也走透视表，副栏目同样能筛到文章
+                $q->whereRaw("`id` IN (SELECT `article_id` FROM `{$p}article_category` WHERE `category_id` = {$catId})");
             }
             return $q;
         };
@@ -37,8 +39,22 @@ class Article extends Base
         $rows  = $build()->order('is_top desc, id desc')->page($page, $size)->select()->toArray();
         $cats  = Db::name('category')->column('name', 'id');
 
+        $catRows = Db::name('article_category')->whereIn('article_id', array_column($rows, 'id'))->order('sort_no asc, category_id asc')->select()->toArray();
+        $rowCats = [];
+        foreach ($catRows as $cr) {
+            $rowCats[(int) $cr['article_id']][] = (int) $cr['category_id'];
+        }
         foreach ($rows as &$row) {
-            $row['category_name'] = $cats[$row['category_id']] ?? '未分类';
+            $names = [];
+            foreach (($rowCats[(int) $row['id']] ?? []) as $cid) {
+                if (isset($cats[$cid])) {
+                    $names[] = $cats[$cid];
+                }
+            }
+            if (!$names && isset($cats[$row['category_id']])) {
+                $names[] = $cats[$row['category_id']];
+            }
+            $row['category_name'] = $names ? implode('、', $names) : '未分类';
         }
         unset($row);
 
@@ -65,6 +81,10 @@ class Article extends Base
             return $this->back('/admin/article', '文章不存在');
         }
         \app\service\SchemaService::ensure();
+        $articleCategoryIds = $id ? ArticleService::categoriesOf($id) : [];
+        if (!$articleCategoryIds && (int) ($row['category_id'] ?? 0) > 0) {
+            $articleCategoryIds = [(int) $row['category_id']];
+        }
         $attachments = $id ? Db::name('attachment')->where('article_id', $id)->order('id asc')->select()->toArray() : [];
         foreach ($attachments as &$a) {
             $a['size_text'] = \app\controller\admin\Attachment::sizeText((int) $a['size']);
@@ -75,6 +95,7 @@ class Article extends Base
             'pageTitle'   => $id ? '编辑文章' : '发布文章',
             'row'         => $row ?: [],
             'cats'        => Db::name('category')->order('sort asc, id asc')->select()->toArray(),
+            'articleCategoryIds' => $articleCategoryIds,
             'attachments' => $attachments,
         ]);
     }
@@ -83,9 +104,11 @@ class Article extends Base
     {
         $id   = (int) $this->request->post('id', 0);
         $wasNew = $id === 0;
+        $categoryIds = ArticleService::normalizeCategoryIds((array) $this->request->post('category_ids', []));
         $data = [
             'id'              => $id,
-            'category_id'     => (int) $this->request->post('category_id', 0),
+            'category_id'     => $categoryIds ? (int) $categoryIds[0] : 0,
+            'category_ids'    => $categoryIds,
             'title'           => trim((string) $this->request->post('title', '')),
             'slug'            => trim((string) $this->request->post('slug', '')),
             'cover'           => trim((string) $this->request->post('cover', '')),
@@ -127,6 +150,7 @@ class Article extends Base
         $id = (int) $this->request->post('id', 0);
         if ($id) {
             Db::name('article')->where('id', $id)->delete();
+            Db::name('article_category')->where('article_id', $id)->delete();
         }
         return $this->back('/admin/article', '已删除');
     }
@@ -161,6 +185,7 @@ class Article extends Base
                 $msg = '已取消置顶 ' . count($ids) . ' 篇文章';
                 break;
             case 'delete':
+                Db::name('article_category')->whereIn('article_id', $ids)->delete();
                 $n = $q->delete();
                 $msg = '已删除 ' . $n . ' 篇文章';
                 break;

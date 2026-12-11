@@ -109,6 +109,7 @@ class Index extends BaseController
 
     public function lists(string $slug = '')
     {
+        \app\service\SchemaService::ensure();
         $cat = Db::name('category')->where('slug', $slug)->where('status', 1)->find();
         if (!$cat) {
             return redirect(lang_path('/'));
@@ -120,8 +121,13 @@ class Index extends BaseController
         $size = $size > 0 ? $size : 10;
 
         // 父栏目自动聚合子栏目文章
-        $catIds = array_merge([$cat['id']], Db::name('category')->where('pid', $cat['id'])->column('id'));
-        $build  = static fn () => Db::name('article')->whereIn('category_id', $catIds)->where('status', 1);
+        $catIds = array_merge([(int) $cat['id']], array_map('intval', Db::name('category')->where('pid', $cat['id'])->column('id')));
+        $catIds = array_values(array_unique(array_filter($catIds)));
+        $idsSql = implode(',', $catIds);
+        $p = (string) config('database.connections.mysql.prefix');
+        // 多栏目：主栏目和透视表里的副栏目都要算进来
+        $build  = static fn () => Db::name('article')->where('status', 1)
+            ->whereRaw("(`category_id` IN ({$idsSql}) OR `id` IN (SELECT `article_id` FROM `{$p}article_category` WHERE `category_id` IN ({$idsSql})))");
         $total  = (int) $build()->count();
         $rows   = $build()->order('is_top desc, id desc')->page($page, $size)->select()->toArray();
         $rows   = $this->langify($rows, ['title', 'summary', 'content']);
@@ -162,6 +168,7 @@ class Index extends BaseController
 
     public function show($key = 0)
     {
+        \app\service\SchemaService::ensure();
         $key = trim((string) $key);
 
         // 新链接统一走数字 id；旧缓存里的 /a/{slug} 兼容并 301 到规范地址
@@ -188,12 +195,18 @@ class Index extends BaseController
         $prev = $prev ? $this->langify([$prev], ['title'])[0] : null;
         $next = $next ? $this->langify([$next], ['title'])[0] : null;
 
-        // 相关阅读：优先同栏目，最多 4 篇（桌面端 2 列正好两行）；栏目文章不足时用最新文章补齐
+        // 相关阅读：优先同栏目（含副栏目），最多 4 篇；栏目文章不足时用最新文章补齐
         $relRows = [];
-        if ((int) ($row['category_id'] ?? 0) > 0) {
+        $relCatIds = array_unique(array_filter(array_merge(
+            [(int) ($row['category_id'] ?? 0)],
+            array_map('intval', Db::name('article_category')->where('article_id', $id)->column('category_id'))
+        )));
+        if ($relCatIds) {
+            $relIdsSql = implode(',', $relCatIds);
+            $p = (string) config('database.connections.mysql.prefix');
             $relRows = Db::name('article')->where('status', 1)
-                ->where('category_id', (int) $row['category_id'])
                 ->where('id', '<>', $id)
+                ->whereRaw("(`category_id` IN ({$relIdsSql}) OR `id` IN (SELECT `article_id` FROM `{$p}article_category` WHERE `category_id` IN ({$relIdsSql})))")
                 ->order('is_top desc, id desc')->limit(4)->select()->toArray();
         }
         if (count($relRows) < 4) {

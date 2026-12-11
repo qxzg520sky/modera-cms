@@ -35,6 +35,10 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
 .at-field input,.at-field select,.at-field textarea{width:100%;border:1px solid #dfe4ec;border-radius:8px;background:#fff;padding:8px 10px;font:inherit;font-size:13px;color:#111;outline:none}
 .at-field input:focus,.at-field select:focus,.at-field textarea:focus{border-color:#2563eb}
 .at-field .hint{font-size:11px;color:#98a2b3;margin-top:4px;line-height:1.5}
+.at-cats{display:flex;flex-wrap:wrap;gap:8px;max-height:190px;overflow:auto;border:1px solid #dfe4ec;border-radius:8px;padding:9px;background:#fff}
+.at-cats label{display:inline-flex;align-items:center;gap:6px;margin:0;padding:5px 9px;border:1px solid #e5e7eb;border-radius:6px;font-size:12px;color:#475569;cursor:pointer;background:#f8fafc}
+.at-cats label:has(input:checked){border-color:#2563eb;background:#eff6ff;color:#1d4ed8}
+.at-cats input{width:14px;height:14px;margin:0;accent-color:#2563eb}
 .at-check{display:flex;align-items:center;gap:8px;font-size:13px;color:#374151;margin:8px 0}
 .at-check input{width:16px;height:16px;margin:0}
 .at-side-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -131,13 +135,14 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
       <div class="at-box">
         <h4>归属</h4>
         <div class="at-field">
-          <label>所属栏目</label>
-          <select name="category_id">
-            <option value="0">未分类</option>
+          <label>所属栏目（可多选）</label>
+          <div class="at-cats">
+            <?php $selectedCats = array_map('intval', $articleCategoryIds ?? []); ?>
             <?php foreach ($cats as $c): ?>
-              <option value="<?= (int) $c['id'] ?>" <?= (int) ($r['category_id'] ?? 0) === (int) $c['id'] ? 'selected' : '' ?>><?= e($c['name']) ?></option>
+              <label><input type="checkbox" name="category_ids[]" value="<?= (int) $c['id'] ?>" <?= in_array((int) $c['id'], $selectedCats, true) ? 'checked' : '' ?>><span><?= e($c['name']) ?></span></label>
             <?php endforeach; ?>
-          </select>
+          </div>
+          <div class="hint">不勾选即未分类；勾多个时第一个作为主栏目，旧链接和导航优先用它。</div>
         </div>
         <div class="at-field">
           <label>作者</label>

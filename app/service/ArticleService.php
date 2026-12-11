@@ -26,6 +26,7 @@ class ArticleService
      */
     public static function save(array $data, array $options = []): array
     {
+        SchemaService::ensure();
         $id      = (int) ($data['id'] ?? 0);
         $now     = date('Y-m-d H:i:s');
         $existing = [];
@@ -36,9 +37,30 @@ class ArticleService
             }
         }
 
+        // 栏目支持多选：category_ids 按提交顺序排列，第一个作为主栏目（兼容旧模板/旧链接）。
+        $catsGiven    = array_key_exists('category_ids', $data);
+        $primaryGiven = array_key_exists('category_id', $data);
+        $categoryIds  = $catsGiven ? self::normalizeCategoryIds((array) $data['category_ids']) : [];
+        if ($id > 0 && !$catsGiven) {
+            // 只传 category_id 的旧调用（如 AI 插件）保留文章已有的全部栏目。
+            $categoryIds = self::categoriesOf($id);
+        }
         $categoryId = (int) ($data['category_id'] ?? ($existing['category_id'] ?? 0));
-        $category   = $categoryId > 0 ? Db::name('category')->where('id', $categoryId)->find() : null;
-        if ($categoryId > 0 && !$category) {
+        if ($categoryIds) {
+            $categoryId = (int) $categoryIds[0];
+        } elseif ($primaryGiven && $categoryId > 0) {
+            $categoryIds = [$categoryId];
+        }
+
+        if ($categoryIds) {
+            $validIds = Db::name('category')->whereIn('id', $categoryIds)->column('id');
+            $validMap = array_fill_keys(array_map('intval', $validIds), true);
+            foreach ($categoryIds as $cid) {
+                if (!isset($validMap[(int) $cid])) {
+                    throw new \RuntimeException('请选择有效的文章栏目');
+                }
+            }
+        } elseif ($categoryId > 0 && !Db::name('category')->where('id', $categoryId)->find()) {
             throw new \RuntimeException('请选择有效的文章栏目');
         }
 
@@ -118,21 +140,74 @@ class ArticleService
             }
         }
 
-        if ($id > 0) {
-            Db::name('article')->where('id', $id)->update($row);
-            $savedId = $id;
-            $created = false;
-        } else {
-            if (empty($row['create_time'])) {
-                $row['create_time'] = $now;
+        Db::startTrans();
+        try {
+            if ($id > 0) {
+                Db::name('article')->where('id', $id)->update($row);
+                $savedId = $id;
+                $created = false;
+            } else {
+                if (empty($row['create_time'])) {
+                    $row['create_time'] = $now;
+                }
+                $savedId = (int) Db::name('article')->insertGetId($row);
+                $created = true;
             }
-            $savedId = (int) Db::name('article')->insertGetId($row);
-            $created = true;
+            self::syncCategories($savedId, $categoryIds, $categoryId);
+            Db::commit();
+        } catch (\Throwable $e) {
+            Db::rollback();
+            throw $e;
         }
 
         self::clearCaches();
 
         return ['id' => $savedId, 'created' => $created, 'slug' => $row['slug']];
+    }
+
+    /** 把任意输入整理成去重、去 0 的栏目 ID 列表 */
+    public static function normalizeCategoryIds(array $ids): array
+    {
+        $out = [];
+        foreach ($ids as $id) {
+            $id = (int) $id;
+            if ($id > 0 && !in_array($id, $out, true)) {
+                $out[] = $id;
+            }
+        }
+        return $out;
+    }
+
+    /** 读取文章的全部栏目（按 sort_no 排序） */
+    public static function categoriesOf(int $articleId): array
+    {
+        if ($articleId <= 0) {
+            return [];
+        }
+        return self::normalizeCategoryIds(
+            Db::name('article_category')->where('article_id', $articleId)->order('sort_no asc, category_id asc')->column('category_id')
+        );
+    }
+
+    /**
+     * 同步文章-栏目透视表。
+     * category_id 字段保留主栏目，透视表存全部栏目，供前台列表、侧栏计数和后台筛选使用。
+     */
+    public static function syncCategories(int $articleId, array $categoryIds, int $primaryId = 0): void
+    {
+        Db::name('article_category')->where('article_id', $articleId)->delete();
+        $ids = self::normalizeCategoryIds($categoryIds);
+        if ($primaryId > 0 && !in_array($primaryId, $ids, true)) {
+            array_unshift($ids, $primaryId);
+        }
+        if (!$ids) {
+            return;
+        }
+        $rows = [];
+        foreach ($ids as $i => $cid) {
+            $rows[] = ['article_id' => $articleId, 'category_id' => $cid, 'sort_no' => $i];
+        }
+        Db::name('article_category')->insertAll($rows);
     }
 
     /** 生成唯一 slug */

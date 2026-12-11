@@ -11,7 +11,7 @@ use think\facade\Db;
  */
 class SchemaService
 {
-    public const VERSION = 3;
+    public const VERSION = 4;
 
     public static function ensure(): void
     {
@@ -56,6 +56,18 @@ class SchemaService
               PRIMARY KEY (`id`),
               KEY `article_id` (`article_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;");
+
+            Db::execute("CREATE TABLE IF NOT EXISTS `{$p}article_category` (
+              `article_id` int(10) unsigned NOT NULL DEFAULT '0',
+              `category_id` int(10) unsigned NOT NULL DEFAULT '0',
+              `sort_no` int(11) NOT NULL DEFAULT '0',
+              PRIMARY KEY (`article_id`,`category_id`),
+              KEY `idx_cat` (`category_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;");
+
+            // 老站按主栏目回填透视表，已有副栏目数据不覆盖
+            Db::execute("INSERT IGNORE INTO `{$p}article_category` (`article_id`,`category_id`,`sort_no`)
+              SELECT `id`,`category_id`,`sort` FROM `{$p}article` WHERE `category_id` > 0");
 
             try {
                 $cols = Db::query("SHOW COLUMNS FROM `{$p}article` LIKE 'allow_comment'");
