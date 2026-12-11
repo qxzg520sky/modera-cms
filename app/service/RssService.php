@@ -148,12 +148,13 @@ class RssService
     }
 
     /**
-     * 给任意前台 HTML 注入 RSS 发现链接和右下角订阅按钮。
-     * 已经注入过则原样返回，避免插件重复调用时出现两个按钮。
+     * 给任意前台 HTML 注入 RSS 发现链接和页脚小链接。
+     * 这是系统级渲染增强，不是插件：主题不用改文件，所有现有和以后新增的模板都会生效。
+     * 已经注入过则原样返回，避免重复调用时出现两个入口。
      */
     public static function inject(string $html): string
     {
-        if ($html === '' || stripos($html, 'modera-rss-float') !== false) {
+        if ($html === '' || stripos($html, 'modera-rss-foot') !== false) {
             return $html;
         }
         $site = (string) setting('site_name', 'Modera CMS');
@@ -172,36 +173,41 @@ class RssService
             }
         }
 
-        $block = self::widgetHtml($url, $site);
-        if (preg_match('/<\/body>/i', $html)) {
-            return preg_replace('/<\/body>/i', $block . "\n</body>", $html, 1);
+        // 放进最后一个 </footer> 里，跟着模板自己的页脚背景走，不悬浮、不抢眼
+        $block = self::footerHtml($url, $site);
+        $pos   = strripos($html, '</footer>');
+        if ($pos !== false) {
+            return substr_replace($html, $block, $pos, 0);
+        }
+        // 极少数没有 footer 标签的模板，退到 </body> 前
+        $pos = strripos($html, '</body>');
+        if ($pos !== false) {
+            return substr_replace($html, $block, $pos, 0);
         }
         return $html . "\n" . $block;
     }
 
-    private static function widgetHtml(string $url, string $site): string
+    private static function footerHtml(string $url, string $site): string
     {
-        $icon = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false" fill="none">'
+        $icon = '<svg viewBox="0 0 24 24" width="12" height="12" aria-hidden="true" focusable="false" fill="none">'
             . '<circle cx="6" cy="18" r="2" fill="currentColor" stroke="none"/>'
             . '<path d="M4 11a9 9 0 0 1 9 9M4 5a15 15 0 0 1 15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>'
             . '</svg>';
 
         return '<style id="modera-rss-style">'
-            . '.modera-rss-float{position:fixed;right:74px;bottom:26px;z-index:2147483000;display:inline-flex;'
-            . 'align-items:center;gap:7px;padding:10px 14px 10px 11px;border-radius:999px;background:#f26522;'
-            . 'color:#fff!important;font:600 13px/1 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC",'
-            . '"Microsoft YaHei",sans-serif;text-decoration:none!important;box-shadow:0 8px 22px rgba(242,101,34,.35);'
-            . 'border:1px solid rgba(255,255,255,.22);transition:transform .18s ease,box-shadow .18s ease;'
-            . 'letter-spacing:.2px;-webkit-tap-highlight-color:transparent}'
-            . '.modera-rss-float:hover{color:#fff!important;transform:translateY(-2px);box-shadow:0 12px 26px rgba(242,101,34,.45)}'
-            . '.modera-rss-float svg{display:block;flex:none}'
-            . '@media(max-width:768px){.modera-rss-float{right:12px;bottom:92px;width:44px;height:44px;padding:0;'
-            . 'justify-content:center}.modera-rss-float span{display:none}}'
-            . '@media print{.modera-rss-float{display:none!important}}'
+            . '.modera-rss-foot{display:block;text-align:right;padding:0 20px 12px;margin:0;'
+            . 'font:400 10px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;'
+            . 'letter-spacing:.08em;opacity:.55;transition:opacity .18s ease}'
+            . '.modera-rss-foot:hover{opacity:.95}'
+            . '.modera-rss-foot a{display:inline-flex;align-items:center;gap:5px;color:inherit!important;'
+            . 'text-decoration:none!important;padding:2px 1px;border-radius:4px}'
+            . '.modera-rss-foot svg{display:block;flex:none;opacity:.8}'
+            . '@media(max-width:768px){.modera-rss-foot{padding:0 14px 8px;font-size:10px}}'
+            . '@media print{.modera-rss-foot{display:none!important}}'
             . '</style>'
-            . '<a class="modera-rss-float" href="' . e($url) . '" target="_blank" rel="alternate noopener"'
+            . '<div class="modera-rss-foot"><a href="' . e($url) . '" target="_blank" rel="alternate noopener"'
             . ' title="' . e($site) . ' RSS 订阅" aria-label="' . e($site) . ' RSS 订阅">'
-            . $icon . '<span>RSS 订阅</span></a>';
+            . $icon . '<span>RSS 订阅</span></a></div>';
     }
 
     private static function excerpt(string $html, int $len): string
