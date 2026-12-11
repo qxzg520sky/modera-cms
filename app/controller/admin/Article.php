@@ -96,6 +96,7 @@ class Article extends Base
             'row'         => $row ?: [],
             'cats'        => Db::name('category')->order('sort asc, id asc')->select()->toArray(),
             'articleCategoryIds' => $articleCategoryIds,
+            'contentMedia' => ArticleService::mediaFromContent((string) ($row['content'] ?? '')),
             'attachments' => $attachments,
         ]);
     }
@@ -195,4 +196,5 @@ class Article extends Base
 
         return $this->back('/admin/article', $msg);
     }
+
 }

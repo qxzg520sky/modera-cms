@@ -165,6 +165,79 @@ class ArticleService
         return ['id' => $savedId, 'created' => $created, 'slug' => $row['slug']];
     }
 
+    /**
+     * 扫描正文里的图片、音视频和文件链接，供后台编辑页「正文媒体」展示。
+     * 只做展示，不改正文；同一地址只保留一次。
+     */
+    public static function mediaFromContent(string $html): array
+    {
+        $items = [];
+        $seen  = [];
+        $fileExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar', '7z', 'txt', 'csv', 'mp3', 'wav', 'm4a', 'mp4', 'mov', 'webm', 'avi', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'];
+
+        $push = function (string $url, string $name, string $type) use (&$items, &$seen, $fileExts): void {
+            $url = trim(html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($url === '' || str_starts_with($url, 'data:') || str_starts_with($url, 'javascript:')) {
+                return;
+            }
+            if (isset($seen[$url])) {
+                return;
+            }
+            $seen[$url] = true;
+            $path = (string) parse_url($url, PHP_URL_PATH);
+            $base = urldecode(basename($path));
+            $ext  = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+            $name = trim(preg_replace('/^\[附件\]\s*/u', '', strip_tags($name)) ?? $name);
+            $name = mb_substr($name !== '' ? $name : ($base !== '' ? $base : '媒体文件'), 0, 80);
+            if ($type === '') {
+                if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'], true)) {
+                    $type = 'image';
+                } elseif (in_array($ext, ['mp4', 'mov', 'webm', 'avi'], true)) {
+                    $type = 'video';
+                } elseif (in_array($ext, ['mp3', 'wav', 'm4a'], true)) {
+                    $type = 'audio';
+                } elseif (in_array($ext, $fileExts, true)) {
+                    $type = 'file';
+                } else {
+                    $type = 'link';
+                }
+            }
+            $items[] = ['url' => $url, 'name' => $name, 'ext' => $ext, 'type' => $type];
+        };
+
+        if (preg_match_all('/<img\b[^>]*>/i', $html, $matches)) {
+            foreach ($matches[0] as $tag) {
+                if (!preg_match('/\bsrc\s*=\s*(["\'])(.*?)\1/is', $tag, $src)) {
+                    continue;
+                }
+                $alt = '';
+                if (preg_match('/\balt\s*=\s*(["\'])(.*?)\1/is', $tag, $altMatch)) {
+                    $alt = $altMatch[2];
+                }
+                $push($src[2], $alt, 'image');
+            }
+        }
+
+        if (preg_match_all('/<a\b[^>]*href\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)<\/a>/is', $html, $matches, PREG_SET_ORDER)) {
+            foreach ($matches as $m) {
+                $path = (string) parse_url($m[2], PHP_URL_PATH);
+                $ext  = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                if (!in_array($ext, $fileExts, true)) {
+                    continue;
+                }
+                $push($m[2], $m[3], '');
+            }
+        }
+
+        if (preg_match_all('/<(video|audio)\b[^>]*src\s*=\s*(["\'])(.*?)\2[^>]*>/is', $html, $matches, PREG_SET_ORDER)) {
+            foreach ($matches as $m) {
+                $push($m[3], '', $m[1] === 'video' ? 'video' : 'audio');
+            }
+        }
+
+        return array_slice($items, 0, 80);
+    }
+
     /** 把任意输入整理成去重、去 0 的栏目 ID 列表 */
     public static function normalizeCategoryIds(array $ids): array
     {

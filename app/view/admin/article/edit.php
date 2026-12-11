@@ -27,6 +27,8 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
 .at-tabs{display:flex;background:#fff;border:1px solid #e8ebf0;border-radius:12px;overflow:hidden;margin-bottom:14px}
 .at-tab{flex:1;height:42px;border:0;background:#f8fafc;color:#64748b;font-size:13px;font-weight:600;cursor:pointer}
 .at-tab.on{background:#111827;color:#fff}
+.at-tab .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;margin-left:5px;border-radius:10px;background:#e2e8f0;color:#475569;font-size:11px;font-weight:600;vertical-align:middle}
+.at-tab.on .cnt{background:rgba(255,255,255,.18);color:#fff}
 .at-pane{display:none}.at-pane.on{display:block}
 .at-box{background:#fff;border:1px solid #e8ebf0;border-radius:12px;padding:16px;margin-bottom:14px}
 .at-box h4{margin:0 0 12px;font-size:13px;color:#111;font-weight:700}
@@ -61,6 +63,18 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
 .at-attach-ops .del{color:#dc2626}
 .at-attach-empty{color:#98a2b3;font-size:12px;text-align:center;padding:14px 0}
 .at-attach-status{font-size:12px;color:#2563eb;margin-top:8px;min-height:16px}
+.at-media-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.at-media-head h4{margin:0}
+.at-media-count{font-size:11px;color:#64748b;background:#f1f5f9;border-radius:20px;padding:2px 8px}
+.at-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.at-media-card{border:1px solid #e5eaf1;border-radius:9px;overflow:hidden;background:#f8fafc;min-width:0}
+.at-media-thumb{height:76px;display:flex;align-items:center;justify-content:center;background:#eef2f7;color:#2563eb;font-size:11px;font-weight:700;text-transform:uppercase;text-decoration:none;overflow:hidden}
+.at-media-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.at-media-body{padding:7px 8px 8px}
+.at-media-name{font-size:11px;line-height:1.35;color:#334155;word-break:break-all;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:29px}
+.at-media-copy{width:100%;margin-top:6px;border:1px solid #e5e7eb;background:#fff;border-radius:6px;height:24px;font-size:11px;color:#475569;cursor:pointer}
+.at-media-copy:hover{border-color:#94a3b8;color:#111}
+.at-media-empty{color:#98a2b3;font-size:12px;text-align:center;padding:14px 6px;line-height:1.6}
 .at-seo-toggle{cursor:pointer;color:#64748b;font-size:12px;user-select:none}
 @media (max-width:1080px){.at-edit{grid-template-columns:1fr}.at-side{position:static}}
 </style>
@@ -105,11 +119,11 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
 
   <aside class="at-side">
     <div class="at-tabs">
-      <button type="button" class="at-tab on" data-pane="opt">选项</button>
-      <button type="button" class="at-tab" data-pane="att">附件</button>
+      <button type="button" class="at-tab <?= empty($contentMedia) ? 'on' : '' ?>" data-pane="opt">选项</button>
+      <button type="button" class="at-tab <?= !empty($contentMedia) ? 'on' : '' ?>" data-pane="att">附件<?php if (!empty($contentMedia)): ?><span class="cnt"><?= count($contentMedia) ?></span><?php endif; ?></button>
     </div>
 
-    <div class="at-pane on" id="at-pane-opt">
+    <div class="at-pane <?= empty($contentMedia) ? 'on' : '' ?>" id="at-pane-opt">
       <div class="at-box">
         <h4>发布</h4>
         <div class="at-field">
@@ -162,7 +176,35 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
       </div>
     </div>
 
-    <div class="at-pane" id="at-pane-att">
+    <div class="at-pane <?= !empty($contentMedia) ? 'on' : '' ?>" id="at-pane-att">
+      <div class="at-box">
+        <div class="at-media-head">
+          <h4>正文媒体</h4>
+          <span class="at-media-count" id="at-media-count"><?= count($contentMedia ?? []) ?> 个</span>
+        </div>
+        <div class="at-media-grid" id="at-media-grid">
+          <?php foreach (($contentMedia ?? []) as $m): ?>
+            <div class="at-media-card" data-url="<?= e((string) $m['url']) ?>">
+              <a class="at-media-thumb" href="<?= e((string) $m['url']) ?>" target="_blank" rel="noopener" title="<?= e((string) $m['name']) ?>">
+                <?php if (($m['type'] ?? '') === 'image'): ?>
+                  <img src="<?= e((string) $m['url']) ?>" alt="<?= e((string) $m['name']) ?>" loading="lazy">
+                <?php else: ?>
+                  <?= e(strtoupper((string) ($m['ext'] ?: $m['type']))) ?>
+                <?php endif; ?>
+              </a>
+              <div class="at-media-body">
+                <div class="at-media-name" title="<?= e((string) $m['name']) ?>"><?= e((string) $m['name']) ?></div>
+                <button type="button" class="at-media-copy">复制地址</button>
+              </div>
+            </div>
+          <?php endforeach; ?>
+        </div>
+        <div class="at-media-empty" id="at-media-empty" <?= !empty($contentMedia) ? 'style="display:none"' : '' ?>>正文里还没有图片或文件。在编辑器插图、加附件链接后，这里会自动出现。</div>
+        <div class="hint" style="font-size:11px;color:#98a2b3;margin-top:10px;line-height:1.6">
+          这里只展示正文实际引用的图片和文件，不会单独占附件表；删除正文内容后对应项也会消失。
+        </div>
+      </div>
+
       <div class="at-box">
         <h4>文章附件</h4>
         <div class="at-attach-drop" id="at-drop">
@@ -242,6 +284,119 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
   }
+
+  var mediaGrid = document.getElementById('at-media-grid');
+  var mediaEmpty = document.getElementById('at-media-empty');
+  var mediaCount = document.getElementById('at-media-count');
+  var lastContentHtml = null;
+  var mediaFileExts = ['pdf','doc','docx','xls','xlsx','ppt','pptx','zip','rar','7z','txt','csv','mp3','wav','m4a','mp4','mov','webm','avi','jpg','jpeg','png','gif','webp','svg','bmp'];
+
+  function mediaExt(url) {
+    var base = '';
+    try {
+      var u = new URL(url, location.href);
+      base = decodeURIComponent((u.pathname.split('/').pop() || ''));
+    } catch (e) {
+      base = String(url).split('?')[0].split('/').pop() || '';
+    }
+    var p = base.split('.');
+    return p.length > 1 ? p.pop().toLowerCase() : '';
+  }
+  function addMedia(out, seen, url, name, type) {
+    url = String(url || '').trim();
+    if (!url || /^(data|javascript|mailto):/i.test(url) || seen[url]) return;
+    seen[url] = 1;
+    var ext = mediaExt(url);
+    if (!name) {
+      try { name = decodeURIComponent((new URL(url, location.href)).pathname.split('/').pop() || ''); } catch (e) { name = ''; }
+    }
+    name = String(name).replace(/<[^>]*>/g, '').replace(/^\[附件\]\s*/i, '').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!name) name = '媒体文件';
+    if (!type) {
+      if (['jpg','jpeg','png','gif','webp','svg','bmp'].indexOf(ext) !== -1) type = 'image';
+      else if (['mp4','mov','webm','avi'].indexOf(ext) !== -1) type = 'video';
+      else if (['mp3','wav','m4a'].indexOf(ext) !== -1) type = 'audio';
+      else if (mediaFileExts.indexOf(ext) !== -1) type = 'file';
+      else type = 'link';
+    }
+    out.push({url: url, name: name, ext: ext, type: type});
+  }
+  function mediaFromHtml(html) {
+    var doc = new DOMParser().parseFromString(html || '', 'text/html');
+    var out = [], seen = {};
+    doc.querySelectorAll('img[src]').forEach(function (img) {
+      addMedia(out, seen, img.getAttribute('src'), img.getAttribute('alt'), 'image');
+    });
+    doc.querySelectorAll('a[href]').forEach(function (a) {
+      var ext = mediaExt(a.getAttribute('href'));
+      if (mediaFileExts.indexOf(ext) !== -1) addMedia(out, seen, a.getAttribute('href'), a.textContent, '');
+    });
+    doc.querySelectorAll('video[src]').forEach(function (v) { addMedia(out, seen, v.getAttribute('src'), '', 'video'); });
+    doc.querySelectorAll('audio[src]').forEach(function (a) { addMedia(out, seen, a.getAttribute('src'), '', 'audio'); });
+    return out.slice(0, 80);
+  }
+  function renderMedia(items) {
+    if (!mediaGrid) return;
+    mediaCount.textContent = items.length + ' 个';
+    mediaEmpty.style.display = items.length ? 'none' : '';
+    var mediaTab = document.querySelector('.at-tab[data-pane="att"]');
+    var mediaTabCnt = mediaTab && mediaTab.querySelector('.cnt');
+    if (mediaTab && items.length) {
+      if (!mediaTabCnt) {
+        mediaTabCnt = document.createElement('span');
+        mediaTabCnt.className = 'cnt';
+        mediaTab.appendChild(mediaTabCnt);
+      }
+      mediaTabCnt.textContent = items.length;
+    } else if (mediaTabCnt) {
+      mediaTabCnt.remove();
+      mediaTabCnt = null;
+    }
+    mediaGrid.innerHTML = items.map(function (m) {
+      var thumb = m.type === 'image'
+        ? '<img src="' + esc(m.url) + '" alt="' + esc(m.name) + '" loading="lazy">'
+        : esc((m.ext || m.type || 'FILE').toUpperCase());
+      return '<div class="at-media-card" data-url="' + esc(m.url) + '">' +
+        '<a class="at-media-thumb" href="' + esc(m.url) + '" target="_blank" rel="noopener" title="' + esc(m.name) + '">' + thumb + '</a>' +
+        '<div class="at-media-body"><div class="at-media-name" title="' + esc(m.name) + '">' + esc(m.name) + '</div>' +
+        '<button type="button" class="at-media-copy">复制地址</button></div></div>';
+    }).join('');
+  }
+  function scanMedia() {
+    var ed = window.ModeraEditor && window.ModeraEditor.instances && window.ModeraEditor.instances.content;
+    var html = '';
+    if (ed && ed.get) {
+      try { html = ed.get() || ''; } catch (e) { html = ''; }
+    }
+    if (!html) {
+      html = (form.querySelector('textarea[name="content"]') || {}).value || '';
+    }
+    if (typeof html !== 'string' || !html.trim() || html === lastContentHtml) return;
+    lastContentHtml = html;
+    renderMedia(mediaFromHtml(html));
+  }
+  var mediaTimer = 0;
+  function scheduleMediaScan() {
+    clearTimeout(mediaTimer);
+    mediaTimer = setTimeout(scanMedia, 350);
+  }
+  if (mediaGrid) {
+    mediaGrid.addEventListener('click', function (e) {
+      if (!e.target.classList.contains('at-media-copy')) return;
+      var card = e.target.closest('.at-media-card');
+      if (!card) return;
+      var url = card.dataset.url;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url);
+        statusEl.textContent = '链接已复制：' + url;
+      } else {
+        window.prompt('复制这个地址', url);
+      }
+    });
+    form.addEventListener('input', scheduleMediaScan);
+    form.addEventListener('change', scheduleMediaScan);
+    form.addEventListener('submit', scanMedia);
+  }
   function insertHtml(item) {
     var url = item.url, name = item.name || '';
     if (item.is_image) {
@@ -262,7 +417,7 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
     el.querySelector('.at-insert').addEventListener('click', function () {
       var ed = window.ModeraEditor && window.ModeraEditor.instances && window.ModeraEditor.instances.content;
       var html = insertHtml({url: el.dataset.url, name: el.dataset.name, ext: el.dataset.ext, is_image: Number(el.dataset.image)});
-      if (ed && ed.insert) { ed.insert(html); statusEl.textContent = '已插入正文：' + el.dataset.name; }
+      if (ed && ed.insert) { ed.insert(html); statusEl.textContent = '已插入正文：' + el.dataset.name; setTimeout(scheduleMediaScan, 300); }
       else { statusEl.textContent = '编辑器还没加载好，刷新后再试'; }
     });
     el.querySelector('.at-copy').addEventListener('click', function () {
