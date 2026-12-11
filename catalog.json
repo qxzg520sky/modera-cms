@@ -148,13 +148,13 @@
       "type": "plugin",
       "name": "cache",
       "title": "缓存优化",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "系统内置",
-      "description": "站点加速：首页与文章页 HTML 静态缓存（命中直接输出文件，不查库不渲染，可设过期时间），后台一键清理缓存；静态资源（/uploads、/static）写入长过期头，浏览器二次访问不再回源。后台保存文章/栏目/单页/设置后会自动清空页面缓存。停用插件后所有缓存立即失效、过期头配置自动摘除，站点行为完全还原。",
+      "description": "站点加速：首页与文章页 HTML 静态缓存（命中直接输出文件，不查库不渲染，可设过期时间），后台一键清理；登录会员与业务员访问时不读也不写缓存，避免电商首页被匿名版覆盖。静态资源（/uploads、/static）写入长过期头。后台保存内容后自动清空页面缓存，停用插件立即还原。",
       "file": "plugins/plugin-cache.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-cache.zip",
-      "size": 11327,
-      "sha256": "61f4a8f4e99d3de3ed1d7c3e34344527e9bb2798902248ee600557cc0264b997"
+      "size": 11451,
+      "sha256": "8cf07a780bb9844060641f0ee45423d64c174d2ebcecf56f738f55be5e643aa9"
     },
     {
       "type": "plugin",
@@ -554,6 +554,18 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-webnotes.zip",
       "size": 1010882,
       "sha256": "1d764f94aa97368952272e362fb50cd4d8f723e5cb77d527e191138fbaed393e"
+    },
+    {
+      "type": "theme",
+      "name": "suye",
+      "title": "素野 SUYE 家居选物商城模板",
+      "version": "1.0.1",
+      "author": "Modera CMS",
+      "description": "按「素野 SUYE」家居选物静态站仿制：暖白纸感、宋体大标题、大图与留白，PC 与手机两套独立版式。首页分类、商品、价格、划线价、库存与 SKU 全部读取商城插件真实数据，登录后悬停商品卡出现「加入购物袋 +」，可进入购物车、结算并创建订单；4 分类 12 商品 12 SKU 演示数据、手机购物车卡片化、商城页面统一换肤。需先启用 member 和 shop 插件。",
+      "file": "themes/theme-suye.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-suye.zip",
+      "size": 1896348,
+      "sha256": "cbbf7ef87bd78a3abb09b6439d154b1edfe1c5ab59c621107af2f5df55c69ae5"
     }
   ],
   "updated_at": "2026-12-10 17:23:31"

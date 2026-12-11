@@ -62,8 +62,9 @@
 | 唯星工业 `weixing` | `themes/theme-weixing.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-weixing.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-weixing.zip) |
 | 墨白博客 `ink` | `themes/theme-ink.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-ink.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-ink.zip) |
 | 卡士酸奶 `classykiss` | `themes/theme-classykiss.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-classykiss.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-classykiss.zip) |
+| 素野商城 `suye` | `themes/theme-suye.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-suye.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-suye.zip) |
 
-这里只列常用模板，完整模板清单（共 25 套）以 [catalog.json](https://gitee.com/51iqx/modera-cms/raw/market/catalog.json) 为准；应用市场会按目录自动展示。
+这里只列常用模板，完整模板清单（共 34 套）以 [catalog.json](https://gitee.com/51iqx/modera-cms/raw/market/catalog.json) 为准；应用市场会按目录自动展示。
 
 ### 主题安装与 `style.css` 404
 
