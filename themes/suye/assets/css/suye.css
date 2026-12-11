@@ -1,0 +1,26 @@
+/* 素野 SUYE · Modera 主题适配 */
+.card-buy{display:contents}
+.card__quick{font-family:inherit;border:0;cursor:pointer}
+.topbar a{color:inherit}
+.topbar .sep{opacity:.4}
+.hint a{color:inherit}
+
+@media (max-width:760px){
+  .mgrid .card__quick{
+    display:flex;
+    transform:none;
+    height:38px;
+    font-size:11.5px;
+    letter-spacing:.04em;
+    z-index:5;
+  }
+  .mrow .card__quick{
+    display:flex;
+    transform:none;
+    height:38px;
+    font-size:11.5px;
+    z-index:5;
+  }
+  .card__quick{background:rgba(31,30,28,.92);color:#fff}
+  .card__quick:active{background:#a8814f}
+}

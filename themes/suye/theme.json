@@ -1,0 +1,16 @@
+{
+  "name": "suye",
+  "title": "素野 SUYE 家居商城模板",
+  "version": "1.0.1",
+  "author": "李琦",
+  "description": "仿制素野 SUYE 家居选物站：暖白纸感、宋体标题、大图与留白。首页已接通商城插件，分类、商品、价格、库存和加入购物袋全部来自真实商品数据；PC 与手机两套独立版式，可直接进入购物车和结算。",
+  "screenshot": "themes/suye/screenshot.png",
+  "config": [
+    {"name":"brand_name","label":"品牌中文名","type":"text","default":"素野"},
+    {"name":"brand_en","label":"品牌英文名","type":"text","default":"SUYE"},
+    {"name":"phone","label":"客服电话","type":"text","default":"400-826-0917"},
+    {"name":"mail","label":"联系邮箱","type":"text","default":"hello@suye.studio"},
+    {"name":"addr","label":"品牌地址","type":"text","default":"浙江 · 景德镇 / 杭州"},
+    {"name":"free_ship","label":"包邮门槛（元）","type":"text","default":"299","hint":"只用于前台文案展示，实际运费规则仍在商城插件里设置。"}
+  ]
+}

@@ -1,0 +1,62 @@
+/* 让商城插件页面延续素野的暖白纸感 */
+:root{
+  --sp-blue:#1f1e1c;
+  --sp-cyan:#a8814f;
+  --sp-ink:#242321;
+  --sp-muted:#77736a;
+  --sp-line:#e5e0d5;
+  --sp-bg:#f7f5f0;
+}
+body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:var(--sp-bg);color:var(--sp-ink)}
+a{color:var(--sp-blue)}
+.sp-nav{background:#1f1e1c}
+.sp-logo span{color:#c9a66b}
+.sp-badge-count{background:#c9a66b;color:#1f1e1c}
+.sp-hero{background:linear-gradient(120deg,#1f1e1c,#4a443c 55%,#a8814f);}
+.sp-card{border-radius:2px;border-color:#e7e2d7;box-shadow:0 8px 28px rgba(36,35,33,.05)}
+.sp-btn{border-radius:0;background:#1f1e1c;letter-spacing:.05em}
+.sp-btn:hover{background:#a8814f}
+.sp-cover{background:#ece8df}
+.sp-price{color:#9a5e3d;font-weight:600}
+.sp-ptitle{font-weight:500}
+.sp-pager a{border-radius:0}
+.sp-pager a.on{background:#1f1e1c;border-color:#1f1e1c}
+.sp-note{border-radius:2px}
+.sp-tag{border-radius:99px;background:#f0ece2;color:#77634a}
+.sp-tag.hot{background:#f8e9db;color:#9a5e3d}
+.sp-sku label,.sp-qty,.sp-address{border-radius:2px}
+.sp-sku input:checked + label{border-color:#1f1e1c;background:#f2efe8;color:#1f1e1c}
+.sp-btn.ghost{background:#fff;color:#1f1e1c;border-color:#d8d1c3}
+.sp-btn.ghost:hover{background:#f4f0e7}
+.sp-summary .total span:last-child{color:#9a5e3d}
+
+/* 手机端购物车：只把带数量控件的表格变卡片，结算页商品表保持原样 */
+@media (max-width:700px){
+  .sp-card{overflow-x:auto}
+  .sp-table:has(.sp-qty){font-size:12px;border-collapse:separate;border-spacing:0}
+  .sp-table:has(.sp-qty) thead{display:none}
+  .sp-table:has(.sp-qty),
+  .sp-table:has(.sp-qty) tbody,
+  .sp-table:has(.sp-qty) tr,
+  .sp-table:has(.sp-qty) td{display:block;width:auto}
+  .sp-table:has(.sp-qty) th,
+  .sp-table:has(.sp-qty) td{padding:0;border:0}
+  .sp-table:has(.sp-qty) tr{position:relative;padding:10px 0 44px;border-bottom:1px solid var(--sp-line)}
+  .sp-table:has(.sp-qty) tr:last-child{border-bottom:0}
+  .sp-table:has(.sp-qty) th:nth-child(3),
+  .sp-table:has(.sp-qty) td:nth-child(3),
+  .sp-table:has(.sp-qty) th:nth-child(5),
+  .sp-table:has(.sp-qty) td:nth-child(5){display:none}
+  .sp-table:has(.sp-qty) td:nth-child(1){position:absolute;left:0;top:14px;width:auto}
+  .sp-table:has(.sp-qty) td:nth-child(2){padding-left:26px;padding-right:4px}
+  .sp-table:has(.sp-qty) td:nth-child(4){position:absolute;left:26px;bottom:6px}
+  .sp-table:has(.sp-qty) td:nth-child(6){position:absolute;right:0;bottom:6px}
+  .sp-table:has(.sp-qty) .sp-cartline{gap:8px}
+  .sp-table:has(.sp-qty) .sp-thumb{width:48px;height:48px;flex:none}
+  .sp-table:has(.sp-qty) .sp-cartline b{font-size:13px;line-height:1.35}
+  .sp-table:not(:has(.sp-qty)){font-size:11.5px}
+  .sp-table:not(:has(.sp-qty)) th,
+  .sp-table:not(:has(.sp-qty)) td{padding:8px 4px}
+  .sp-table:not(:has(.sp-qty)) th:nth-child(3),
+  .sp-table:not(:has(.sp-qty)) td:nth-child(3){width:44px;text-align:center}
+}
