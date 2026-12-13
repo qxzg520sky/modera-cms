@@ -11,6 +11,10 @@ class Theme extends Base
     public function index()
     {
         $list = ThemeManager::scan();
+        foreach ($list as &$item) {
+            $item['thumb'] = ThemeManager::thumbnail((string) $item['name']);
+        }
+        unset($item);
         return $this->view('theme/index', [
             'active'    => 'theme',
             'pageTitle' => '模板主题',

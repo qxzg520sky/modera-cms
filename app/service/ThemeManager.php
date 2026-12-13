@@ -54,6 +54,62 @@ class ThemeManager
         return $list;
     }
 
+    /**
+     * 生成后台列表用的轻量缩略图（480×300 WebP，顶部裁切）。
+     * 返回 public 下的访问路径；无原图或 GD 不可用时返回空字符串。
+     */
+    public static function thumbnail(string $name, int $width = 480, int $height = 300): string
+    {
+        if (!preg_match('/^[A-Za-z0-9_\-]{2,40}$/', $name)) {
+            return '';
+        }
+        $srcFile = root_path() . 'themes/' . $name . '/screenshot.png';
+        if (!is_file($srcFile)) {
+            return '';
+        }
+        $dir = root_path() . 'public/uploads/theme-thumbs';
+        if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
+            return '';
+        }
+        $stamp = (string) filemtime($srcFile);
+        $file  = $dir . '/' . $name . '-' . $stamp . '-' . $width . 'x' . $height . '.webp';
+        if (is_file($file) && filesize($file) > 0) {
+            return '/uploads/theme-thumbs/' . basename($file);
+        }
+        if (!function_exists('imagecreatefromstring') || !function_exists('imagewebp')) {
+            return '';
+        }
+        $raw = @file_get_contents($srcFile);
+        if ($raw === false) {
+            return '';
+        }
+        $src = @imagecreatefromstring($raw);
+        if (!$src) {
+            return '';
+        }
+        $sw = imagesx($src);
+        $sh = imagesy($src);
+        // 顶部对齐裁切，优先保留页头与首屏
+        $cropH = (int) min($sh, max(1, (int) round($sw * $height / $width)));
+        $dst = imagecreatetruecolor($width, $height);
+        imagefill($dst, 0, 0, imagecolorallocate($dst, 248, 250, 252));
+        imagecopyresampled($dst, $src, 0, 0, 0, 0, $width, $height, $sw, $cropH);
+        $ok = imagewebp($dst, $file, 82);
+        imagedestroy($dst);
+        imagedestroy($src);
+        if (!$ok || !is_file($file)) {
+            @unlink($file);
+            return '';
+        }
+        // 清理同一主题的旧版本缩略图
+        foreach (glob($dir . '/' . $name . '-*.webp') ?: [] as $old) {
+            if ($old !== $file) {
+                @unlink($old);
+            }
+        }
+        return '/uploads/theme-thumbs/' . basename($file);
+    }
+
     /** 启用主题 */
     public static function enable(string $name): bool
     {

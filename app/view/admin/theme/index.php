@@ -6,19 +6,13 @@
     <span class="muted" style="font-weight:400;font-size:12px">新建主题：复制 themes/default 改个名字即可</span>
   </div>
   <div class="card-body">
-    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px">
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px">
       <?php foreach ($list as $t): ?>
         <div style="border:1px solid #e5e7eb;border-radius:8px;padding:16px">
-          <?php
-            $shot = '';
-            $file = root_path() . 'themes/' . $t['name'] . '/screenshot.png';
-            if (is_file($file)) {
-                $shot = 'data:image/png;base64,' . base64_encode((string) file_get_contents($file));
-            }
-          ?>
+          <?php $shot = (string) ($t['thumb'] ?? ''); ?>
           <?php if ($shot): ?>
-            <div style="border:1px solid #eee;border-radius:6px;overflow:hidden;margin-bottom:12px;background:#f8fafc">
-              <img src="<?= $shot ?>" alt="<?= e($t['title']) ?>" style="display:block;width:100%;height:auto">
+            <div style="border:1px solid #eee;border-radius:6px;overflow:hidden;margin-bottom:12px;background:#f8fafc;aspect-ratio:16/10">
+              <img src="<?= e($shot) ?>" alt="<?= e($t['title']) ?>" width="480" height="300" loading="lazy" decoding="async" style="display:block;width:100%;height:100%;object-fit:cover;object-position:top center">
             </div>
           <?php endif; ?>
           <div style="display:flex;align-items:center;justify-content:space-between">
