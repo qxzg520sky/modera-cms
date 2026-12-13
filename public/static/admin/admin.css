@@ -248,8 +248,8 @@ input[type="checkbox"], input[type="radio"] { width: auto; min-height: 0; margin
 .stat .lab { margin-top: 5px; color: var(--a-muted); font-size: 12px; }
 
 /* ---------- 插件/主题网格卡片内按钮 ---------- */
-.card-body form { display: inline-flex; }
 .card-body .card, .card-body .inner-card { margin: 0; }
+.card-body form.inline-form { display: inline-flex; align-items: center; gap: 6px; }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 960px) {

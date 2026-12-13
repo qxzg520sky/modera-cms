@@ -69,16 +69,16 @@
           </div>
           <div class="cm-act">
             <?php if ((int) $c['status'] !== 1): ?>
-              <form method="post" action="/admin/comment/action"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="op" value="approve"><button class="ok" type="submit">通过</button></form>
+              <form class="inline-form" method="post" action="/admin/comment/action"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="op" value="approve"><button class="ok" type="submit">通过</button></form>
             <?php endif; ?>
             <?php if ((int) $c['status'] !== 0): ?>
-              <form method="post" action="/admin/comment/action"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="op" value="pending"><button type="submit">待审</button></form>
+              <form class="inline-form" method="post" action="/admin/comment/action"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="op" value="pending"><button type="submit">待审</button></form>
             <?php endif; ?>
             <?php if ((int) $c['status'] !== 2): ?>
-              <form method="post" action="/admin/comment/action"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="op" value="spam"><button type="submit">垃圾</button></form>
+              <form class="inline-form" method="post" action="/admin/comment/action"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="op" value="spam"><button type="submit">垃圾</button></form>
             <?php endif; ?>
             <button type="button" class="cm-reply-toggle" data-target="cr-<?= (int) $c['id'] ?>">回复</button>
-            <form method="post" action="/admin/comment/action" onsubmit="return confirm('删除这条评论及其回复？')"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="op" value="delete"><button class="del" type="submit">删除</button></form>
+            <form class="inline-form" method="post" action="/admin/comment/action" onsubmit="return confirm('删除这条评论及其回复？')"><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="op" value="delete"><button class="del" type="submit">删除</button></form>
           </div>
           <div class="cm-reply" id="cr-<?= (int) $c['id'] ?>">
             <form method="post" action="/admin/comment/reply">
