@@ -583,14 +583,14 @@
       "type": "theme",
       "name": "lilac",
       "title": "紫屿博客 LILAC 紫调个人博客模板",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Modera CMS",
       "description": "按参考图画册式个人博客重做：浅紫到淡粉渐变背景、纯白圆角卡片、紫色主色与薄荷/粉色点缀，电脑版含精选大图轮播 + 2×2 侧卡、六宫格分类、文章列表、作者名片、控制面板、随便看看、热门与最近留言、四列栏目速览、友情链接与深紫页脚；手机版是独立模板，含抽屉菜单、整图轮播、横滑分类、文章卡片、作者卡、热门榜与底部 Tabbar，不做缩放。首页轮播接 slider 插件，没有配置轮播时自动回落为精选文章封面，按需启用；支持深色模式、分类、搜索、文章详情、评论、分页与后台模板设置。",
       "file": "themes/theme-lilac.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-lilac.zip",
-      "size": 2506026,
-      "sha256": "36607285ba2b21a706134d1e53f65e92665b5c0509852da9f92f65a7e1c65fbf"
+      "size": 2505098,
+      "sha256": "78f7dcf8fdaf3d904f0717b942f44925e99fbbd9bba81c9e0901e7e1a05e3561"
     }
   ],
-  "updated_at": "2026-12-14 09:10:00"
+  "updated_at": "2026-12-14 09:35:00"
 }
