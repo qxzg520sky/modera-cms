@@ -141,8 +141,8 @@
       "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；1.4.1 前台 /ai 增加多层防刷：问题字数上限、提问冷却、每 IP 时/日次数、全站每日 token 预算、相同问题缓存，可设置只回答站内资料，未命中不调模型。",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 86129,
-      "sha256": "43271e18e04021b40b1e7ba08e9c006542e096c19f4782de274a77f3dd5f0a4f"
+      "size": 86163,
+      "sha256": "b01eb4fc5a983e3acfd38120614aa27cfea44c277ed1b419a62366aa51891140"
     },
     {
       "type": "plugin",
@@ -592,5 +592,5 @@
       "sha256": "f89dce33233f3ab23e1ece39f31194bb8fc7a206ec442e37fdc37c0fa2f7c50b"
     }
   ],
-  "updated_at": "2026-12-14 16:14:22"
+  "updated_at": "2026-12-14 16:16:37"
 }
