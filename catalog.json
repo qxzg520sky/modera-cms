@@ -136,13 +136,13 @@
       "type": "plugin",
       "name": "ai",
       "title": "AI 写作与知识库",
-      "version": "1.4.0",
+      "version": "1.4.1",
       "author": "Modera",
-      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；1.4.0 批量生成改为服务端后台队列，关掉页面继续写，重开后台自动接管进度，可随时停止与继续",
+      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；1.4.1 前台 /ai 增加多层防刷：问题字数上限、提问冷却、每 IP 时/日次数、全站每日 token 预算、相同问题缓存，可设置只回答站内资料，未命中不调模型。",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 81416,
-      "sha256": "82798b0612cd9927c39ee573a3e54ffc0e895fe0275ea7ca124e17ceb2ebb6aa"
+      "size": 86117,
+      "sha256": "cbc4ccebc696f8e6abf20d85a67470b40905146b7fb760cf4207126ef505dda3"
     },
     {
       "type": "plugin",
@@ -592,5 +592,5 @@
       "sha256": "f89dce33233f3ab23e1ece39f31194bb8fc7a206ec442e37fdc37c0fa2f7c50b"
     }
   ],
-  "updated_at": "2026-12-14 10:45:00"
+  "updated_at": "2026-12-14 16:09:09"
 }
