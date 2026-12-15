@@ -62,6 +62,7 @@ $navBaseGroups = [
         ['key' => 'article', 'title' => '文章管理', 'url' => '/admin/article', 'ico' => '📝'],
         ['key' => 'category', 'title' => '栏目管理', 'url' => '/admin/category', 'ico' => '🗂'],
         ['key' => 'page', 'title' => '单页管理', 'url' => '/admin/page', 'ico' => '📄'],
+        ['key' => 'media', 'title' => '媒体库', 'url' => '/admin/media', 'ico' => '🖼'],
         ['key' => 'comment', 'title' => '评论管理', 'url' => '/admin/comment', 'ico' => '💬', 'badge' => (function () {
             try {
                 \app\service\SchemaService::ensure();

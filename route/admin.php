@@ -39,6 +39,13 @@ Route::group('admin', function () {
     Route::post('page/save', 'admin.Page/save');
     Route::post('page/delete', 'admin.Page/delete');
 
+    // 媒体库
+    Route::get('media', 'admin.Media/index');
+    Route::get('media/items', 'admin.Media/items');
+    Route::post('media/upload', 'admin.Media/upload');
+    Route::post('media/external', 'admin.Media/external');
+    Route::post('media/delete', 'admin.Media/delete');
+
     // 模板
     Route::get('theme', 'admin.Theme/index');
     Route::get('theme/settings', 'admin.Theme/settings');

@@ -451,6 +451,42 @@ if (!function_exists('lang_switcher')) {
     }
 }
 
+if (!function_exists('media_picker_assets')) {
+    /** 媒体选择器资源，只在后台编辑器页面按需加载一次 */
+    function media_picker_assets(): string
+    {
+        static $done = false;
+        if ($done) {
+            return '';
+        }
+        $done = true;
+
+        $js  = root_path() . 'public/static/admin/media-picker.js';
+        $css = root_path() . 'public/static/admin/media-picker.css';
+        if (!is_file($js)) {
+            return '';
+        }
+        $v    = (string) @filemtime($js);
+        $base = '/static/admin';
+        $out  = '';
+        if (is_file($css)) {
+            $out .= '<link rel="stylesheet" href="' . e($base . '/media-picker.css?v=' . @filemtime($css)) . '">';
+        }
+        return $out . '<script src="' . e($base . '/media-picker.js?v=' . $v) . '"></script>';
+    }
+}
+
+if (!function_exists('media_picker_button')) {
+    /** 编辑器上方的“从媒体库插入”按钮，点击后由 media-picker.js 处理 */
+    function media_picker_button(string $name = ''): string
+    {
+        return '<div class="edx-media-bar">'
+            . '<button type="button" class="edx-media-open" data-media-editor="' . e($name) . '">🖼 从媒体库插入</button>'
+            . '<span>本地图片、视频、音频、附件和外链，点选后插入正文</span>'
+            . '</div>';
+    }
+}
+
 if (!function_exists('rich_editor')) {
     /**
      * 富文本编辑器（wangEditor 5，本地文件，不依赖外网）
@@ -484,13 +520,15 @@ if (!function_exists('rich_editor')) {
             $loaded = true;
             $out .= '<link rel="stylesheet" href="/static/editor/wangeditor/style.css">';
             $out .= '<script src="/static/editor/wangeditor/index.js"></script>';
+            $out .= media_picker_assets();
             $out .= '<style>.re-box{border:1px solid #e5e7eb;border-radius:8px;overflow:hidden;background:#fff}'
                 . '.re-toolbar{border-bottom:1px solid #e5e7eb;background:#fafbfc}'
                 . '.re-body{overflow-y:auto}.re-body .w-e-text-container{background:#fff}'
                 . '.re-hint{font-size:12px;color:#9aa3af;margin:6px 0 0}</style>';
         }
 
-        $out .= '<div class="re-box"><div id="' . $id . '_tb" class="re-toolbar"></div>'
+        $out .= media_picker_button($name)
+            . '<div class="re-box"><div id="' . $id . '_tb" class="re-toolbar"></div>'
             . '<div id="' . $id . '_ed" class="re-body" style="height:' . e($height) . '"></div></div>'
             . '<div class="re-hint">支持加粗、标题、列表、表格、链接，图片可直接上传或粘贴网络地址</div>'
             . '<textarea name="' . e($name) . '" id="' . $id . '_ta" style="display:none">' . e($value) . '</textarea>';
@@ -500,7 +538,7 @@ if (!function_exists('rich_editor')) {
             . 'var editor=E.createEditor({selector:"#' . $id . '_ed",html:ta.value||"<p><br></p>",config:{placeholder:"在这里写正文…",MENU_CONF:{uploadImage:{customUpload:function(file,insertFn){var f=new FormData();f.append("file",file);fetch("/admin/upload/image",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.errno===0&&j.data&&j.data.url){insertFn(j.data.url,j.data.alt||"",j.data.href||"")}else{alert((j&&j.message)||"图片上传失败")}}).catch(function(){alert("图片上传失败，检查网络")})}}}}});'
             . 'E.createToolbar({editor:editor,selector:"#' . $id . '_tb",config:{excludeKeys:["fullScreen"]}});'
             . 'window.ModeraEditor=window.ModeraEditor||{instances:{}};'
-            . 'window.ModeraEditor.instances[' . json_encode($name, JSON_UNESCAPED_UNICODE) . ']={kind:"wangeditor",get:function(){return editor.getHtml()},set:function(html){html=html||"<p><br></p>";editor.setHtml(html);ta.value=html;},insert:function(html){html=html||"";if(editor.dangerouslyInsertHtml){editor.dangerouslyInsertHtml(html)}else{editor.setHtml((editor.getHtml()||"")+html)}ta.value=editor.getHtml();}};'
+            . 'window.ModeraEditor.instances[' . json_encode($name, JSON_UNESCAPED_UNICODE) . ']={kind:"wangeditor",get:function(){return editor.getHtml()},set:function(html){html=html||"<p><br></p>";editor.setHtml(html);ta.value=html;},insert:function(html){html=html||"";var before=editor.getHtml()||"";editor.setHtml(before+html);ta.value=editor.getHtml();},insertMedia:function(item){var html=window.ModeraMediaPicker?ModeraMediaPicker.html(item):"";if(html)this.insert(html);}};'
             . 'if(ta.form){ta.form.addEventListener("submit",function(){ta.value=editor.getHtml()})}';
 
         return $out . '<script>(function(){' . $js . '})();</script>';

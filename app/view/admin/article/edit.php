@@ -80,6 +80,7 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
 </style>
 
 <form method="post" action="/admin/article/save" id="at-form">
+<?= media_picker_assets() ?>
 <input type="hidden" name="id" value="<?= (int) ($r['id'] ?? 0) ?>">
 <input type="hidden" name="attachment_ids" id="at-attach-ids" value="<?= e(implode(',', array_map(static fn($a) => (int) $a['id'], $attachments ?? []))) ?>">
 
@@ -178,6 +179,11 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
 
     <div class="at-pane <?= !empty($contentMedia) ? 'on' : '' ?>" id="at-pane-att">
       <div class="at-box">
+        <h4>媒体库</h4>
+        <?= media_picker_button('content') ?>
+      </div>
+
+      <div class="at-box">
         <div class="at-media-head">
           <h4>正文媒体</h4>
           <span class="at-media-count" id="at-media-count"><?= count($contentMedia ?? []) ?> 个</span>
@@ -221,6 +227,7 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
               <div class="at-attach-meta"><b><?= e((string) $a['name']) ?></b><small><?= e((string) ($a['size_text'] ?? '')) ?> · <?= e((string) $a['ext']) ?></small></div>
               <div class="at-attach-ops">
                 <button type="button" class="at-insert">插入正文</button>
+                <button type="button" class="at-link">插入链接</button>
                 <button type="button" class="at-copy">复制链接</button>
                 <button type="button" class="at-del del">删除</button>
               </div>
@@ -283,6 +290,26 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
     return String(s).replace(/[&<>"']/g, function (c) {
       return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
     });
+  }
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).catch(function () { fallbackCopy(text); });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+  function fallbackCopy(text) {
+    var t = document.createElement('textarea');
+    t.value = text;
+    t.style.position = 'fixed';
+    t.style.opacity = '0';
+    document.body.appendChild(t);
+    t.select();
+    try { document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+  }
+  function absUrl(url) {
+    try { return new URL(url, location.href).href; } catch (e) { return url; }
   }
 
   var mediaGrid = document.getElementById('at-media-grid');
@@ -386,19 +413,15 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
       var card = e.target.closest('.at-media-card');
       if (!card) return;
       var url = card.dataset.url;
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(url);
-        statusEl.textContent = '链接已复制：' + url;
-      } else {
-        window.prompt('复制这个地址', url);
-      }
+      copyText(absUrl(url));
+      statusEl.textContent = '链接已复制：' + absUrl(url);
     });
     form.addEventListener('input', scheduleMediaScan);
     form.addEventListener('change', scheduleMediaScan);
     form.addEventListener('submit', scanMedia);
   }
   function insertHtml(item) {
-    var url = item.url, name = item.name || '';
+    var url = esc(item.url), name = item.name || '';
     if (item.is_image) {
       return '<p><img src="' + url + '" alt="' + esc(name) + '"></p>';
     }
@@ -412,17 +435,25 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
     return '<p><a href="' + url + '" target="_blank" rel="noopener">[附件] ' + esc(name) + '</a></p>';
   }
   function bindItem(el, item) {
-    el.dataset.id = item.id; el.dataset.url = item.url; el.dataset.name = item.name;
-    el.dataset.ext = item.ext; el.dataset.image = item.is_image ? 1 : 0;
+    if (item && item.id !== undefined) {
+      el.dataset.id = item.id; el.dataset.url = item.url; el.dataset.name = item.name;
+      el.dataset.ext = item.ext; el.dataset.image = item.is_image ? 1 : 0;
+    }
     el.querySelector('.at-insert').addEventListener('click', function () {
       var ed = window.ModeraEditor && window.ModeraEditor.instances && window.ModeraEditor.instances.content;
       var html = insertHtml({url: el.dataset.url, name: el.dataset.name, ext: el.dataset.ext, is_image: Number(el.dataset.image)});
       if (ed && ed.insert) { ed.insert(html); statusEl.textContent = '已插入正文：' + el.dataset.name; setTimeout(scheduleMediaScan, 300); }
       else { statusEl.textContent = '编辑器还没加载好，刷新后再试'; }
     });
+    el.querySelector('.at-link').addEventListener('click', function () {
+      var ed = window.ModeraEditor && window.ModeraEditor.instances && window.ModeraEditor.instances.content;
+      var html = '<p><a href="' + esc(el.dataset.url) + '" target="_blank" rel="noopener">' + esc(el.dataset.name) + '</a></p>';
+      if (ed && ed.insert) { ed.insert(html); statusEl.textContent = '已插入链接：' + el.dataset.name; setTimeout(scheduleMediaScan, 300); }
+      else { statusEl.textContent = '编辑器还没加载好，刷新后再试'; }
+    });
     el.querySelector('.at-copy').addEventListener('click', function () {
-      navigator.clipboard && navigator.clipboard.writeText(el.dataset.url);
-      statusEl.textContent = '链接已复制：' + el.dataset.url;
+      copyText(absUrl(el.dataset.url));
+      statusEl.textContent = '链接已复制：' + absUrl(el.dataset.url);
     });
     el.querySelector('.at-del').addEventListener('click', function () {
       if (!confirm('删除这个附件？已插入正文的链接不会自动删除。')) return;
@@ -453,7 +484,7 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
           el.className = 'at-attach-item';
           el.innerHTML = '<div class="at-attach-ico">' + (d.is_image ? '<img src="' + esc(d.url) + '" alt="">' : esc((d.ext || '').toUpperCase())) + '</div>' +
             '<div class="at-attach-meta"><b>' + esc(d.name) + '</b><small>' + sizeText(d.size) + ' · ' + esc(d.ext) + '</small></div>' +
-            '<div class="at-attach-ops"><button type="button" class="at-insert">插入正文</button><button type="button" class="at-copy">复制链接</button><button type="button" class="at-del del">删除</button></div>';
+            '<div class="at-attach-ops"><button type="button" class="at-insert">插入正文</button><button type="button" class="at-link">插入链接</button><button type="button" class="at-copy">复制链接</button><button type="button" class="at-del del">删除</button></div>';
           list.appendChild(el);
           empty.style.display = 'none';
           bindItem(el, d);
