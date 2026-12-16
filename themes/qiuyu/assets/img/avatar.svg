@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="25%" r="85%">
+      <stop offset="0" stop-color="#f7e8d3"/><stop offset="1" stop-color="#d8b58f"/>
+    </radialGradient>
+  </defs>
+  <rect width="160" height="160" rx="80" fill="url(#g)"/>
+  <circle cx="112" cy="44" r="18" fill="#b84b37" opacity=".18"/>
+  <path d="M23 126c24-20 49-29 76-28 14 1 26 6 37 14" fill="none" stroke="#8a6246" stroke-width="2" opacity=".35"/>
+  <text x="80" y="104" text-anchor="middle" font-family="STSong, Songti SC, SimSun, serif" font-size="72" fill="#3b332b">秋</text>
+</svg>
