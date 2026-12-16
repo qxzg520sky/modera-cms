@@ -511,13 +511,13 @@
       "type": "plugin",
       "name": "market",
       "title": "应用市场",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "author": "Modera",
-      "description": "在线浏览并下载安装 Modera 插件与模板；自动比对云端版本，已安装模块可一键在线升级，升级前自动备份旧版。模板卡片带效果缩略图，可直接看到首页与内页样式。程序默认只带 default 模板和 example 插件，其余模块从应用市场按需获取。",
+      "description": "在线浏览并下载安装 Modera 插件与模板；自动比对云端版本，已安装模块可一键在线升级，升级前自动备份旧版。模板缩略图随插件一起打包，后台直接显示模板效果，不依赖外部演示站或网络。程序默认只带 default 模板和 example 插件，其余模块从应用市场按需获取。",
       "file": "plugins/plugin-market.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-market.zip",
-      "size": 118874,
-      "sha256": "4df3101fac919b9f20cf776d86f3c407a4dcb8dfd35b3ac1a7b033242b836845"
+      "size": 1390108,
+      "sha256": "e7948fc3cdccdb26b85f00c70e53357efee377e06f9d5ddf7957db6f60c4e185"
     },
     {
       "type": "theme",
@@ -604,5 +604,5 @@
       "sha256": "c92c6664e57360383bb820c2b6d86a2fa09ca0c34a74a832c8b6185acc54ca44"
     }
   ],
-  "updated_at": "2026-12-15 06:27:42"
+  "updated_at": "2026-12-16 08:45:57"
 }
