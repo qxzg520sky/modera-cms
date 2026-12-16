@@ -139,3 +139,21 @@ theme-classykiss.zip
 - 所有模块包只从 `catalog.json` 里声明的 `https` 地址下载，并校验 zip 内的 `plugin.json` / `theme.json` 与目录条目一致。
 - 有 `sha256` 时会强制校验；校验失败不会安装。
 - 应用市场是后台管理员工具，不会在前台暴露安装入口。
+
+## 模板上架必须带缩略图
+
+市场后台的卡片直接显示模板效果图，缩略图随 `plugin-market.zip` 一起发，**不引用任何外部演示站**，断网或 demo1 关站都不影响。
+
+发布新模板的固定流程：
+
+1. 主题目录里放 `screenshot.png`（市场详情图），并在 `themes/` 打出 `theme-<name>.zip`；
+2. 把该模板封面压成 `560px` 宽的 JPG，放到插件源目录 `assets/thumbs/<name>.jpg`（后台通过 `/market/thumb/<name>` 输出）；
+3. 重新打 `plugin-market.zip`，更新 `catalog.json` 里的 size 与 sha256；
+4. 跑自检，缺图直接拦下：
+
+```bash
+python3 tools/market_audit.py
+# ✓ 缩略图检查通过 / ✗ 列出缺 screenshot.png 或缺 thumb 的模板，退出码 1
+```
+
+缺 `screenshot.png` 或缺 `assets/thumbs/<name>.jpg` 的主题不允许发布，`market_audit.py` 会直接报错。
