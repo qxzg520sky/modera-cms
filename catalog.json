@@ -20,7 +20,7 @@
       "author": "Modera CMS",
       "description": "向「秋記 Autumn」暖纸个人博客致敬的原创双栏主题：米灰纸纹、砖红栏目标签、宋体标题、左侧文章流 + 348px 侧栏，首页大图刊头、博主简介、建站历程、本月在读、常用工具、最新发布、标签云与网站统计并排；分类页、文章页、单页、分类总览、归档与搜索统一版式，PC 与手机自适应。支持后台改刊名、刊头图、博主资料、侧栏手记、自定义导航、广告与代码注入，内置 4 张原创秋日配图和默认印章头像。",
       "file": "themes/theme-qiuyu.zip",
-      "url": "https://www.webfixer.cn/downloads/theme-qiuyu.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-qiuyu.zip",
       "size": 1270351,
       "sha256": "c291825869f759605c4f156a0f2ebdc2bc2e713b8d07a675142ad2e76ea5a0f9"
     },
