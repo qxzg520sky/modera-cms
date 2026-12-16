@@ -516,8 +516,8 @@
       "description": "在线浏览并下载安装 Modera 插件与模板；自动比对云端版本，已安装模块可一键在线升级，升级前自动备份旧版。模板缩略图随插件一起打包，后台直接显示模板效果，不依赖外部演示站或网络。程序默认只带 default 模板和 example 插件，其余模块从应用市场按需获取。",
       "file": "plugins/plugin-market.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-market.zip",
-      "size": 1390108,
-      "sha256": "e7948fc3cdccdb26b85f00c70e53357efee377e06f9d5ddf7957db6f60c4e185"
+      "size": 1390137,
+      "sha256": "02e4a649a8072761cad69f48a8b8843b6b27da908d0cc8a44f16d44e1b4d6614"
     },
     {
       "type": "theme",
@@ -604,5 +604,5 @@
       "sha256": "c92c6664e57360383bb820c2b6d86a2fa09ca0c34a74a832c8b6185acc54ca44"
     }
   ],
-  "updated_at": "2026-12-16 08:45:57"
+  "updated_at": "2026-12-16 08:49:24"
 }
