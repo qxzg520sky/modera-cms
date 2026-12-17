@@ -559,13 +559,13 @@
       "type": "theme",
       "name": "xichuang",
       "title": "西窗手记 双端独立博客模板",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Modera CMS",
-      "description": "按「西窗手记」参考站整站仿制：纸感米白与墨绿、衬线大字、刊头与编号要目。电脑版与手机版是两套完全独立的模板，不做自适应：电脑版含通栏头条、最新文章、分类索引、精选双卡与订阅暗带；手机版含抽屉菜单、通栏头图、横滑分类、两列精选、分类索引与底部 Tabbar。文章、分类、分页、归档全部接 Modera 数据库，自带 5 分类 67 篇演示文章。 1.0.1 起支持后台模板设置：Logo、站点名、页头广告、head/footer 注入、页脚说明，均可视化配置。",
+      "description": "按「西窗手记」参考站整站仿制：纸白墨色、衬线大字、刊头与编号要目。电脑版与手机版是两套完全独立的模板，不做自适应：电脑版含通栏头条、最新文章、分类索引、精选双卡与订阅暗带；手机版含抽屉菜单、通栏头图、横滑分类、两列精选、分类索引与底部 Tabbar。1.0.3 增加文档库页面，/docs 与文章页共用纸墨排版，支持分类、搜索、正文预览与下载。",
       "file": "themes/theme-xichuang.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-xichuang.zip",
-      "size": 5722473,
-      "sha256": "a644e59bd54609ba14e57a78c535d6ee2b3d4e847f1064d8bab63411ab9d7472"
+      "size": 5727265,
+      "sha256": "e31b0636f8669c3bf505eec6f4a593055ebbe72790505d8bbcc7147c9da5e08f"
     },
     {
       "type": "theme",
@@ -628,5 +628,5 @@
       "sha256": "69c8f8d78ab5dfb29d75e039f100c180b7dfe732d153029b2f12dbeaa2d90ee9"
     }
   ],
-"updated_at": "2026-12-17T22:47:35Z"
+  "updated_at": "2026-12-17T22:47:35Z"
 }
