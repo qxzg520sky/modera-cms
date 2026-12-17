@@ -80,9 +80,16 @@ class Index extends BaseController
         $page = max(1, (int) $this->request->get('page', 1));
         $size = (int) setting('article_page_size', 10);
         $size = $size > 0 ? $size : 10;
+
+        // 首页排序：默认按发布时间（id），?sort=hot 按阅读量；只接受白名单，避免 SQL 注入
+        $sort     = strtolower(trim((string) $this->request->get('sort', '')));
+        $sort     = $sort === 'hot' ? 'hot' : 'new';
+        $sortOrder = $sort === 'hot' ? 'views desc, id desc' : 'id desc';
+        $sortQuery = $sort === 'hot' ? '?sort=hot' : '';
+
         $homeBuild = static fn () => Db::name('article')->where('status', 1)->where('is_top', 0);
         $total = (int) $homeBuild()->count();
-        $homeArticles = $homeBuild()->order('id desc')->page($page, $size)->select()->toArray();
+        $homeArticles = $homeBuild()->order($sortOrder)->page($page, $size)->select()->toArray();
         $homeArticles = $this->langify($homeArticles, ['title', 'summary', 'content', 'seo_title', 'seo_keywords', 'seo_description']);
         $sticky = Db::name('article')->where('status', 1)->where('is_top', 1)
             ->order('id desc')->limit(5)->select()->toArray();
@@ -99,7 +106,13 @@ class Index extends BaseController
             'page'         => $page,
             'size'         => $size,
             'total'        => $total,
-            'pagerBase'    => lang_path('/'),
+            'pagerBase'    => lang_path('/') . $sortQuery,
+            'sort'         => $sort,
+            'sortQuery'    => $sortQuery,
+            'sortUrls'     => [
+                'new' => lang_path('/'),
+                'hot' => lang_path('/') . '?sort=hot',
+            ],
             'pages'        => $pages,
             'seoTitle'     => setting('site_name', '企业网站'),
             'seoKeywords'  => setting('site_keywords', ''),
