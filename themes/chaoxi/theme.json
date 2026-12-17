@@ -1,0 +1,33 @@
+{
+  "name": "chaoxi",
+  "title": "潮汐笔记 · 冷蓝拼图博客模板",
+  "version": "1.0.0",
+  "author": "Modera CMS",
+  "description": "向经典双栏博客致敬的冷调原创主题：深墨蓝固定左栏、雾蓝纸面、珊瑚红点缀，首页五格拼图头条、一周热门榜、热门推荐与文章流；右侧作者名片、站内搜索、随机推荐、广告位与热门标签。分类页、文章页、单页、归档、分类总览与搜索统一版式，桌面三栏、平板两栏、手机单栏自适应。支持后台改刊名、刊头图、博主资料、侧栏手记、导航、广告与代码注入，内置 5 张原创冷调摄影配图。",
+  "screenshot": "screenshot.png",
+  "config": [
+    {"name":"brand_name","label":"刊名","type":"text","default":"潮汐笔记","hint":"留空读取系统站点名称。"},
+    {"name":"brand_en","label":"英文刊名","type":"text","default":"TIDE NOTES"},
+    {"name":"logo","label":"Logo 图片","type":"image","default":"","hint":"留空显示主题自带潮汐标记。"},
+    {"name":"hero_image","label":"首页刊头图","type":"image","default":"/theme/assets/img/hero-city.jpg","hint":"建议 1600×900 横幅图，留空使用主题自带城市图。"},
+    {"name":"hero_kicker","label":"刊头小字","type":"text","default":"TIDE · NOTES FROM A COOL CITY"},
+    {"name":"hero_title","label":"刊头主句","type":"text","default":"把日子写成一页一页，等潮水慢慢退去。"},
+    {"name":"hero_sub","label":"刊头副句","type":"text","default":"写建站，也写生活。记录技术取舍、城市里的光，以及那些值得被留下来的普通时刻。"},
+    {"name":"author_name","label":"博主姓名","type":"text","default":"李琦"},
+    {"name":"author_job","label":"博主身份","type":"text","default":"独立开发者 / 建站笔记作者"},
+    {"name":"author_location","label":"所在地","type":"text","default":"甘肃 · 酒泉"},
+    {"name":"author_since","label":"开始建站年份","type":"text","default":"2003"},
+    {"name":"author_bio","label":"博主简介","type":"textarea","default":"在西北小城写代码，也拍照片。白天折腾服务器与模板，晚上读书写字。相信慢一点的东西更耐看。"},
+    {"name":"author_avatar","label":"博主头像","type":"image","default":"","hint":"留空显示主题自带的潮汐头像。"},
+    {"name":"note_title","label":"侧栏手记标题","type":"text","default":"写在岸上"},
+    {"name":"note_text","label":"侧栏手记正文","type":"textarea","default":"2003 年第一次摸到互联网，XP 是当时的主操作系统，热血传奇、梦幻西游是网吧里的共同记忆。\n后来有了自己的第一台服务器，开始把踩过的坑一条条写下来。"},
+    {"name":"note_sign","label":"侧栏手记落款","type":"text","default":"潮起潮落，写下来就不算白过。"},
+    {"name":"footer_quote","label":"页脚每日一句","type":"text","default":"潮水退去以后，沙滩上总会留下点什么。"},
+    {"name":"custom_navs","label":"自定义导航","type":"textarea","default":"首页 | / | _self\n技术笔记 | /c/tech | _self\n生活随笔 | /c/life | _self\n设计摄影 | /c/design-photo | _self\n建站笔记 | /c/build-notes | _self\n关于 | /p/m-about | _self","hint":"一行一条：标题 | 链接 | 打开方式。"},
+    {"name":"ad_rail","label":"左栏广告位","type":"code","default":"","hint":"输出在左栏导航下方，可放 200×90 小图或文字链。"},
+    {"name":"ad_sidebar","label":"右栏广告位","type":"code","default":"","hint":"输出在右栏随机推荐下方，建议 300×150。"},
+    {"name":"inject_head","label":"head 注入","type":"code","default":"","hint":"输出在 </head> 前，适合统计代码、字体或 meta 验证。"},
+    {"name":"inject_footer","label":"footer 注入","type":"code","default":"","hint":"输出在 </body> 前。"},
+    {"name":"footer_note","label":"页脚版权说明","type":"text","default":"","hint":"留空自动使用系统版权设置。"}
+  ]
+}

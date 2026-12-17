@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160" viewBox="0 0 160 160">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1b4150"/>
+      <stop offset="1" stop-color="#0d1c25"/>
+    </linearGradient>
+  </defs>
+  <rect width="160" height="160" fill="url(#g)"/>
+  <circle cx="116" cy="40" r="18" fill="#ff5a5f" opacity=".9"/>
+  <path d="M-10 104c28-30 50-30 78 0s50 30 78 0 50 30 78 0" fill="none" stroke="#9fd3df" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+  <path d="M-10 126c28-30 50-30 78 0s50 30 78 0 50 30 78 0" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" opacity=".35"/>
+  <text x="80" y="76" text-anchor="middle" font-family="Songti SC,serif" font-size="26" fill="#fff" letter-spacing="4">潮汐</text>
+</svg>
