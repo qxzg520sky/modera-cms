@@ -277,6 +277,20 @@ class Market
             return null;
         }
 
+        // 模板缩略图随插件打包，后台优先读本地图，不依赖外部演示站
+        $screenshot = trim((string) ($item['screenshot'] ?? ''));
+        if ($type === 'theme') {
+            $thumb = __DIR__ . '/../assets/thumbs/' . $name . '.jpg';
+            if (is_file($thumb)) {
+                $screenshot = '/market/thumb/' . rawurlencode($name);
+            } elseif ($screenshot === '') {
+                $screenshot = 'https://demo1.modera.webfixer.cn/assets/screens/' . rawurlencode($name) . '/cover-desktop.jpg';
+            }
+        }
+        if ($screenshot !== '' && !preg_match('#^(https?://|/)#', $screenshot)) {
+            $screenshot = '';
+        }
+
         return [
             'type'        => $type,
             'name'        => $name,
@@ -286,6 +300,7 @@ class Market
             'description' => (string) ($item['description'] ?? ''),
             'file'        => $file,
             'url'         => $url,
+            'screenshot'  => $screenshot,
             'sha256'      => (string) ($item['sha256'] ?? ''),
             'size'        => (int) ($item['size'] ?? 0),
             'requires'    => array_values((array) ($item['requires'] ?? [])),

@@ -50,6 +50,9 @@ $curLang    = current_lang();
           <a href="<?= e(lang_path('/c/' . $c['slug'])) ?>"><?= e($c['name']) ?></a>
         <?php endif; ?>
       <?php endforeach; ?>
+      <?php if (setting('docs_enabled', '1') === '1' && setting('docs_nav_show', '1') === '1'): ?>
+        <a href="/docs"><?= e(setting('docs_title', '资料库')) ?></a>
+      <?php endif; ?>
       <?php if (!empty($pages)): ?>
         <div class="nav-sub-wrap">
           <a class="nav-sub-toggle" href="<?= e(lang_path('/p/' . $pages[0]['slug'])) ?>"><?= e(lang('关于公司')) ?><span class="caret">▾</span></a>

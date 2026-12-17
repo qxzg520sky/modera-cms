@@ -11,5 +11,8 @@ Route::post('admin/plugin/market/install', 'plugins\market\controller\Admin@inst
 Route::post('admin/plugin/market/upgrade', 'plugins\market\controller\Admin@upgrade')
     ->middleware(\app\middleware\AdminAuth::class);
 
+// 模板缩略图：无需登录，浏览器直接读本地打包图
+Route::get('market/thumb/<name>', 'plugins\\market\\controller\\Admin@thumb');
+
 Route::get('admin/plugin/market/refresh', 'plugins\market\controller\Admin@refresh')
     ->middleware(\app\middleware\AdminAuth::class);

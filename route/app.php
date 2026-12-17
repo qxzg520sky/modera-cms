@@ -37,7 +37,7 @@ try {
     $pageSlugs = \think\facade\Db::name('page')->where('status', 1)
         ->whereNotIn('template', ['', 'page'])->column('slug');
     $reserved  = ['admin', 'theme', 'static', 'search', 'install', 'upload', 'uploads', 'api',
-                  'sitemap', 'robots', 'feed', 'rss', 'runtime', 'plugins', 'mobile', 'index'];
+                  'sitemap', 'robots', 'feed', 'rss', 'runtime', 'plugins', 'mobile', 'index', 'docs'];
     foreach ((array) $pageSlugs as $pageSlug) {
         $pageSlug = trim((string) $pageSlug);
         if ($pageSlug === '' || in_array(strtolower($pageSlug), $reserved, true)
@@ -64,6 +64,15 @@ if ($plPage !== 'p') {
 }
 
 Route::get('search', 'Index/search');
+
+// 文档库：列表 / 详情 / 下载 / 文件内嵌 / 定时索引入口
+// 具体路由必须排在 /docs 前面，否则 /docs 会先吃掉 /docs/xxx 这种两段地址
+Route::get('docs/refresh', 'Docs/refresh');
+Route::get('docs/download/:id', 'Docs/download')->pattern(['id' => '\d+']);
+Route::get('docs/file/:id', 'Docs/file')->pattern(['id' => '\d+']);
+Route::get('docs/:slug', 'Docs/show')->pattern(['slug' => '[A-Za-z0-9\-_]+']);
+Route::get('docs', 'Docs/index');
+
 Route::post('comment/post', 'Comment/post');
 Route::get('theme/:file', 'Index/asset')->pattern(['file' => '[\w\.\-\/]+']);
 // 上传文件兜底：站点根不在 public 时 /uploads 走 PHP

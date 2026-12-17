@@ -6,8 +6,8 @@ namespace app\service;
 use think\facade\Db;
 
 /**
- * 轻量结构升级：老站不需要手工跑 SQL，访问后台/前台时自动补齐评论、附件相关表和字段。
- * 用 runtime/schema_v3.lock 做标记，清缓存不会反复执行。
+ * 轻量结构升级：老站不需要手工跑 SQL，访问后台/前台时自动补齐评论、附件、文档库相关表和字段。
+ * 用 runtime/schema_v{VERSION}.lock 做标记，清缓存不会反复执行。
  */
 class SchemaService
 {
@@ -75,6 +75,99 @@ class SchemaService
                     Db::execute("ALTER TABLE `{$p}article` ADD COLUMN `allow_comment` tinyint(3) NOT NULL DEFAULT '1' AFTER `is_top`");
                 }
             } catch (\Throwable $e) {
+            }
+
+            // 文档库：分类、全文分片索引，以及附件上的公开/展示字段。
+            // 索引和附件分开存，AI 插件只是消费者，插件停用也不影响文档本身和前台文档库。
+            Db::execute("CREATE TABLE IF NOT EXISTS `{$p}doc_category` (
+              `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
+              `name` varchar(60) NOT NULL DEFAULT '',
+              `slug` varchar(80) NOT NULL DEFAULT '',
+              `description` varchar(255) NOT NULL DEFAULT '',
+              `sort` int(11) NOT NULL DEFAULT '0',
+              `status` tinyint(3) NOT NULL DEFAULT '1',
+              `create_time` datetime DEFAULT NULL,
+              PRIMARY KEY (`id`),
+              UNIQUE KEY `slug` (`slug`),
+              KEY `status` (`status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;");
+
+            Db::execute("CREATE TABLE IF NOT EXISTS `{$p}doc_index` (
+              `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
+              `attachment_id` int(10) unsigned NOT NULL DEFAULT '0',
+              `chunk_no` int(10) unsigned NOT NULL DEFAULT '0',
+              `title` varchar(200) NOT NULL DEFAULT '',
+              `category` varchar(80) NOT NULL DEFAULT '',
+              `ext` varchar(20) NOT NULL DEFAULT '',
+              `slug` varchar(160) NOT NULL DEFAULT '',
+              `content` mediumtext,
+              `chars` int(10) unsigned NOT NULL DEFAULT '0',
+              `create_time` datetime DEFAULT NULL,
+              PRIMARY KEY (`id`),
+              KEY `attachment_id` (`attachment_id`),
+              KEY `slug` (`slug`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;");
+
+            $docCols = [
+                'doc_public'       => "tinyint(3) NOT NULL DEFAULT '0' AFTER `create_time`",
+                'doc_category_id'  => "int(10) unsigned NOT NULL DEFAULT '0' AFTER `doc_public`",
+                'doc_title'        => "varchar(200) NOT NULL DEFAULT '' AFTER `doc_category_id`",
+                'doc_summary'      => "varchar(500) NOT NULL DEFAULT '' AFTER `doc_title`",
+                'doc_slug'         => "varchar(160) NOT NULL DEFAULT '' AFTER `doc_summary`",
+                'doc_sort'         => "int(11) NOT NULL DEFAULT '0' AFTER `doc_slug`",
+                'doc_views'        => "int(10) unsigned NOT NULL DEFAULT '0' AFTER `doc_sort`",
+                'doc_downloads'    => "int(10) unsigned NOT NULL DEFAULT '0' AFTER `doc_views`",
+                'doc_file_hash'    => "varchar(40) NOT NULL DEFAULT '' AFTER `doc_downloads`",
+                'doc_index_hash'   => "varchar(40) NOT NULL DEFAULT '' AFTER `doc_file_hash`",
+                'doc_indexed_at'   => "datetime DEFAULT NULL AFTER `doc_index_hash`",
+                'doc_index_chars'  => "int(10) unsigned NOT NULL DEFAULT '0' AFTER `doc_indexed_at`",
+                'doc_index_error'  => "varchar(255) NOT NULL DEFAULT '' AFTER `doc_index_chars`",
+                'doc_text'         => "mediumtext AFTER `doc_index_error`",
+            ];
+            foreach ($docCols as $col => $def) {
+                try {
+                    $exists = Db::query("SHOW COLUMNS FROM `{$p}attachment` LIKE '{$col}'");
+                    if (!$exists) {
+                        Db::execute("ALTER TABLE `{$p}attachment` ADD COLUMN `{$col}` {$def}");
+                    }
+                } catch (\Throwable $e) {
+                }
+            }
+
+            $docDefaults = [
+                ['docs_enabled', '1', 'docs'],
+                ['docs_title', '资料库', 'docs'],
+                ['docs_intro', '可在线阅读、可下载的站内文档。手册、规范、表格都收在这里。', 'docs'],
+                ['docs_per_page', '12', 'docs'],
+                ['docs_home_size', '6', 'docs'],
+                ['docs_ai_enabled', '1', 'docs'],
+                ['docs_nav_show', '1', 'docs'],
+                ['docs_index_token', bin2hex(random_bytes(16)), 'docs'],
+                ['docs_index_last_run', '', 'docs'],
+            ];
+            foreach ($docDefaults as [$name, $value, $group]) {
+                $exists = Db::name('setting')->where('name', $name)->find();
+                if (!$exists) {
+                    Db::name('setting')->insert([
+                        'name'  => $name,
+                        'value' => $value,
+                        'group' => $group,
+                    ]);
+                }
+            }
+
+            $catCount = (int) Db::name('doc_category')->count();
+            if ($catCount === 0) {
+                $seed = [
+                    ['name' => '使用手册', 'slug' => 'manual', 'description' => '产品说明、操作步骤与常见问题', 'sort' => 10],
+                    ['name' => '开发文档', 'slug' => 'dev', 'description' => '接口、规范与技术说明', 'sort' => 20],
+                    ['name' => '表格模板', 'slug' => 'template', 'description' => '可下载的表格与表单模板', 'sort' => 30],
+                ];
+                foreach ($seed as $row) {
+                    $row['status'] = 1;
+                    $row['create_time'] = date('Y-m-d H:i:s');
+                    Db::name('doc_category')->insert($row);
+                }
             }
 
             @file_put_contents($lock, date('Y-m-d H:i:s'));

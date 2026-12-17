@@ -15,11 +15,12 @@ class UploadService
         return self::splitExts($raw, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg']);
     }
 
-    /** 附件默认允许类型（后台可配） */
+    /** 附件默认允许类型（后台可配；md/markdown 供文档库使用，始终保留） */
     public static function fileExts(): array
     {
-        $raw = (string) setting('upload_attachment_ext', 'pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,7z,txt,csv,mp3,mp4,webm,ogg');
-        return self::splitExts($raw, ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar', '7z', 'txt', 'csv']);
+        $raw = (string) setting('upload_attachment_ext', 'pdf,doc,docx,xls,xlsx,ppt,pptx,zip,rar,7z,txt,md,markdown,csv,mp3,mp4,webm,ogg');
+        $exts = self::splitExts($raw, ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar', '7z', 'txt', 'md', 'markdown', 'csv']);
+        return array_values(array_unique(array_merge($exts, ['md', 'markdown'])));
     }
 
     public static function imageMaxBytes(): int

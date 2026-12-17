@@ -56,6 +56,14 @@ foreach ($marketItems as $marketItem) {
         <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px">
           <?php foreach ($marketGroups[$type] as $offer): ?>
             <div style="border:1px solid #e5e7eb;border-radius:10px;padding:16px;background:#fff">
+              <?php if (!empty($offer['screenshot'])): ?>
+                <div style="margin:-16px -16px 14px;aspect-ratio:16/10;overflow:hidden;border-radius:10px 10px 0 0;background:#f3f4f6;border-bottom:1px solid #eef0f3">
+                  <img src="<?= e((string) $offer['screenshot']) ?>" alt="<?= e((string) $offer['title']) ?> 预览" loading="lazy"
+                    data-name="<?= e((string) $offer['name']) ?>"
+                    style="display:block;width:100%;height:100%;object-fit:cover;object-position:top center;transition:transform .35s ease"
+                    onerror="var s=this.dataset,d=s.fb||0;if(!s.name){this.parentNode.style.display='none';return}if(d==0){s.fb='1';this.src='https://demo1.modera.webfixer.cn/assets/screens/'+s.name+'/cover-desktop.jpg'}else if(d=='1'){s.fb='2';this.src='https://demo1.modera.webfixer.cn/assets/screens/'+s.name+'/home-desktop.jpg'}else{this.parentNode.style.display='none'}">
+                </div>
+              <?php endif; ?>
               <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
                 <strong><?= e((string) $offer['title']) ?></strong>
                 <?php if (!empty($offer['core'])): ?>

@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace app\controller\admin;
 
+use app\service\DocLibrary;
 use app\service\SchemaService;
 use app\service\UploadService;
 use think\facade\Db;
@@ -29,6 +30,32 @@ class Media extends Base
         ]);
     }
 
+    public function settings()
+    {
+        $cats = Db::name('doc_category')->order('sort desc,id asc')->select()->toArray();
+        $token = DocLibrary::token();
+
+        return $this->view('docs/index', [
+            'pageTitle' => '文档库设置',
+            'active'    => 'media',
+            'cats'      => $cats,
+            'stats'     => DocLibrary::stats(),
+            'token'     => $token,
+            'cronUrl'   => rtrim((string) $this->request->domain(), '/') . '/docs/refresh?token=' . $token . '&force=1&limit=500',
+            'lastRun'   => (string) setting('docs_index_last_run', ''),
+            'docExts'   => DocLibrary::docExts(),
+            'settings'  => [
+                'enabled'   => setting('docs_enabled', '1'),
+                'title'     => setting('docs_title', '资料库'),
+                'intro'     => setting('docs_intro', ''),
+                'per_page'  => setting('docs_per_page', '12'),
+                'home_size' => setting('docs_home_size', '6'),
+                'ai'        => setting('docs_ai_enabled', '1'),
+                'nav'       => setting('docs_nav_show', '1'),
+            ],
+        ]);
+    }
+
     public function items()
     {
         $type = (string) $this->request->get('type', 'all');
@@ -45,6 +72,13 @@ class Media extends Base
             ->toArray();
 
         $items = array_map([$this, 'normalize'], $rows);
+        $catMap = Db::name('doc_category')->column('name', 'id');
+        foreach ($items as &$item) {
+            if (!empty($item['is_doc'])) {
+                $item['doc_category_name'] = $catMap[(int) ($item['doc_category_id'] ?? 0)] ?? '未分类';
+            }
+        }
+        unset($item);
         $pages = max(1, (int) ceil($total / $size));
         if ($page > $pages) {
             $page = $pages;
@@ -193,6 +227,11 @@ class Media extends Base
         }
 
         Db::name('attachment')->where('id', $id)->delete();
+        // 文档库索引跟着附件走，避免删了文件还留下可被 AI 召回的正文
+        try {
+            \app\service\DocLibrary::clearIndex($id);
+        } catch (\Throwable $e) {
+        }
 
         // 只删 uploads 下的本地文件；外链只删记录，不碰站外资源
         $rel = ltrim((string) $row['path'], '/');
@@ -206,6 +245,82 @@ class Media extends Base
         return json(['errno' => 0, 'message' => '已删除']);
     }
 
+    /** 媒体库文档标签用：文档分类列表 */
+    public function docCategories()
+    {
+        $rows = Db::name('doc_category')->order('sort desc,id asc')->select()->toArray();
+        return json(['errno' => 0, 'data' => $rows]);
+    }
+
+    /** 媒体库文档标签用：保存标题、分类、简介、地址和公开状态 */
+    public function docSave()
+    {
+        $id = (int) $this->request->post('id', 0);
+        $row = $id ? Db::name('attachment')->where('id', $id)->find() : null;
+        if (!$row || !DocLibrary::isDocExt((string) ($row['ext'] ?? ''))) {
+            return json(['errno' => 1, 'message' => '这个附件不是文档']);
+        }
+        try {
+            DocLibrary::publish($id, [
+                'doc_public'      => (string) $this->request->post('doc_public', '0') === '1' ? 1 : 0,
+                'doc_category_id' => (int) $this->request->post('doc_category_id', 0),
+                'doc_title'       => (string) $this->request->post('doc_title', ''),
+                'doc_summary'     => (string) $this->request->post('doc_summary', ''),
+                'doc_slug'        => (string) $this->request->post('doc_slug', ''),
+                'doc_sort'        => (int) $this->request->post('doc_sort', 0),
+            ]);
+        } catch (\Throwable $e) {
+            return json(['errno' => 1, 'message' => $e->getMessage()]);
+        }
+        return json(['errno' => 0, 'data' => $this->docItem($id), 'message' => '文档信息已保存']);
+    }
+
+    /** 媒体库文档标签用：取消公开并清空索引 */
+    public function docUnpublish()
+    {
+        $id = (int) $this->request->post('id', 0);
+        $row = $id ? Db::name('attachment')->where('id', $id)->find() : null;
+        if (!$row || !DocLibrary::isDocExt((string) ($row['ext'] ?? ''))) {
+            return json(['errno' => 1, 'message' => '这个附件不是文档']);
+        }
+        DocLibrary::unpublish($id);
+        return json(['errno' => 0, 'data' => $this->docItem($id), 'message' => '已取消公开并清空索引']);
+    }
+
+    /** 媒体库文档标签用：单篇重新抽取正文并建索引 */
+    public function docReindex()
+    {
+        $id = (int) $this->request->post('id', 0);
+        $row = $id ? Db::name('attachment')->where('id', $id)->find() : null;
+        if (!$row || !DocLibrary::isDocExt((string) ($row['ext'] ?? ''))) {
+            return json(['errno' => 1, 'message' => '这个附件不是文档']);
+        }
+        if ((int) ($row['doc_public'] ?? 0) !== 1) {
+            return json(['errno' => 1, 'message' => '先保存为公开文档，再建索引']);
+        }
+        $result = DocLibrary::indexOne($id, true);
+        if (empty($result['ok'])) {
+            return json(['errno' => 1, 'message' => '索引失败：' . ($result['message'] ?? '未知错误')]);
+        }
+        return json([
+            'errno'   => 0,
+            'data'    => $this->docItem($id),
+            'message' => '索引完成，共 ' . (int) ($result['chunks'] ?? 0) . ' 个片段',
+        ]);
+    }
+
+    private function docItem(int $id): array
+    {
+        $row = Db::name('attachment')->where('id', $id)->find() ?: [];
+        if (!$row) {
+            return [];
+        }
+        $item = $this->normalize($row);
+        $catMap = Db::name('doc_category')->column('name', 'id');
+        $item['doc_category_name'] = $catMap[(int) ($item['doc_category_id'] ?? 0)] ?? '未分类';
+        return $item;
+    }
+
     private function mediaQuery(string $type, string $q)
     {
         $query = Db::name('attachment');
@@ -215,8 +330,12 @@ class Media extends Base
             $query->whereIn('ext', self::VIDEO_EXTS);
         } elseif ($type === 'audio') {
             $query->whereIn('ext', self::AUDIO_EXTS);
+        } elseif ($type === 'doc') {
+            $query->whereIn('ext', DocLibrary::docExts());
         } elseif ($type === 'file') {
-            $query->where('is_image', 0)->whereNotIn('ext', array_merge(self::VIDEO_EXTS, self::AUDIO_EXTS));
+            $query->where('is_image', 0)
+                ->whereNotIn('ext', array_merge(self::VIDEO_EXTS, self::AUDIO_EXTS))
+                ->whereNotIn('ext', DocLibrary::docExts());
         }
         if ($q !== '') {
             $query->where(function ($sub) use ($q) {
@@ -235,7 +354,11 @@ class Media extends Base
             'images'   => (int) Db::name('attachment')->where('is_image', 1)->count(),
             'videos'   => (int) Db::name('attachment')->whereIn('ext', self::VIDEO_EXTS)->count(),
             'audios'   => (int) Db::name('attachment')->whereIn('ext', self::AUDIO_EXTS)->count(),
-            'files'    => (int) Db::name('attachment')->where('is_image', 0)->whereNotIn('ext', $videoAudio)->count(),
+            'docs'     => (int) Db::name('attachment')->whereIn('ext', DocLibrary::docExts())->count(),
+            'files'    => (int) Db::name('attachment')->where('is_image', 0)
+                ->whereNotIn('ext', $videoAudio)
+                ->whereNotIn('ext', DocLibrary::docExts())
+                ->count(),
             'external' => (int) Db::name('attachment')->where('path', '')->count(),
             'bytes'    => (int) Db::name('attachment')->sum('size'),
         ];
@@ -248,8 +371,27 @@ class Media extends Base
         $row['is_image'] = (int) ($row['is_image'] ?? 0);
         $row['is_external'] = (string) ($row['path'] ?? '') === '';
         $row['size_text'] = self::sizeText((int) $row['size']);
-        $row['kind']      = $this->kindOf((int) $row['is_image'], (string) ($row['ext'] ?? ''));
+        $isDoc = DocLibrary::isDocExt((string) ($row['ext'] ?? ''));
+        $row['kind']      = $isDoc ? 'doc' : $this->kindOf((int) $row['is_image'], (string) ($row['ext'] ?? ''));
         $row['full_url']  = $this->fullUrl((string) ($row['url'] ?? ''));
+        $row['is_doc']    = $isDoc ? 1 : 0;
+        if ($row['is_doc']) {
+            unset($row['doc_text']); // 列表不传整篇正文，避免几十篇文档把接口撑大
+            $row['doc_public']        = (int) ($row['doc_public'] ?? 0);
+            $row['doc_category_id']   = (int) ($row['doc_category_id'] ?? 0);
+            $row['doc_title']         = (string) ($row['doc_title'] ?? '');
+            $row['doc_summary']       = (string) ($row['doc_summary'] ?? '');
+            $row['doc_slug']          = (string) ($row['doc_slug'] ?? '');
+            $row['doc_index_error']   = (string) ($row['doc_index_error'] ?? '');
+            $row['doc_indexed_at']    = (string) ($row['doc_indexed_at'] ?? '');
+            $row['doc_index_chars']   = (int) ($row['doc_index_chars'] ?? 0);
+            $row['doc_views']         = (int) ($row['doc_views'] ?? 0);
+            $row['doc_downloads']     = (int) ($row['doc_downloads'] ?? 0);
+            $row['doc_url']           = $row['doc_public'] ? DocLibrary::url($row) : '';
+            $row['doc_index_state']   = !$row['doc_public']
+                ? 'private'
+                : ($row['doc_index_error'] !== '' ? 'error' : ($row['doc_indexed_at'] !== '' ? 'indexed' : 'pending'));
+        }
         return $row;
     }
 
@@ -293,3 +435,4 @@ class Media extends Base
         return $bytes . ' B';
     }
 }
+

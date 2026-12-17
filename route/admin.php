@@ -78,6 +78,23 @@ Route::group('admin', function () {
     Route::post('comment/action', 'admin.Comment/action');
     Route::post('comment/reply', 'admin.Comment/reply');
 
+    // 文档库：复用媒体库附件，公开后进入前台资料库并建立 AI 检索索引
+    Route::get('media/settings', 'admin.Media/settings');
+    Route::get('media/doc-categories', 'admin.Media/docCategories');
+    Route::post('media/doc-save', 'admin.Media/docSave');
+    Route::post('media/doc-unpublish', 'admin.Media/docUnpublish');
+    Route::post('media/doc-reindex', 'admin.Media/docReindex');
+    Route::get('docs', 'admin.Docs/index');
+    Route::post('docs/upload', 'admin.Docs/upload');
+    Route::post('docs/settings', 'admin.Docs/saveSettings');
+    Route::post('docs/publish', 'admin.Docs/publish');
+    Route::post('docs/unpublish', 'admin.Docs/unpublish');
+    Route::post('docs/reindex', 'admin.Docs/reindex');
+    Route::post('docs/rebuild', 'admin.Docs/rebuild');
+    Route::post('docs/clear', 'admin.Docs/clear');
+    Route::post('docs/category/save', 'admin.Docs/categorySave');
+    Route::post('docs/category/delete', 'admin.Docs/categoryDelete');
+
     // 文章附件（系统统一上传，前端只负责插入）
     Route::post('attachment/upload', 'admin.Attachment/upload');
     Route::post('attachment/delete', 'admin.Attachment/delete');

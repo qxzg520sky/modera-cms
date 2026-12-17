@@ -8,6 +8,7 @@ use app\service\PluginManager;
 use app\service\View;
 use plugins\market\service\Market;
 use think\facade\Db;
+use think\Response;
 
 class Admin
 {
@@ -114,6 +115,27 @@ class Admin
     public function refresh()
     {
         return $this->back('应用市场目录已刷新', false);
+    }
+
+    /** 输出随插件打包的模板缩略图，不依赖外部站点 */
+    public function thumb()
+    {
+        $name = (string) input('name', '');
+        if (!preg_match('/^[A-Za-z0-9_\-]{1,64}$/', $name)) {
+            return Response::create('Not Found', 'html', 404);
+        }
+        $file = __DIR__ . '/../assets/thumbs/' . $name . '.jpg';
+        if (!is_file($file)) {
+            return Response::create('Not Found', 'html', 404);
+        }
+        $response = Response::create('', 'html', 200);
+        $response->header([
+            'Content-Type'   => 'image/jpeg',
+            'Cache-Control'  => 'public, max-age=86400',
+            'Content-Length' => (string) filesize($file),
+        ]);
+        $response->content((string) file_get_contents($file));
+        return $response;
     }
 
     private function config(array $meta, array $row): array

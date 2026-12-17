@@ -2,7 +2,9 @@
 (function () {
   'use strict';
   var API = '/admin/media';
-  var state = { type: 'all', q: '', page: 1, pages: 1, total: 0, stats: {}, items: [], busy: false };
+  var state = { type: 'all', q: '', page: 1, pages: 1, total: 0, stats: {}, items: [], docCats: [], docCatsLoaded: false, busy: false };
+  var initialType = new URLSearchParams(location.search).get('type');
+  if (['all', 'image', 'video', 'audio', 'file', 'doc'].indexOf(initialType) !== -1) state.type = initialType;
 
   var grid = document.getElementById('mpGrid');
   var pager = document.getElementById('mpPager');
@@ -12,6 +14,7 @@
   var toastEl = document.getElementById('mpToast');
   var extModal = document.getElementById('mpExternalModal');
   var previewModal = document.getElementById('mpPreviewModal');
+  var docModal = document.getElementById('mpDocModal');
   var dragHint = document.getElementById('mpDropHint');
   var searchTimer = null;
   var toastTimer = null;
@@ -58,7 +61,7 @@
   }
 
   function kindLabel(kind) {
-    return { image: '图片', video: '视频', audio: '音频', file: '文件' }[kind] || '文件';
+    return { image: '图片', video: '视频', audio: '音频', doc: '文档', file: '文件' }[kind] || '文件';
   }
 
   function iconOf(kind, ext) {
@@ -108,7 +111,8 @@
       image: s.images || 0,
       video: s.videos || 0,
       audio: s.audios || 0,
-      file: s.files || 0
+      file: s.files || 0,
+      doc: s.docs || 0
     };
   }
 
@@ -130,25 +134,130 @@
 
   function card(item, i) {
     var kind = kindOf(item);
+    var isDoc = kind === 'doc';
     var thumb;
     if (kind === 'image') {
       thumb = '<div class="mp-thumb" data-act="preview" data-i="' + i + '"><img src="' + esc(mediaUrl(item)) + '" alt="" loading="lazy"></div>';
     } else {
       thumb = '<div class="mp-thumb" data-act="preview" data-i="' + i + '"><span class="mp-kind">' + iconOf(kind, item.ext) + '</span></div>';
     }
-    var meta = kindLabel(kind) + ' · ' + (item.is_external ? '外链' : sizeText(item.size)) + ' · ' + dateText(item.create_time);
+    var meta = kindLabel(kind) + ' · ' + (item.is_external ? '外链' : sizeText(item.size)) + (isDoc ? ' · ' + docState(item).text : ' · ' + dateText(item.create_time));
+    var actions = isDoc
+      ? '<button type="button" data-act="preview" data-i="' + i + '">预览</button>' +
+        '<button type="button" data-act="docManage" data-i="' + i + '">管理</button>' +
+        (Number(item.doc_public) === 1 && item.doc_url ? '<a href="' + esc(item.doc_url) + '" target="_blank" rel="noopener">前台</a>' : '') +
+        '<button type="button" class="del" data-act="delete" data-i="' + i + '">删除</button>'
+      : '<button type="button" data-act="preview" data-i="' + i + '">预览</button>' +
+        '<button type="button" data-act="copy" data-i="' + i + '">复制链接</button>' +
+        '<button type="button" class="del" data-act="delete" data-i="' + i + '">删除</button>';
     return '<div class="mp-card">' +
       (item.is_external ? '<span class="mp-badge">外链</span>' : '') +
       thumb +
       '<div class="mp-card-body"><div class="mp-name" title="' + esc(item.name) + '">' + esc(item.name || '未命名') + '</div><div class="mp-meta">' + esc(meta) + '</div></div>' +
-      '<div class="mp-card-actions">' +
-        '<button type="button" data-act="preview" data-i="' + i + '">预览</button>' +
-        '<button type="button" data-act="copy" data-i="' + i + '">复制链接</button>' +
-        '<button type="button" class="del" data-act="delete" data-i="' + i + '">删除</button>' +
-      '</div></div>';
+      '<div class="mp-card-actions">' + actions + '</div></div>';
   }
 
+  function docState(item) {
+    var s = String(item.doc_index_state || 'private');
+    if (s === 'indexed') return { text: '已索引', cls: 'good', tip: (item.doc_index_chars || 0) + ' 字' };
+    if (s === 'error') return { text: '索引失败', cls: 'bad', tip: item.doc_index_error || '抽取正文失败' };
+    if (s === 'pending') return { text: '待索引', cls: 'warn', tip: '等待生成正文索引' };
+    return { text: '未公开', cls: 'muted', tip: '只在媒体库可见' };
+  }
+
+  function docTitle(item) {
+    return item.doc_title || String(item.name || '').replace(/\.[^.]+$/, '') || '未命名文档';
+  }
+
+  function renderDocs() {
+    if (!state.items.length) {
+      grid.innerHTML = '<div class="mp-empty"><b>📚</b>还没有文档<br><small>点右上角上传文档，上传后在这里设置分类和公开状态</small></div>';
+      return;
+    }
+    grid.innerHTML = '<div class="mp-doc-table"><div class="mp-doc-head"><span>文档</span><span>分类</span><span>索引</span><span>操作</span></div>' +
+      state.items.map(function (item, i) {
+        var st = docState(item);
+        var cat = item.doc_category_name || '未分类';
+        var meta = (item.name || '') + ' · ' + (item.is_external ? '外链' : sizeText(item.size)) + ' · ' + Number(item.doc_views || 0) + ' 阅读';
+        return '<div class="mp-doc-row">' +
+          '<div class="mp-doc-main"><span class="mp-doc-ico">' + iconOf('file', item.ext) + '</span><div class="mp-doc-txt"><b title="' + esc(docTitle(item)) + '">' + esc(docTitle(item)) + '</b><small title="' + esc(meta) + '">' + esc(meta) + '</small></div></div>' +
+          '<div class="mp-doc-cat"><span>' + esc(cat) + '</span></div>' +
+          '<div class="mp-doc-state"><span class="mp-doc-flag ' + st.cls + '" title="' + esc(st.tip) + '">' + st.text + '</span></div>' +
+          '<div class="mp-doc-actions">' +
+            '<button type="button" data-act="docManage" data-i="' + i + '">管理</button>' +
+            (item.doc_url ? '<a href="' + esc(item.doc_url) + '" target="_blank" rel="noopener">前台</a>' : '<span class="is-off">未公开</span>') +
+            (Number(item.doc_public) === 1 ? '<button type="button" class="danger" data-act="docUnpublish" data-i="' + i + '">取消公开</button>' : '') +
+            '<button type="button" class="danger" data-act="delete" data-i="' + i + '">删除</button>' +
+          '</div>' +
+        '</div>';
+      }).join('') + '</div>';
+  }
+
+  function ensureDocCats(cb) {
+    if (state.docCatsLoaded) { if (cb) cb(); return; }
+    fetch(API + '/doc-categories', { credentials: 'same-origin' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        state.docCats = (j && j.data) || [];
+        state.docCatsLoaded = true;
+        if (cb) cb();
+      })
+      .catch(function () { if (cb) cb(); });
+  }
+
+  function openDoc(item) {
+    ensureDocCats(function () {
+      var sel = document.getElementById('mpDocCat');
+      sel.innerHTML = '<option value="0">未分类</option>' + state.docCats.map(function (c) {
+        return '<option value="' + Number(c.id) + '">' + esc(c.name) + '</option>';
+      }).join('');
+      document.getElementById('mpDocId').value = item.id;
+      document.getElementById('mpDocTitle').value = docTitle(item);
+      document.getElementById('mpDocCat').value = String(item.doc_category_id || 0);
+      document.getElementById('mpDocSort').value = Number(item.doc_sort || 0);
+      document.getElementById('mpDocSummary').value = item.doc_summary || '';
+      document.getElementById('mpDocSlug').value = item.doc_slug || '';
+      document.getElementById('mpDocPublic').checked = Number(item.doc_public) === 1;
+      document.getElementById('mpDocError').textContent = '';
+      document.getElementById('mpDocModalSub').textContent = (item.name || '') + ' · ' + (item.is_external ? '外链' : sizeText(item.size));
+      docModal.hidden = false;
+      setTimeout(function () { document.getElementById('mpDocTitle').focus(); }, 60);
+    });
+  }
+
+  function postDoc(url, item, done) {
+    var body = new URLSearchParams();
+    body.set('id', item.id);
+    fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: body.toString() })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.errno !== 0) throw new Error((j && j.message) || '操作失败');
+        toast(j.message || '完成');
+        load();
+        if (done) done(j);
+      })
+      .catch(function (e) { toast(e.message || '操作失败'); });
+  }
+
+  function reindexDoc(item) {
+    if (Number(item.doc_public) !== 1) { toast('先公开文档，再建索引'); return; }
+    toast('正在重建索引…');
+    postDoc(API + '/doc-reindex', item);
+  }
+
+  function unpublishDoc(item) {
+    if (!confirm('取消公开「' + docTitle(item) + '」？\n\n前台资料库会立即隐藏，AI 索引也会清空；文件本身还在媒体库。')) return;
+    postDoc(API + '/doc-unpublish', item);
+  }
+
+
   function render() {
+    if (state.type === 'doc') {
+      grid.classList.add('is-doc');
+      renderDocs();
+      return;
+    }
+    grid.classList.remove('is-doc');
     if (!state.items.length) {
       grid.innerHTML = '<div class="mp-empty"><b>🗂</b>还没有媒体<br><small>点右上角上传，或添加公开图床外链</small></div>';
       return;
@@ -157,12 +266,13 @@
   }
 
   function renderPager() {
+    var unit = state.type === 'doc' ? '篇文档' : '个媒体';
     if (state.pages <= 1) {
-      pager.innerHTML = '<span>共 ' + state.total + ' 个媒体</span>';
+      pager.innerHTML = '<span>共 ' + state.total + ' ' + unit + '</span>';
       return;
     }
     pager.innerHTML = '<button type="button" data-page="' + (state.page - 1) + '"' + (state.page <= 1 ? ' disabled' : '') + '>上一页</button>' +
-      '<span>' + state.page + ' / ' + state.pages + ' · 共 ' + state.total + ' 个</span>' +
+      '<span>' + state.page + ' / ' + state.pages + ' · 共 ' + state.total + ' ' + unit + '</span>' +
       '<button type="button" data-page="' + (state.page + 1) + '"' + (state.page >= state.pages ? ' disabled' : '') + '>下一页</button>';
   }
 
@@ -200,6 +310,8 @@
       body.innerHTML = '<video controls autoplay src="' + esc(url) + '"></video>';
     } else if (kind === 'audio') {
       body.innerHTML = '<audio controls autoplay src="' + esc(url) + '"></audio>';
+    } else if (kind === 'doc') {
+      body.innerHTML = '<div class="mp-file-preview"><div style="font-size:44px;margin-bottom:10px">📄</div><div>' + esc(docTitle(item)) + '</div><div style="font-size:12px;opacity:.7;margin-top:6px">' + (item.doc_url ? '文档已公开，点下面按钮到前台阅读' : '未公开文档，到「管理」里设置公开和分类') + '</div></div>';
     } else {
       body.innerHTML = '<div class="mp-file-preview"><div style="font-size:44px;margin-bottom:10px">📎</div><div>' + esc(item.name) + '</div><div style="font-size:12px;opacity:.7;margin-top:6px">该文件无法直接预览，可在新窗口打开或下载</div></div>';
     }
@@ -207,7 +319,8 @@
     document.getElementById('mpPreviewMeta').textContent = kindLabel(kind) + ' · ' + (item.is_external ? '外链' : sizeText(item.size)) + ' · ' + (item.ext || '').toUpperCase();
     document.getElementById('mpPreviewUrl').textContent = absolute(item.url);
     var open = document.getElementById('mpPreviewOpen');
-    open.href = absolute(item.url);
+    open.href = (kind === 'doc' && item.doc_url) ? absolute(item.doc_url) : absolute(item.url);
+    open.textContent = (kind === 'doc' && item.doc_url) ? '打开文档页 ↗' : '新窗口打开';
     document.getElementById('mpPreviewCopy').onclick = function () { copy(item); };
     previewModal.hidden = false;
   }
@@ -238,6 +351,9 @@
     if (act === 'preview') preview(item);
     if (act === 'copy') copy(item);
     if (act === 'delete') remove(item);
+    if (act === 'docManage') openDoc(item);
+    if (act === 'docReindex') reindexDoc(item);
+    if (act === 'docUnpublish') unpublishDoc(item);
   });
 
   pager.addEventListener('click', function (e) {
@@ -247,12 +363,20 @@
     load();
   });
 
+  function syncUploadForTab() {
+    var isDoc = state.type === 'doc';
+    fileInput.accept = isDoc ? '.md,.markdown,.txt,.csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.pdf' : '';
+    document.getElementById('mpUploadBtn').title = isDoc ? '上传文档到媒体库' : '上传媒体';
+    document.getElementById('mpExternalBtn').style.display = isDoc ? 'none' : '';
+  }
+
   tabs.addEventListener('click', function (e) {
     var b = e.target.closest('[data-type]');
     if (!b) return;
     state.type = b.getAttribute('data-type');
     state.page = 1;
     setActiveTab();
+    syncUploadForTab();
     load();
   });
 
@@ -285,6 +409,8 @@
         toast(j.message || '上传完成');
         state.page = 1;
         load();
+        var firstDoc = (j.data || []).filter(function (x) { return Number(x.is_doc) === 1; })[0];
+        if (state.type === 'doc' && firstDoc) setTimeout(function () { openDoc(firstDoc); }, 260);
       })
       .catch(function (err) { toast('上传失败：' + (err.message || '检查文件大小或格式')); });
   }
@@ -317,16 +443,46 @@
   function closeModal(which) {
     if (which === 'external') extModal.hidden = true;
     if (which === 'preview') previewModal.hidden = true;
+    if (which === 'doc') docModal.hidden = true;
   }
 
   document.querySelectorAll('[data-close]').forEach(function (b) {
     b.addEventListener('click', function () { closeModal(b.getAttribute('data-close')); });
   });
-  [extModal, previewModal].forEach(function (m) {
+  [extModal, previewModal, docModal].forEach(function (m) {
     m.addEventListener('click', function (e) { if (e.target === m) m.hidden = true; });
   });
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { extModal.hidden = true; previewModal.hidden = true; }
+    if (e.key === 'Escape') { extModal.hidden = true; previewModal.hidden = true; docModal.hidden = true; }
+  });
+
+  document.getElementById('mpDocSave').addEventListener('click', function () {
+    var id = Number(document.getElementById('mpDocId').value || 0);
+    var err = document.getElementById('mpDocError');
+    if (!id) { err.textContent = '文档不存在，请刷新后重试'; return; }
+    var body = new URLSearchParams();
+    body.set('id', id);
+    body.set('doc_title', document.getElementById('mpDocTitle').value.trim());
+    body.set('doc_category_id', document.getElementById('mpDocCat').value || '0');
+    body.set('doc_sort', document.getElementById('mpDocSort').value || '0');
+    body.set('doc_summary', document.getElementById('mpDocSummary').value.trim());
+    body.set('doc_slug', document.getElementById('mpDocSlug').value.trim());
+    body.set('doc_public', document.getElementById('mpDocPublic').checked ? '1' : '0');
+    err.textContent = '正在保存并建索引…';
+    fetch(API + '/doc-save', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: body.toString()
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || j.errno !== 0) throw new Error((j && j.message) || '保存失败');
+        docModal.hidden = true;
+        toast(j.message || '文档已保存');
+        load();
+      })
+      .catch(function (e) { err.textContent = e.message || '保存失败'; });
   });
 
   document.getElementById('mpExtSave').addEventListener('click', function () {
@@ -359,5 +515,7 @@
       .catch(function (e) { err.textContent = e.message || '保存失败'; });
   });
 
+  setActiveTab();
+  syncUploadForTab();
   load();
 })();
