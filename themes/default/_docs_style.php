@@ -81,6 +81,24 @@
 .docs-related em{display:block;font-style:normal;color:#96a5b7;font-size:11px;margin-top:2px}
 .docs-pdf{width:100%;height:78vh;border:1px solid #e2eaf4;border-radius:10px;background:#f7fafd}
 .docs-empty-body{color:#8b9bb0;text-align:center;padding:40px 10px;font-size:13px;line-height:1.9}
+/* 独立文档库外壳：不依赖当前主题的 style.css，避免非 default 主题回退时变成裸 HTML */
+html,body.docs-body{margin:0;padding:0}
+.docs-body{background:#f3f7fc;color:#22344a;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+.docs-body *{box-sizing:border-box}
+.docs-body a{text-decoration:none;color:inherit}
+.docs-shell-head{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(12px);border-bottom:1px solid #e1eaf5}
+.docs-shell-in{max-width:1160px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+.docs-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.docs-brand img{height:38px;width:auto;display:block}
+.docs-brand-mark{width:40px;height:40px;border-radius:11px;background:#14243c;color:#fff;display:grid;place-items:center;font-size:18px;font-weight:800;flex:none}
+.docs-brand-txt{min-width:0}
+.docs-brand-txt b{display:block;font-size:16px;line-height:1.25;color:#14243c;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.docs-brand-txt i{display:block;font-style:normal;font-size:9px;letter-spacing:.22em;color:#8b9bb0;margin-top:4px}
+.docs-shell-nav{display:flex;gap:18px;align-items:center;font-size:13px;color:#51647a;flex-wrap:wrap;justify-content:flex-end}
+.docs-shell-nav a:hover{color:#1b64d8}
+.docs-shell-nav a.on{color:#14243c;font-weight:700}
+.docs-shell-main{min-height:70vh}
+.docs-shell-foot{border-top:1px solid #e1eaf5;margin-top:40px;padding:22px 20px;text-align:center;font-size:12px;color:#8b9bb0;background:#fff}
 @media(max-width:1000px){.docs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.docs-detail-body{grid-template-columns:1fr}.docs-side{order:2}}
-@media(max-width:640px){.docs-page,.docs-detail{padding:16px 12px 4px}.docs-hero{padding:26px 22px;border-radius:16px}.docs-hero h1{font-size:26px}.docs-grid{grid-template-columns:1fr}.docs-article{padding:22px 20px}.docs-detail-head{padding:22px 20px}.docs-detail-head h1{font-size:22px}}
+@media(max-width:640px){.docs-page,.docs-detail{padding:16px 12px 4px}.docs-hero{padding:26px 22px;border-radius:16px}.docs-hero h1{font-size:26px}.docs-grid{grid-template-columns:1fr}.docs-article{padding:22px 20px}.docs-detail-head{padding:22px 20px}.docs-detail-head h1{font-size:22px}.docs-shell-in{padding:12px 14px}.docs-shell-nav{gap:12px;font-size:12px}.docs-brand-txt i{display:none}}
 </style>
