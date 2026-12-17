@@ -607,14 +607,14 @@
       "type": "plugin",
       "name": "migrator",
       "title": "一键搬家 · WordPress / Typecho / Ghost 迁移",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "author": "Modera CMS",
-      "description": "从 WordPress（WXR）、Typecho（SQL 备份）、Ghost（JSON）、Hexo/Hugo（Markdown 压缩包）搬内容到 Modera：文章、单页、栏目、评论、正文图片、发布时间、301 跳转表。先预演再导入，分批断点续跑，重复导入不重复插；商城/会员/支付/构建器数据不迁移，只出清单提醒。",
+      "description": "从 WordPress（WXR）、Typecho（SQL 备份）、Ghost（JSON）、Hexo/Hugo（Markdown 压缩包）搬内容到 Modera：栏目父子层级与源站 slug/排序/SEO、文章、单页、评论楼层与 IP/UA、媒体去重与附件入库、发布时间、301（含图片旧地址）。预演不落图，分批断点续跑，支持 CLI 后台跑与一键回滚；商城/会员/支付/构建器数据不迁移，只出清单提醒。",
       "file": "plugins/plugin-migrator.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-migrator.zip",
-      "size": 33521,
-      "sha256": "d31512035ce90b620c8667f81c114b1642ddad0d41d968348e3df11a5df52136"
+      "size": 41593,
+      "sha256": "69c8f8d78ab5dfb29d75e039f100c180b7dfe732d153029b2f12dbeaa2d90ee9"
     }
   ],
-  "updated_at": "2026-12-17 08:45:16"
+  "updated_at": "2026-12-17T02:02:04Z"
 }
