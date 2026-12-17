@@ -194,6 +194,12 @@ button,input{font:inherit}
 .cx-feed-head h2{font-family:var(--cx-serif);font-size:24px;margin:8px 0 0;line-height:1.4}
 .cx-feed-head a{font-size:12px;color:var(--cx-muted);white-space:nowrap}
 .cx-feed-head a:hover{color:var(--cx-coral)}
+.cx-feed-side{display:flex;align-items:center;gap:16px}
+.cx-sort{display:flex;gap:2px;padding:2px;border:1px solid var(--cx-line);border-radius:999px;background:rgba(255,255,255,.62)}
+.cx-sort a{padding:5px 13px;border-radius:999px;font-size:11px;letter-spacing:.08em;color:var(--cx-muted)}
+.cx-sort a:hover{color:var(--cx-ink)}
+.cx-sort a.is-on{background:var(--cx-rail);color:#fff}
+.cx-archive-link{display:inline-flex;align-items:center;gap:4px}
 .cx-feed-list{display:flex;flex-direction:column}
 .cx-feed-item{display:flex;gap:22px;padding:26px 0;border-bottom:1px solid var(--cx-line)}
 .cx-feed-img{flex:0 0 258px;border-radius:10px;overflow:hidden;background:#dfe8ee}
@@ -469,6 +475,8 @@ button,input{font:inherit}
   .cx-tile-lead .cx-tile-copy{padding:16px}
   .cx-rank,.cx-picks{padding:18px 16px}
   .cx-block-head h2{font-size:19px}
+  .cx-feed-head{align-items:flex-start;flex-direction:column}
+  .cx-feed-side{width:100%;justify-content:space-between}
   .cx-feed-item{flex-direction:column;gap:12px;padding:20px 0}
   .cx-feed-img{flex:none;width:100%}
   .cx-feed-item h3{font-size:19px}
