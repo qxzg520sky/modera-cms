@@ -11,7 +11,7 @@ use think\facade\Db;
  */
 class SchemaService
 {
-    public const VERSION = 4;
+    public const VERSION = 5;
 
     public static function ensure(): void
     {
