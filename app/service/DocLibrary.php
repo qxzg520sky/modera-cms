@@ -125,13 +125,35 @@ class DocLibrary
         $q = Db::name('attachment')->alias('a')
             ->leftJoin('doc_category c', 'a.doc_category_id = c.id')
             ->where('a.doc_public', 1)
+            ->whereIn('a.ext', self::docExts())
             ->field('a.*,c.name as category_name,c.slug as category_slug');
 
-        if (ctype_digit($key)) {
-            $row = (clone $q)->where('a.id', (int) $key)->find();
-        } else {
-            $row = $q->where('a.doc_slug', $key)->find();
+        // 先按 doc_slug 找：后台允许把 slug 设成纯数字（1、2、3…），
+        // 这种 slug 不能和附件自增 id 混在一起按 id 查，否则 /docs/3 会去查 id=3 的视频。
+        $row = null;
+        if ($key !== '') {
+            $row = (clone $q)->where('a.doc_slug', $key)->find();
         }
+        // 没有匹配的 slug，再兼容老链接 /docs/{附件id}
+        if (!$row && ctype_digit($key)) {
+            $row = (clone $q)->where('a.id', (int) $key)->find();
+        }
+        return $row ?: null;
+    }
+
+    /** 按附件 id 找公开文档（下载/预览接口专用，不能用 slug） */
+    public static function findPublicById(int $id): ?array
+    {
+        if ($id <= 0) {
+            return null;
+        }
+        $row = Db::name('attachment')->alias('a')
+            ->leftJoin('doc_category c', 'a.doc_category_id = c.id')
+            ->where('a.id', $id)
+            ->where('a.doc_public', 1)
+            ->whereIn('a.ext', self::docExts())
+            ->field('a.*,c.name as category_name,c.slug as category_slug')
+            ->find();
         return $row ?: null;
     }
 
