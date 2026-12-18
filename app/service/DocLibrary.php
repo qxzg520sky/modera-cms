@@ -153,7 +153,11 @@ class DocLibrary
 
     public static function downloadUrl(array $doc): string
     {
-        return '/docs/download/' . (int) ($doc['id'] ?? 0);
+        $id = (int) ($doc['id'] ?? 0);
+        if (class_exists('\plugins\member\service\Member') && \plugins\member\service\Member::contentLocked('doc', $id)) {
+            return self::url($doc);
+        }
+        return '/docs/download/' . $id;
     }
 
     public static function titleOf(array $doc): string

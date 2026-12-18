@@ -11,7 +11,7 @@ use think\facade\Db;
  */
 class SchemaService
 {
-    public const VERSION = 5;
+    public const VERSION = 6;
 
     public static function ensure(): void
     {
@@ -28,6 +28,7 @@ class SchemaService
               `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
               `article_id` int(10) unsigned NOT NULL DEFAULT '0',
               `parent_id` int(10) unsigned NOT NULL DEFAULT '0',
+              `member_id` int(10) unsigned NOT NULL DEFAULT '0',
               `author` varchar(60) NOT NULL DEFAULT '',
               `email` varchar(120) NOT NULL DEFAULT '',
               `url` varchar(200) NOT NULL DEFAULT '',
@@ -39,8 +40,22 @@ class SchemaService
               PRIMARY KEY (`id`),
               KEY `article_id` (`article_id`),
               KEY `status` (`status`),
-              KEY `parent_id` (`parent_id`)
+              KEY `parent_id` (`parent_id`),
+              KEY `idx_member` (`member_id`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;");
+
+            // 老库补会员评论字段：会员登录后评论自动带 member_id，访客仍为 0
+            try {
+                $cols = Db::query("SHOW COLUMNS FROM `{$p}comment` LIKE 'member_id'");
+                if (!$cols) {
+                    Db::execute("ALTER TABLE `{$p}comment` ADD COLUMN `member_id` int(10) unsigned NOT NULL DEFAULT '0' AFTER `parent_id`");
+                }
+                $idx = Db::query("SHOW INDEX FROM `{$p}comment` WHERE Key_name = 'idx_member'");
+                if (!$idx) {
+                    Db::execute("ALTER TABLE `{$p}comment` ADD KEY `idx_member` (`member_id`)");
+                }
+            } catch (\Throwable $e) {
+            }
 
             Db::execute("CREATE TABLE IF NOT EXISTS `{$p}attachment` (
               `id` int(10) unsigned NOT NULL AUTO_INCREMENT,

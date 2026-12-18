@@ -1,8 +1,9 @@
 <?php
 /** 前台评论区（所有主题通用，样式隔离在 .md-comments 内） */
 $commentDepth = 0;
-$renderComment = function (array $c, int $depth) use (&$renderComment, $replies, $depthMax, $gravatar) {
+$renderComment = function (array $c, int $depth) use (&$renderComment, $replies, $depthMax, $gravatar, $memberMap) {
     $children = $replies[(int) $c['id']] ?? [];
+    $isMember = (int) ($c['member_id'] ?? 0) > 0;
     ?>
     <div class="mdc-item" id="comment-<?= (int) $c['id'] ?>" data-id="<?= (int) $c['id'] ?>">
       <div class="mdc-avatar">
@@ -15,6 +16,7 @@ $renderComment = function (array $c, int $depth) use (&$renderComment, $replies,
       <div class="mdc-main">
         <div class="mdc-head">
           <b<?= !empty($c['url']) ? ' data-url="' . e($c['url']) . '"' : '' ?>><?= e((string) $c['author']) ?></b>
+          <?php if ($isMember): ?><span class="mdc-badge">会员</span><?php endif; ?>
           <time><?= e(date('Y-m-d H:i', strtotime((string) $c['create_time']))) ?></time>
           <?php if ($depth < $depthMax): ?>
             <button type="button" class="mdc-reply-btn" data-parent="<?= (int) $c['id'] ?>" data-name="<?= e((string) $c['author']) ?>">回复</button>
@@ -52,6 +54,11 @@ $renderComment = function (array $c, int $depth) use (&$renderComment, $replies,
     .md-comments .mdc-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
     .md-comments .mdc-head b{font-size:14px;color:#111}
     .md-comments .mdc-head b[data-url]{color:#2563eb}
+    .md-comments .mdc-head .mdc-badge{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:5px;background:#e8f1ff;color:#1558b0;font-size:10.5px;font-weight:800;letter-spacing:.02em}
+    .md-comments .mdc-identity{display:flex;align-items:center;gap:10px;padding:12px 14px;margin:0 0 12px;border:1px solid #dbeafe;border-radius:10px;background:#f8fbff;color:#334155;font-size:13px}
+    .md-comments .mdc-identity .ava{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,#1558b0,#16a6c9);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex:none}
+    .md-comments .mdc-identity b{color:#0f172a}
+    .md-comments .mdc-identity .tag{display:inline-flex;align-items:center;height:19px;padding:0 7px;border-radius:5px;background:#e8f1ff;color:#1558b0;font-size:10.5px;font-weight:800;margin-left:2px}
     .md-comments .mdc-head time{font-size:12px;color:#98a2b3}
     .md-comments .mdc-reply-btn{border:0;background:none;color:#64748b;font-size:12px;cursor:pointer;padding:0}
     .md-comments .mdc-reply-btn:hover{color:#2563eb}
@@ -100,11 +107,20 @@ $renderComment = function (array $c, int $depth) use (&$renderComment, $replies,
         <button type="button" id="mdc-reply-cancel">取消回复</button>
       </div>
       <h4>留下评论</h4>
+      <?php if (!empty($member)): $mName = trim((string) (($member['real_name'] ?? '') ?: ($member['username'] ?? '') ?: '会员')); ?>
+        <div class="mdc-identity">
+          <span class="ava"><?= e(mb_substr($mName, 0, 1)) ?></span>
+          <span>以 <b><?= e($mName) ?></b> 的会员身份评论</span>
+          <span class="tag">会员</span>
+          <a href="/member/center" style="margin-left:auto;color:#1558b0;text-decoration:none;font-size:12px">会员中心</a>
+        </div>
+      <?php else: ?>
       <div class="mdc-row">
         <input type="text" name="author" maxlength="40" placeholder="昵称（必填）" required>
         <input type="email" name="email" maxlength="120" placeholder="邮箱<?= $needEmail ? '（必填，不公开）' : '（选填，不公开）' ?>" <?= $needEmail ? 'required' : '' ?>>
         <input type="url" name="url" maxlength="200" placeholder="网站<?= $needUrl ? '（必填）' : '（选填）' ?>" <?= $needUrl ? 'required' : '' ?>>
       </div>
+      <?php endif; ?>
       <textarea name="content" maxlength="2000" placeholder="写点什么…支持换行，不支持 HTML。" required></textarea>
       <div class="mdc-hp"><label>Website<input type="text" name="website2" tabindex="-1" autocomplete="off"></label></div>
       <div class="mdc-actions">

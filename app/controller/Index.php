@@ -438,8 +438,15 @@ class Index extends BaseController
         $size = 10;
 
         $like  = '%' . $kw . '%';
-        $build = static function () use ($kw, $like) {
+        $hidden = [];
+        if (class_exists('\plugins\member\service\Member') && !\plugins\member\service\Member::currentMember()) {
+            $hidden = \plugins\member\service\Member::hiddenArticleIds();
+        }
+        $build = static function () use ($kw, $like, $hidden) {
             $q = Db::name('article')->where('status', 1);
+            if ($hidden) {
+                $q->whereNotIn('id', $hidden);
+            }
             if ($kw !== '') {
                 // 标题、摘要、正文都查；正文命中后列表里会替换成命中片段
                 $q->where(function ($sub) use ($like) {

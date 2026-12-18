@@ -53,6 +53,14 @@ class RssService
             ->select()
             ->toArray();
 
+        // 会员专享文章不把正文塞进 RSS，避免订阅阅读器绕过会员墙
+        if (class_exists('\plugins\member\service\Member') && !\plugins\member\service\Member::currentMember()) {
+            $hidden = array_flip(\plugins\member\service\Member::hiddenArticleIds());
+            if ($hidden) {
+                $rows = array_values(array_filter($rows, static fn ($r) => !isset($hidden[(int) $r['id']])));
+            }
+        }
+
         // 栏目名：主栏目 + article_category 透视表里的副栏目
         $catNames = [];
         if ($rows) {

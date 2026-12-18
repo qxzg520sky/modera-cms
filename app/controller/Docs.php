@@ -124,6 +124,9 @@ class Docs extends BaseController
         if (!$doc) {
             return response('文档不存在或未公开', 404);
         }
+        if (class_exists('\plugins\member\service\Member') && \plugins\member\service\Member::contentLocked('doc', (int) $doc['id'])) {
+            return response('这份文档仅会员可下载，请先登录会员。', 403);
+        }
         try {
             $abs = DocLibrary::absolutePath($doc);
         } catch (\Throwable $e) {
@@ -141,6 +144,9 @@ class Docs extends BaseController
         $doc = DocLibrary::findPublic((string) $id);
         if (!$doc) {
             return response('文档不存在或未公开', 404);
+        }
+        if (class_exists('\plugins\member\service\Member') && \plugins\member\service\Member::contentLocked('doc', (int) $doc['id'])) {
+            return response('这份文档仅会员可预览，请先登录会员。', 403);
         }
         try {
             $abs = DocLibrary::absolutePath($doc);

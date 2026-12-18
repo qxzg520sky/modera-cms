@@ -13,7 +13,11 @@
       <?php if (!empty($doc['doc_indexed_at'])): ?><span>更新于 <?= e(substr((string) $doc['doc_indexed_at'], 0, 10)) ?></span><?php endif; ?>
     </div>
     <div class="docs-detail-actions">
-      <a class="docs-btn primary" href="<?= e(\app\service\DocLibrary::downloadUrl($doc)) ?>">下载原文件</a>
+      <?php if (!empty($doc['__member_locked'])): ?>
+        <a class="docs-btn primary" href="/member/login?redirect=<?= rawurlencode((string) request()->url()) ?>">登录会员阅读</a>
+      <?php else: ?>
+        <a class="docs-btn primary" href="<?= e(\app\service\DocLibrary::downloadUrl($doc)) ?>">下载原文件</a>
+      <?php endif; ?>
       <a class="docs-btn" href="/docs">返回资料库</a>
     </div>
   </section>
