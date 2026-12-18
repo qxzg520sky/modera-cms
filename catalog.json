@@ -207,14 +207,14 @@
     {
       "type": "plugin",
       "name": "member",
-      "title": "企业会员管理",
-      "version": "1.1.5",
-      "author": "某某实业",
-      "description": "企业会员管理：会员资料、等级折扣、余额、积分、收货地址、业务员归属、Excel 导入导出、累计消费自动升级。前台入口全部由插件钩子输出，停用即隐藏。（1.1.5：页头内联挂载点支持最美 zuimei 与安曙达 anshuda 主题，登录/注册与头像菜单直接放在导航右侧）",
+      "title": "会员与买家",
+      "version": "2.0.0",
+      "author": "Modera CMS",
+      "description": "轻量会员插件，默认只做商城买家：会员资料、余额、收货地址、订单查询，后台四个菜单管完。等级、积分、业务员、Excel 导入导出收进“高级功能”，需要时在设置里打开；停用插件前台不残留登录入口。商城通过签名 API 或服务类调用会员资产，不直接写会员表。（2.0.0：后台与会员中心重做，默认精简）",
       "file": "plugins/plugin-member.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-member.zip",
-      "size": 80148,
-      "sha256": "6b8dfcf68e6350e5e4a7366237d205392b0279b67ed26840bf62f57d5029f96a"
+      "size": 74427,
+      "sha256": "b46ee103703e373594e566814e4c31dd61c1ec8bc4d6b0a8d6953e58e2a0b670"
     },
     {
       "type": "plugin",
