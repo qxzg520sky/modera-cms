@@ -102,7 +102,8 @@ class Markdown
 
             if ($trim === '') {
                 $flushPara();
-                $closeList();
+                // 空行不立刻结束列表：Markdown 允许列表项之间隔空行，
+                // 这里提前 closeList() 会把一个有序列表拆成多个 <ol>，编号全部从 1 重来。
                 continue;
             }
 

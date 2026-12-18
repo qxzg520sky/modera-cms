@@ -127,14 +127,36 @@ class DocExtractor
             throw new RuntimeException('这个 Word 文件里没有正文，或文件不是有效的 .docx');
         }
 
+        // 表格单独处理：一行一条记录、单元格用制表符分隔，避免每个单元格被当成一个段落。
+        $tables = [];
+        $xml = preg_replace_callback('/<w:tbl\b[^>]*>.*?<\/w:tbl>/is', static function (array $m) use (&$tables): string {
+            $t = $m[0];
+            $t = preg_replace('/<w:tab[^>]*\/>/i', ' ', $t) ?? $t;
+            $t = preg_replace('/<w:br[^>]*\/>/i', ' ', $t) ?? $t;
+            $t = preg_replace('/<\/w:tc>/i', "\t", $t) ?? $t;
+            $t = preg_replace('/<\/w:tr>/i', "\n", $t) ?? $t;
+            $t = preg_replace('/<\/w:p>/i', ' ', $t) ?? $t;
+            $t = html_entity_decode(strip_tags($t), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $t = preg_replace('/[ ]+/u', ' ', $t) ?? $t;
+            $t = preg_replace('/ *\t */u', "\t", $t) ?? $t;
+            $t = preg_replace('/\n{2,}/', "\n", $t) ?? $t;
+            $key = "\n@@MODERATBL" . count($tables) . "@@\n";
+            $tables[$key] = trim($t);
+            return "\n" . $key . "\n";
+        }, $xml) ?? $xml;
+
         // 保留段落、表格和换行，避免提取后变成一整段。
         $xml = preg_replace('/<w:tab[^>]*\/>/i', "\t", $xml) ?? $xml;
         $xml = preg_replace('/<w:br[^>]*\/>/i', "\n", $xml) ?? $xml;
         $xml = preg_replace('/<\/w:tc>/i', "\t", $xml) ?? $xml;
         $xml = preg_replace('/<\/w:tr>/i', "\n", $xml) ?? $xml;
-        $xml = preg_replace('/<\/w:p>/i', "\n", $xml) ?? $xml;
+        // 段落之间留一个空行，前台按纯文本展示时才有段落层次，不会糊成一整块。
+        $xml = preg_replace('/<\/w:p>/i', "\n\n", $xml) ?? $xml;
         $text = strip_tags($xml);
         $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+        if ($tables) {
+            $text = strtr($text, $tables);
+        }
         $zip->close();
         return $text;
     }
@@ -397,15 +419,25 @@ class DocExtractor
         foreach ($lines as $line) {
             $line = trim($line);
             if ($line === '') {
+                // 保留段落之间的空行，避免 Word/PDF 抽出来全挤在一起。
+                if ($items && end($items) !== '') {
+                    $items[] = '';
+                }
                 continue;
             }
             $line = preg_replace('/https?:\/\/\S+/iu', ' ', $line) ?? $line;
             $line = preg_replace('/\[\d+(?:\s*-\s*\d+)?\]/u', '', $line) ?? $line;
-            $line = preg_replace('/[ \t]+/u', ' ', $line) ?? $line;
+            $line = preg_replace('/[ ]+/u', ' ', $line) ?? $line;
             $line = trim($line);
             if ($line !== '') {
                 $items[] = $line;
             }
+        }
+        while ($items && $items[0] === '') {
+            array_shift($items);
+        }
+        while ($items && end($items) === '') {
+            array_pop($items);
         }
 
         if ($title !== '' && mb_strlen($title) >= 4) {

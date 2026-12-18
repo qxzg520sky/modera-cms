@@ -29,7 +29,7 @@
         <?php if (trim((string) $docText) === ''): ?>
         <p class="docs-empty-body">这个 PDF 没有文字层，浏览器里可以直接翻页查看；需要摘录内容请下载后处理。</p>
         <?php endif; ?>
-      <?php elseif ($renderMode === 'markdown' && trim((string) $docHtml) !== ''): ?>
+      <?php elseif (in_array($renderMode, ['markdown', 'table'], true) && trim((string) $docHtml) !== ''): ?>
         <div class="docs-content"><?= $docHtml ?></div>
       <?php elseif (trim((string) $docText) !== ''): ?>
         <div class="docs-plain"><?= e((string) $docText) ?></div>

@@ -84,6 +84,11 @@ class Docs extends BaseController
         $html = '';
         if ($mode === 'markdown') {
             $html = \app\service\Markdown::toHtml($text);
+        } elseif (in_array(strtolower((string) $doc['ext']), ['docx', 'xlsx', 'doc', 'xls', 'csv'], true)
+            && strpos($text, "\t") !== false) {
+            // Office / CSV 抽出来的制表符文本按表格渲染，避免整页都是纯文本参数行。
+            $html = DocLibrary::textToHtml($text);
+            $mode = 'table';
         }
 
         $catName = (string) ($doc['category_name'] ?? '');

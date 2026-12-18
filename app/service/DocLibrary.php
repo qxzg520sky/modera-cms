@@ -223,6 +223,48 @@ class DocLibrary
         return 'plain';
     }
 
+    /**
+     * 把 Excel / Word 抽出来的制表符文本转成 HTML。
+     * 连续带 \t 的行按表格渲染，其余行按段落渲染，避免整页都是“项目 | 参数”的纯文本。
+     */
+    public static function textToHtml(string $text): string
+    {
+        $lines = preg_split('/\R/u', $text) ?: [];
+        $html = [];
+        $rows = [];
+        $flush = static function () use (&$html, &$rows): void {
+            if (!$rows) {
+                return;
+            }
+            $html[] = '<div class="md-table-wrap"><table>';
+            foreach ($rows as $i => $cells) {
+                $tag = $i === 0 ? 'th' : 'td';
+                $html[] = '<tr>';
+                foreach ($cells as $cell) {
+                    $html[] = '<' . $tag . '>' . e(trim((string) $cell)) . '</' . $tag . '>';
+                }
+                $html[] = '</tr>';
+            }
+            $html[] = '</table></div>';
+            $rows = [];
+        };
+
+        foreach ($lines as $line) {
+            if (strpos($line, "\t") !== false) {
+                $rows[] = explode("\t", rtrim($line, "\r\n"));
+                continue;
+            }
+            $flush();
+            $line = trim($line);
+            if ($line !== '') {
+                $html[] = '<p>' . e($line) . '</p>';
+            }
+        }
+        $flush();
+
+        return implode("\n", $html);
+    }
+
     public static function chunks(int $attachmentId): array
     {
         try {
@@ -401,6 +443,8 @@ class DocLibrary
                 'doc_index_error' => '',
                 'doc_text'        => $text,
             ]);
+            // 单篇公开/重建也更新“上次索引”，避免统计显示已索引、设置页却说没跑过。
+            self::saveSetting('docs_index_last_run', $now);
             self::clearKnowledgeCache();
 
             return [
@@ -454,7 +498,7 @@ class DocLibrary
                 }
             }
         }
-        Db::name('setting')->where('name', 'docs_index_last_run')->update(['value' => date('Y-m-d H:i:s')]);
+        self::saveSetting('docs_index_last_run', date('Y-m-d H:i:s'));
         self::clearKnowledgeCache();
 
         return ['total' => count($rows), 'ok' => $ok, 'skip' => $skip, 'fail' => $fail, 'errors' => array_slice($errors, 0, 10)];
@@ -619,8 +663,23 @@ class DocLibrary
         $token = trim((string) setting('docs_index_token', ''));
         if ($token === '') {
             $token = bin2hex(random_bytes(16));
-            Db::name('setting')->where('name', 'docs_index_token')->update(['value' => $token]);
+            self::saveSetting('docs_index_token', $token);
         }
         return $token;
+    }
+
+    /** 写入设置项；老站可能还没有这条设置，update 会静默失败，所以不存在就插入 */
+    private static function saveSetting(string $name, string $value, string $group = 'docs'): void
+    {
+        $id = (int) Db::name('setting')->where('name', $name)->value('id');
+        if ($id > 0) {
+            Db::name('setting')->where('id', $id)->update(['value' => $value]);
+            return;
+        }
+        try {
+            Db::name('setting')->insert(['name' => $name, 'value' => $value, 'group' => $group]);
+        } catch (\Throwable $e) {
+            Db::name('setting')->where('name', $name)->update(['value' => $value]);
+        }
     }
 }
