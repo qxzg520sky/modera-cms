@@ -65,7 +65,10 @@ $curLang    = current_lang();
       <?php endif; ?>
     </nav>
     <?= lang_switcher() ?>
+    <div id="zmMemberSlot" class="member-slot" data-member-slot></div>
     <a class="tel" href="tel:<?= e(setting('site_phone', '')) ?>"><?= e(setting('site_phone', '联系我们')) ?></a>
   </div>
 </header>
 <main class="main">
+
+

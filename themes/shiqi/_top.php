@@ -26,12 +26,60 @@ if (!function_exists('sq_cover')) {
         return '/' . ltrim($cover, '/');
     }
 }
+if (!function_exists('sq_pick_page')) {
+    function sq_pick_page(array $pages, array $slugs, array $words): array
+    {
+        foreach ($slugs as $slug) {
+            foreach ($pages as $p) {
+                if ((string) ($p['slug'] ?? '') === $slug) { return $p; }
+            }
+        }
+        foreach ($pages as $p) {
+            $hay = (string) ($p['slug'] ?? '') . ' ' . (string) ($p['title'] ?? '');
+            foreach ($words as $w) {
+                if ($w !== '' && mb_strpos($hay, $w) !== false) { return $p; }
+            }
+        }
+        return [];
+    }
+}
+if (!function_exists('sq_pick_cat')) {
+    function sq_pick_cat(array $cats, array $slugs, array $words): array
+    {
+        foreach ($slugs as $slug) {
+            foreach ($cats as $c) {
+                if ((string) ($c['slug'] ?? '') === $slug) { return $c; }
+            }
+        }
+        foreach ($cats as $c) {
+            $hay = (string) ($c['slug'] ?? '') . ' ' . (string) ($c['name'] ?? '');
+            foreach ($words as $w) {
+                if ($w !== '' && mb_strpos($hay, $w) !== false) { return $c; }
+            }
+        }
+        return [];
+    }
+}
 if (!function_exists('sq_posts')) {
     function sq_posts(array $slugs, int $limit = 4): array
     {
         $out = [];
         try {
             $ids = \think\facade\Db::name('category')->whereIn('slug', $slugs)->where('status', 1)->column('id');
+            if (!$ids) {
+                $words = [];
+                foreach ($slugs as $s) {
+                    if (strpos($s, 'news') !== false) { $words = ['新闻', '动态', '日志', '资讯']; }
+                    elseif (strpos($s, 'work') !== false) { $words = ['案例', '作品', '项目', '产品']; }
+                }
+                if ($words) {
+                    $q = \think\facade\Db::name('category')->where('status', 1);
+                    $q->where(function ($qq) use ($words) {
+                        foreach ($words as $w) { $qq->whereOr('name', 'like', '%' . $w . '%'); }
+                    });
+                    $ids = $q->column('id');
+                }
+            }
             if ($ids) {
                 $out = \think\facade\Db::name('article')->whereIn('category_id', $ids)->where('status', 1)
                     ->order('is_top desc, create_time desc, id desc')->limit($limit)->select()->toArray();
@@ -126,34 +174,80 @@ try {
 } catch (\Throwable $e) {
 }
 
+$sqCats = [];
+$sqPageList = $pages ?? [];
+try {
+    $sqCats = \think\facade\Db::name('category')->where('status', 1)->order('sort asc,id asc')->select()->toArray();
+    if (!$sqPageList) {
+        $sqPageList = \think\facade\Db::name('page')->where('status', 1)->select()->toArray();
+    }
+} catch (\Throwable $e) {}
+
+$sqWorkCat  = sq_pick_cat($sqCats, ['shiqi-works', 'works', 'work', 'portfolio', 'cases'], ['案例', '作品', '项目']);
+$sqWorkIsCase = (bool) $sqWorkCat;
+if (!$sqWorkCat) {
+    $sqWorkCat = sq_pick_cat($sqCats, ['product', 'products', 'solution', 'solutions'], ['产品', '方案']);
+}
+$sqWorkLabel = $sqLang ? 'Work' : '案例';
+if ($sqWorkCat && !$sqWorkIsCase) {
+    $sqWorkLabel = $sqLang ? ((string) ($sqWorkCat['name_en'] ?? '') ?: (string) $sqWorkCat['name']) : (string) $sqWorkCat['name'];
+}
+$sqNewsCat  = sq_pick_cat($sqCats, ['shiqi-news', 'news', 'journal', 'blog'], ['动态', '新闻', '日志', '资讯']);
+$sqService  = sq_pick_page($sqPageList, ['service', 'services'], ['服务']);
+$sqServiceCat = sq_pick_cat($sqCats, ['service', 'services'], ['服务']);
+$sqServiceUrl = $sqService ? '/p/' . (string) $sqService['slug'] : ($sqServiceCat ? '/c/' . (string) $sqServiceCat['slug'] : '');
+$sqAbout    = sq_pick_page($sqPageList, ['about', 'studio'], ['关于', '工作室']);
+$sqContact  = sq_pick_page($sqPageList, ['contact'], ['联系']);
+$sqContactUrl = $sqContact ? '/p/' . (string) $sqContact['slug'] : ($sqAbout ? '/p/' . (string) $sqAbout['slug'] : '/');
+
 $sqNav = [
     ['zh' => '首页', 'en' => 'Home', 'url' => '/', 'key' => 'home'],
-    ['zh' => '案例', 'en' => 'Work', 'url' => '/c/shiqi-works', 'key' => 'works'],
-    ['zh' => '服务', 'en' => 'Services', 'url' => '/p/service', 'key' => 'service'],
-    ['zh' => '动态', 'en' => 'Journal', 'url' => '/c/shiqi-news', 'key' => 'news'],
-    ['zh' => '关于', 'en' => 'Studio', 'url' => '/p/about', 'key' => 'about'],
-    ['zh' => '联系', 'en' => 'Contact', 'url' => '/p/contact', 'key' => 'contact'],
 ];
+if ($sqWorkCat) {
+    $sqNav[] = ['zh' => $sqWorkLabel, 'en' => $sqWorkLabel, 'url' => '/c/' . (string) $sqWorkCat['slug'], 'key' => 'works'];
+}
+if ($sqServiceUrl) {
+    $sqNav[] = ['zh' => '服务', 'en' => 'Services', 'url' => $sqServiceUrl, 'key' => 'service'];
+}
+if ($sqNewsCat) {
+    $sqNav[] = ['zh' => '动态', 'en' => 'Journal', 'url' => '/c/' . (string) $sqNewsCat['slug'], 'key' => 'news'];
+}
+if ($sqAbout) {
+    $sqNav[] = ['zh' => '关于', 'en' => 'Studio', 'url' => '/p/' . (string) $sqAbout['slug'], 'key' => 'about'];
+}
+if ($sqContact) {
+    $sqNav[] = ['zh' => '联系', 'en' => 'Contact', 'url' => '/p/' . (string) $sqContact['slug'], 'key' => 'contact'];
+}
+
 $activeKey = 'home';
 if (isset($cat)) {
-    $catSlug = (string) ($cat['slug'] ?? '');
-    $activeKey = (strpos($catSlug, 'work') !== false || strpos($catSlug, 'sq-brand') === 0 || strpos($catSlug, 'sq-vi') === 0 || strpos($catSlug, 'sq-pack') === 0 || strpos($catSlug, 'sq-store') === 0) ? 'works' : 'news';
+    $cid = (int) ($cat['id'] ?? 0);
+    $isWorkCat = $sqWorkCat && $cid === (int) $sqWorkCat['id'];
+    $cur = $cat;
+    for ($i = 0; $i < 10 && !$isWorkCat && (int) ($cur['pid'] ?? 0) > 0; $i++) {
+        foreach ($sqCats as $c) {
+            if ((int) $c['id'] === (int) $cur['pid']) { $cur = $c; break; }
+        }
+        $isWorkCat = $sqWorkCat && (int) $cur['id'] === (int) $sqWorkCat['id'];
+    }
+    $activeKey = $isWorkCat ? 'works' : (($sqServiceCat && $cid === (int) $sqServiceCat['id']) ? 'service' : 'news');
 } elseif (isset($row)) {
-    $rowSlug = (string) ($row['slug'] ?? '');
-    if ($rowSlug === 'about') { $activeKey = 'about'; }
-    elseif ($rowSlug === 'contact') { $activeKey = 'contact'; }
-    elseif ($rowSlug === 'service') { $activeKey = 'service'; }
+    $rowId = (int) ($row['id'] ?? 0);
+    if ($sqContact && $rowId === (int) $sqContact['id']) { $activeKey = 'contact'; }
+    elseif ($sqAbout && $rowId === (int) $sqAbout['id']) { $activeKey = 'about'; }
+    elseif ($sqService && $rowId === (int) $sqService['id']) { $activeKey = 'service'; }
 }
 if (isset($row) && !isset($cat) && !empty($row['category_id'])) {
+    $activeKey = 'news';
     try {
         $rc = \think\facade\Db::name('category')->where('id', (int) $row['category_id'])->find();
         if ($rc) {
-            while ((int) ($rc['pid'] ?? 0) > 0) {
+            for ($i = 0; $i < 10 && (int) ($rc['pid'] ?? 0) > 0; $i++) {
                 $parent = \think\facade\Db::name('category')->where('id', (int) $rc['pid'])->find();
                 if (!$parent) { break; }
                 $rc = $parent;
             }
-            $activeKey = (($rc['slug'] ?? '') === 'shiqi-works') ? 'works' : 'news';
+            $activeKey = ($sqWorkCat && (int) $rc['id'] === (int) $sqWorkCat['id']) ? 'works' : 'news';
         }
     } catch (\Throwable $e) {}
 }
@@ -179,7 +273,7 @@ if (isset($row) && !isset($cat) && !empty($row['category_id'])) {
       <span><?= sq_t('咨询热线', 'Hotline') ?></span>
       <a href="tel:<?= sq_e($sqTel) ?>"><?= sq_e($sqPhone) ?></a>
       <i></i>
-      <a href="<?= sq_e(sq_url('/p/contact')) ?>"><?= sq_t('预约面谈', 'Book a meeting') ?></a>
+      <a href="<?= sq_e(sq_url($sqContactUrl)) ?>"><?= sq_t('预约面谈', 'Book a meeting') ?></a>
     </div>
   </div>
 </div>

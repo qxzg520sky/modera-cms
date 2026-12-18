@@ -25,7 +25,7 @@ $seoDesc = '素野 SUYE｜天然材料的家居生活选物：香氛、手作器
 <link rel="stylesheet" href="/theme/assets/css/m.css">
 <link rel="stylesheet" href="/theme/assets/css/suye.css">
 </head>
-<body class="m" data-page="home">
+<body data-member-native class="m" data-page="home">
 
 <header class="mhead"><div class="mhead__in">
   <button class="mhead__btn" id="mMenu" aria-label="菜单" type="button"><?= suye_svg('menu') ?></button>
@@ -144,6 +144,8 @@ $seoDesc = '素野 SUYE｜天然材料的家居生活选物：香氛、手作器
   </div>
   <div class="mfoot__bar">© 2019–2026 <?= e($cfg['brand_en']) ?> <?= e($cfg['brand']) ?> · <?= e($cfg['addr']) ?></div>
 <?= rss_footer_link() ?>
+
+<div class="modera-powered" style="display:block;width:100%;clear:both;padding:12px 16px 16px;text-align:center;font-size:12px;line-height:1.6;opacity:.75;">Powered by <a href="https://modera.webfixer.cn/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Modera CMS</a></div>
 </footer>
 
 <nav class="mtab">
@@ -154,5 +156,8 @@ $seoDesc = '素野 SUYE｜天然材料的家居生活选物：香氛、手作器
 </nav>
 
 <script src="/theme/assets/js/suye.js"></script>
+<?= plugin_hook('front_footer') ?>
 </body>
 </html>
+
+

@@ -510,7 +510,23 @@ class Index extends BaseController
             'svg' => 'image/svg+xml', 'webp' => 'image/webp',
         ][$ext] ?? 'application/octet-stream';
 
-        return response((string) file_get_contents($path), 200, ['Content-Type' => $mime]);
+        // 主题静态文件必须每次回源校验：不同主题共用 /theme/style.css 这个 URL，
+        // 若按普通静态资源缓存，切换主题后浏览器会继续用上一套 CSS，页面直接错版。
+        $mtime = (int) filemtime($path);
+        $size  = (int) filesize($path);
+        $etag  = '"' . md5($theme . '|' . $file . '|' . $mtime . '|' . $size) . '"';
+        $headers = [
+            'Content-Type'  => $mime,
+            'Cache-Control' => 'no-cache, must-revalidate',
+            'ETag'          => $etag,
+            'Last-Modified' => gmdate('D, d M Y H:i:s', $mtime) . ' GMT',
+        ];
+        $ifNoneMatch = (string) $this->request->header('if-none-match', '');
+        if ($ifNoneMatch !== '' && trim($ifNoneMatch) === $etag) {
+            return response('', 304, $headers);
+        }
+
+        return response((string) file_get_contents($path), 200, $headers);
     }
 
     /**
