@@ -535,7 +535,11 @@ if (!function_exists('rich_editor')) {
 
         $js = 'var E=window.wangEditor,ed=document.getElementById("' . $id . '_ed"),ta=document.getElementById("' . $id . '_ta");'
             . 'if(!E||!ed||!ta)return;'
-            . 'var editor=E.createEditor({selector:"#' . $id . '_ed",html:ta.value||"<p><br></p>",config:{placeholder:"在这里写正文…",MENU_CONF:{uploadImage:{customUpload:function(file,insertFn){var f=new FormData();f.append("file",file);fetch("/admin/upload/image",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.errno===0&&j.data&&j.data.url){insertFn(j.data.url,j.data.alt||"",j.data.href||"")}else{alert((j&&j.message)||"图片上传失败")}}).catch(function(){alert("图片上传失败，检查网络")})}}}}});'
+            // 老文章常见图片/视频直接挂在正文顶层，WangEditor 的 HTML 转 Slate 会算出越界路径并整块空白。
+            // 先把顶层媒体节点包进 <p>，再交给编辑器解析。
+            . 'var h=ta.value||"<p><br></p>",box=document.createElement("div");box.innerHTML=h;'
+            . 'Array.prototype.slice.call(box.childNodes).forEach(function(n){if(n.nodeType===1&&/^(IMG|VIDEO|AUDIO|IFRAME)$/i.test(n.tagName)){var p=document.createElement("p");box.insertBefore(p,n);p.appendChild(n);}});h=box.innerHTML;'
+            . 'var editor=E.createEditor({selector:"#' . $id . '_ed",html:h,config:{placeholder:"在这里写正文…",MENU_CONF:{uploadImage:{customUpload:function(file,insertFn){var f=new FormData();f.append("file",file);fetch("/admin/upload/image",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.errno===0&&j.data&&j.data.url){insertFn(j.data.url,j.data.alt||"",j.data.href||"")}else{alert((j&&j.message)||"图片上传失败")}}).catch(function(){alert("图片上传失败，检查网络")})}}}}});'
             . 'E.createToolbar({editor:editor,selector:"#' . $id . '_tb",config:{excludeKeys:["fullScreen"]}});'
             . 'window.ModeraEditor=window.ModeraEditor||{instances:{}};'
             . 'window.ModeraEditor.instances[' . json_encode($name, JSON_UNESCAPED_UNICODE) . ']={kind:"wangeditor",get:function(){return editor.getHtml()},set:function(html){html=html||"<p><br></p>";editor.setHtml(html);ta.value=html;},insert:function(html){html=html||"";var before=editor.getHtml()||"";editor.setHtml(before+html);ta.value=editor.getHtml();},insertMedia:function(item){var html=window.ModeraMediaPicker?ModeraMediaPicker.html(item):"";if(html)this.insert(html);}};'
