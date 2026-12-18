@@ -135,7 +135,9 @@ class Docs extends BaseController
         Db::name('attachment')->where('id', $id)->inc('doc_downloads')->update();
         $name = (string) ($doc['name'] ?? ('document-' . $id . '.' . $doc['ext']));
         $name = str_replace(['/', '\\', '"'], '_', $name);
-        return download($abs, $name);
+        // 部分环境没装 fileinfo，ThinkPHP 的 download() 会因 finfo_open 未定义直接 500；
+        // 文档下载统一按二进制流返回，绕开 MIME 探测。
+        return download($abs, $name)->mimeType('application/octet-stream');
     }
 
     /** PDF 等浏览器可直接内嵌的文件，用于详情页 iframe */
