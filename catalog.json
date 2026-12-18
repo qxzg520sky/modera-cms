@@ -160,13 +160,13 @@
       "type": "plugin",
       "name": "ai",
       "title": "AI 写作与知识库",
-      "version": "1.4.2",
+      "version": "1.4.3",
       "author": "Modera",
-      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；1.4.2 起知识库会召回系统文档库里的公开文档，不必在插件里重复上传；前台 /ai 仍带问题字数、提问冷却、每 IP 时/日次数、全站每日 token 预算、同问缓存和只答站内资料等防刷限制。",
+      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；1.4.2 起知识库会召回系统文档库里的公开文档，不必在插件里重复上传；1.4.3 修复前台回答把 ** 星号直接露出来的问题，回答按 Markdown 转成安全的 HTML 再展示；前台 /ai 仍带问题字数、提问冷却、每 IP 时/日次数、全站每日 token 预算、同问缓存和只答站内资料等防刷限制。",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 87013,
-      "sha256": "c4827ffa63ffe2186f83012d50c019b764bb40f9f5d8181d1c7a724ac2bf4379"
+      "size": 87068,
+      "sha256": "8a48ac719adf4984ad18778e6173fe21e22fc13c4e93a169ba68a902fec9b65f"
     },
     {
       "type": "plugin",
@@ -628,5 +628,5 @@
       "sha256": "69c8f8d78ab5dfb29d75e039f100c180b7dfe732d153029b2f12dbeaa2d90ee9"
     }
   ],
-  "updated_at": "2026-12-17T22:47:35Z"
+  "updated_at": "2026-12-18 09:22:02"
 }
