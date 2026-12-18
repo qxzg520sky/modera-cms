@@ -160,13 +160,13 @@
       "type": "plugin",
       "name": "ai",
       "title": "AI 写作与知识库",
-      "version": "1.4.3",
+      "version": "1.4.4",
       "author": "Modera",
-      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；1.4.2 起知识库会召回系统文档库里的公开文档，不必在插件里重复上传；1.4.3 修复前台回答把 ** 星号直接露出来的问题，回答按 Markdown 转成安全的 HTML 再展示；前台 /ai 仍带问题字数、提问冷却、每 IP 时/日次数、全站每日 token 预算、同问缓存和只答站内资料等防刷限制。",
+      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；知识库会召回系统文档库里的公开文档；前台 /ai 带问题字数、提问冷却、每 IP 时/日次数、全站每日 token 预算、同问缓存和只答站内资料等防刷限制。1.4.4 重建知识库时自动排除会员专享文章与文档，避免 AI 问答把会员内容当公开资料答出来。",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 87068,
-      "sha256": "8a48ac719adf4984ad18778e6173fe21e22fc13c4e93a169ba68a902fec9b65f"
+      "size": 87462,
+      "sha256": "bbed3cf8ebff28aa7c9b5d89872628eda493af018c5bee0249636dec6c97b9b1"
     },
     {
       "type": "plugin",
@@ -208,13 +208,13 @@
       "type": "plugin",
       "name": "member",
       "title": "会员与买家",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "author": "Modera CMS",
-      "description": "轻量会员插件，默认只做商城买家：会员资料、余额、收货地址、订单查询，后台四个菜单管完。等级、积分、业务员、Excel 导入导出收进“高级功能”，需要时在设置里打开；停用插件前台不残留登录入口。商城通过签名 API 或服务类调用会员资产，不直接写会员表。（2.0.0：后台与会员中心重做，默认精简）",
+      "description": "轻量会员插件：账号、余额、收货地址、订单查询，另带文章/文档会员可见、评论会员身份、收藏与阅读进度。前台入口、会员墙和评论身份都由插件自己的钩子输出，停用即还原；商城通过签名 API 调用会员资产。2.1.0 新增内容权限（文章/文档单篇会员可见）、评论身份绑定（登录会员免填昵称邮箱，会员徽标）、文章与文档收藏、阅读记录和继续阅读进度；后台仍保持四个主菜单，默认精简。",
       "file": "plugins/plugin-member.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-member.zip",
-      "size": 74427,
-      "sha256": "b46ee103703e373594e566814e4c31dd61c1ec8bc4d6b0a8d6953e58e2a0b670"
+      "size": 89141,
+      "sha256": "06f1adfae1ed57520492f7873cb8c51ac295eb37a9a97082b7b684f33b111f7b"
     },
     {
       "type": "plugin",
@@ -559,13 +559,13 @@
       "type": "theme",
       "name": "xichuang",
       "title": "西窗手记 双端独立博客模板",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "Modera CMS",
-      "description": "按「西窗手记」参考站整站仿制：纸白墨色、衬线大字、刊头与编号要目。电脑版与手机版是两套完全独立的模板，不做自适应：电脑版含通栏头条、最新文章、分类索引、精选双卡与订阅暗带；手机版含抽屉菜单、通栏头图、横滑分类、两列精选、分类索引与底部 Tabbar。1.0.3 增加文档库页面，/docs 与文章页共用纸墨排版，支持分类、搜索、正文预览与下载。 1.0.4 起补齐 front_footer 插件挂载点，并在页头加入会员入口位，避免会员悬浮按钮压住日期和电话。",
+      "description": "按「西窗手记」参考站整站仿制：纸白墨色、衬线大字、刊头与编号要目。电脑版与手机版是两套完全独立的模板，不做自适应：电脑版含通栏头条、最新文章、分类索引、精选双卡与订阅暗带；手机版含抽屉菜单、通栏头图、横滑分类、两列精选、分类索引与底部 Tabbar。1.0.3 增加文档库页面，/docs 与文章页共用纸墨排版，支持分类、搜索、正文预览与下载。 1.0.4 起补齐 front_footer 插件挂载点，并在页头加入会员入口位，避免会员悬浮按钮压住日期和电话。 1.0.5 接入会员插件：会员专享文章正文替换为会员墙，访客的搜索、归档与站点数据不再出现这类文章；仍保留 1.0.4 的 front_footer 挂载点和页头会员入口。",
       "file": "themes/theme-xichuang.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-xichuang.zip",
-      "size": 5731521,
-      "sha256": "a69f1e25380841d0530832d094397ced5e440579de9c972bee95d60b20bb422c"
+      "size": 5727701,
+      "sha256": "61eb085944238d84e19234d37f09cae51317fc5968ffaa9680157c4386736657"
     },
     {
       "type": "theme",
@@ -628,5 +628,5 @@
       "sha256": "69c8f8d78ab5dfb29d75e039f100c180b7dfe732d153029b2f12dbeaa2d90ee9"
     }
   ],
-  "updated_at": "2026-12-18 10:30:00"
+  "updated_at": "2026-12-18 18:30:00"
 }
