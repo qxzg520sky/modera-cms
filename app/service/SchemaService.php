@@ -198,7 +198,7 @@ class SchemaService
      * Nginx 先命中真实目录，直接 403。这里把已知的说明文件挪到 doc-src/，
      * 只在目录里全是已知文件时动手，用户自己放的文件不碰。
      */
-    private static function cleanupLegacyDocsDir(): void
+    public static function cleanupLegacyDocsDir(): void
     {
         static $done = false;
         if ($done) {
