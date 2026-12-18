@@ -15,6 +15,8 @@ class SchemaService
 
     public static function ensure(): void
     {
+        self::cleanupLegacyDocsDir();
+
         $lock = root_path() . 'runtime' . DIRECTORY_SEPARATOR . 'schema_v' . self::VERSION . '.lock';
         if (is_file($lock)) {
             return;
@@ -189,5 +191,54 @@ class SchemaService
         } catch (\Throwable $e) {
             // 还没安装数据库时忽略，安装流程会建表
         }
+    }
+
+    /**
+     * 老版本把说明文档放在站点根 docs/ 里，会顶掉 /docs 文档库路由：
+     * Nginx 先命中真实目录，直接 403。这里把已知的说明文件挪到 doc-src/，
+     * 只在目录里全是已知文件时动手，用户自己放的文件不碰。
+     */
+    public static function cleanupLegacyDocsDir(): void
+    {
+        static $done = false;
+        if ($done) {
+            return;
+        }
+        $done = true;
+
+        $root = rtrim(root_path(), '/\\');
+        $legacy = $root . DIRECTORY_SEPARATOR . 'docs';
+        if (!is_dir($legacy)) {
+            return;
+        }
+
+        $known = [
+            'nginx-theme-404.md', 'theme-config.md', 'article-media-panel.md',
+            'media-library.md', 'multi-category-update.md', 'rss-feed.md',
+        ];
+        $entries = array_values(array_diff(scandir($legacy) ?: [], ['.', '..']));
+        foreach ($entries as $entry) {
+            if (!in_array($entry, $known, true) || !is_file($legacy . DIRECTORY_SEPARATOR . $entry)) {
+                return;
+            }
+        }
+
+        $target = $root . DIRECTORY_SEPARATOR . 'doc-src';
+        if (!is_dir($target) && !@mkdir($target, 0755, true) && !is_dir($target)) {
+            return;
+        }
+        foreach ($entries as $entry) {
+            $from = $legacy . DIRECTORY_SEPARATOR . $entry;
+            $to   = $target . DIRECTORY_SEPARATOR . $entry;
+            if (is_file($to)) {
+                @unlink($from);
+                continue;
+            }
+            if (!@rename($from, $to)) {
+                @copy($from, $to);
+                @unlink($from);
+            }
+        }
+        @rmdir($legacy);
     }
 }
