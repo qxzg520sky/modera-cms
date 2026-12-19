@@ -638,7 +638,19 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-aeroblog.zip",
       "size": 778824,
       "sha256": "4d3e23e38a98f60f7ff860f2f415254fab12e24249157b709772b4ef538b8728"
+    },
+    {
+      "type": "theme",
+      "name": "sentinel",
+      "title": "SENTINEL 安视 · 智能监控安防企业模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "深色科技风监控安防企业主题：石墨黑与信号红、工业编辑式大标题、产品棚拍与场景影像、方案矩阵、系统架构、交付案例与资讯模块；首页全深色版，桌面三栏、平板两栏、手机单栏自适应。",
+      "file": "themes/theme-sentinel.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-sentinel.zip",
+      "size": 1374019,
+      "sha256": "bd24db6e8a416f2632b4199940bafe998b3fda6de415ae45f97cb5c3289e4c11"
     }
   ],
-  "updated_at": "2026-12-19 12:12:49"
+  "updated_at": "2026-12-19 18:39:55"
 }
