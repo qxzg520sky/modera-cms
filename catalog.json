@@ -626,7 +626,19 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-migrator.zip",
       "size": 41593,
       "sha256": "69c8f8d78ab5dfb29d75e039f100c180b7dfe732d153029b2f12dbeaa2d90ee9"
+    },
+    {
+      "type": "theme",
+      "name": "aeroblog",
+      "title": "AeroBlog · 清透双栏博客模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "清透双栏博客主题：浅灰纸面、白色卡片、靛蓝主色与渐变字标；首页三块横幅、分类胶囊、图文文章流，右侧站点状态、站内/全网搜索、日历、随便看看与最新评论；文章页含粘性目录、作者创作热力图、作者好文/发布 Tab、最近文章、相关阅读与评论；分类页、搜索、单页、文档库统一版式，桌面 1200px 双栏，手机自动单栏下沉。",
+      "file": "themes/theme-aeroblog.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-aeroblog.zip",
+      "size": 778824,
+      "sha256": "4d3e23e38a98f60f7ff860f2f415254fab12e24249157b709772b4ef538b8728"
     }
   ],
-  "updated_at": "2026-12-18 18:30:00"
+  "updated_at": "2026-12-19 12:12:49"
 }
