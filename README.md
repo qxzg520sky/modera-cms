@@ -1,12 +1,89 @@
-# Modera 模块下载分支
+# Modera CMS 模板与模块市场
 
-这个分支是 **Modera CMS 的独立模块下载区**，不是主程序分支。主程序 `main` 分支默认只带：
+Modera CMS 的模板、插件和模块下载区。基于 ThinkPHP 8，模板即装即用，插件按需启用；不需要为了一个功能把整套系统改成“开发框架”。
 
-- `themes/default`：默认企业模板
-- `plugins/example`：示例插件
-- `modules/store/plugin-example.zip`：示例插件包
+- **模板演示站**：[https://demo1.modera.webfixer.cn/](https://demo1.modera.webfixer.cn/)
+- **作者主站 / 线上实例**：[https://www.webfixer.cn/](https://www.webfixer.cn/)
+- **Gitee 仓库**：[51iqx/modera-cms](https://gitee.com/51iqx/modera-cms)
+- **GitHub 仓库**：[qxzg520sky/modera-cms](https://github.com/qxzg520sky/modera-cms)
 
-其余插件和模板不再放进主程序的 `modules/store`，避免克隆或下载主程序时被迫带走全部模块。需要什么，从这个分支单独下载，或者安装“应用市场”插件后在线获取。
+> 这个分支是 **Modera CMS 的独立模块下载区**，不是主程序分支。主程序 `main` 默认只带 `default` 模板和 `example` 插件，其余模块从这里按需下载，或在后台“应用市场”在线安装。
+
+## Pulse 浮光志 · SNS 图片动态博客模板
+
+把博客做成一条可以刷新的动态流：左边是个人资料和栏目，中间是焦点大图、五图拼贴、一周排行榜和微博式动态卡片，右边是热门主题、随机推荐和标签云。冷灰底 + 珊瑚红，不走米色文艺风。
+
+| 项目 | 说明 |
+| --- | --- |
+| 当前版本 | Pulse `1.0.3` |
+| 适配 | Modera CMS 1.3.x / ThinkPHP 8 |
+| 布局 | 桌面三栏、平板两栏、手机单栏 |
+| 作者 | 转眼天涯 |
+| 演示站 | [demo1.modera.webfixer.cn](https://demo1.modera.webfixer.cn/) |
+
+### 三步装上
+
+1. 后台「模板主题」上传 `theme-pulse.zip`，点「启用此模板」。
+2. 打开「模板设置」，改站点字标、作者、首页文案、导航和强调色，保存。
+3. 需要首页大图轮播就安装并启用 `slider` 插件；不需要就跳过，模板会显示自带静态首屏。
+
+> 换模板、改文案、换头像、换导航都在后台表单里完成，不用改代码。只有改页面结构、加新组件才需要动 `themes/pulse/` 里的 HTML / CSS / PHP。
+
+| 桌面端 | 手机端 |
+| --- | --- |
+| <img src="docs/images/front-desktop.jpg" alt="Pulse 桌面端"> | <img src="docs/images/front-mobile.jpg" alt="Pulse 手机端" width="240"> |
+
+**前台能看到的：**
+
+- 三栏 SNS 布局：资料栏 / 动态流 / 推荐侧栏，平板两栏、手机单栏。
+- 首页焦点大图 + 五图拼贴，下面是“一周排行榜”TOP5 和微博式动态流。
+- 动态卡片单图右置，多图自动 1:1 九宫格，最多 9 张。
+- 文章页带封面、目录、作者卡、收藏、相关阅读和评论；分类、搜索、单页、资料库同一套版式。
+- 轮播插件开启时显示后台配置的轮播；停用后自动回到模板自带静态首屏，不会留空壳。
+
+**文章页实拍：**
+
+![Pulse 文章页](docs/images/front-article.jpg)
+
+### 后台到底复不复杂
+
+结论先说：**日常使用不复杂，深度改版才需要前端能力。**
+
+后台不是一堆代码输入框。换模板、改站点字标、换作者名、改首页文案、调强调色、换导航，都是表单；只有改模板结构、写新组件才需要碰 PHP / CSS。
+
+| 要做的事 | 后台怎么操作 | 难度 | 大概时间 |
+| --- | --- | --- | --- |
+| 安装并启用模板 | 模板主题 → 上传 zip → 启用 → 清缓存 | 低，不需要代码 | 3–5 分钟 |
+| 改品牌名、作者、首页文案 | 模板设置，26 项表单 | 低，照着填 | 10 分钟 |
+| 发一篇图文 | 文章管理 → 标题 / 封面 / 分类 / 正文 | 低，和普通 CMS 一样 | 5 分钟 |
+| 配首页轮播 | 启用轮播插件 → 填图片、标题、链接 | 低，2–5 条即可 | 5 分钟 |
+| 换导航和栏目 | 栏目管理建栏目，模板设置留空自动读取 | 低 | 5 分钟 |
+| 改页面结构 / 新组件 | 模板文件里改 HTML、CSS、PHP | 中高，需要前端基础 | 按需求 |
+
+> 一句话：会用 WordPress、织梦或帝国后台的人，基本可以直接上手；不会代码也能把站点跑起来。真正需要技术的是二次开发，不是日常发文和换图。
+
+### 后台实拍
+
+后台仪表盘：文章、栏目、单页、插件和快捷入口都在左侧，常用操作不超过两级。
+
+<table>
+<tr>
+<td width="50%" valign="top"><img src="docs/images/admin-dashboard.jpg" alt="后台仪表盘"></td>
+<td width="50%" valign="top"><img src="docs/images/admin-settings.jpg" alt="Pulse 模板设置"></td>
+</tr>
+</table>
+
+Pulse 模板设置：品牌、作者、首页文案、栏目、强调色、代码注入都在表单里，改完保存即可，换模板不会丢配置。
+
+应用市场：模板和插件在线浏览、下载、安装、升级，已安装模块会自动比对版本。不需要手工解压、改目录。
+
+<p align="center"><img src="docs/images/admin-market.jpg" alt="应用市场" width="920"></p>
+
+### 更多模板
+
+下面这些模板和 Pulse 在同一个市场里，安装方式完全一致。更多效果直接看模板演示站。
+
+![Modera 模板选览](docs/images/templates-gallery.jpg)
 
 ## 应用市场插件
 
@@ -53,6 +130,7 @@
 
 | 模板 | 文件 | 下载 |
 | --- | --- | --- |
+| Pulse 浮光志 `pulse` | `themes/theme-pulse.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-pulse.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-pulse.zip) |
 | 钢铁风 `gangtie` | `themes/theme-gangtie.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-gangtie.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-gangtie.zip) |
 | 工业橙 `gangtie2` | `themes/theme-gangtie2.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-gangtie2.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-gangtie2.zip) |
 | 视维蓝 `shiwei` | `themes/theme-shiwei.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shiwei.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-shiwei.zip) |
@@ -64,7 +142,7 @@
 | 卡士酸奶 `classykiss` | `themes/theme-classykiss.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-classykiss.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-classykiss.zip) |
 | 素野商城 `suye` | `themes/theme-suye.zip` | [Gitee](https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-suye.zip) · [GitHub](https://raw.githubusercontent.com/qxzg520sky/modera-cms/market/themes/theme-suye.zip) |
 
-这里只列常用模板，完整模板清单（共 34 套）以 [catalog.json](https://gitee.com/51iqx/modera-cms/raw/market/catalog.json) 为准；应用市场会按目录自动展示。
+这里只列常用模板，完整模板清单（共 41 套）以 [catalog.json](https://gitee.com/51iqx/modera-cms/raw/market/catalog.json) 为准；应用市场会按目录自动展示。
 
 ### 主题安装与 `style.css` 404
 
