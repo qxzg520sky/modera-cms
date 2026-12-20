@@ -617,7 +617,7 @@ if (!function_exists('article_comments')) {
         if (!is_array($row) || empty($row['id'])) {
             return '';
         }
-        return \app\service\CommentService::section((int) $row['id'], (int) ($row['allow_comment'] ?? 1));
+        return \app\service\CommentService::section((int) $row['id'], (int) ($row['allow_comment'] ?? 1), $row);
     }
 }
 

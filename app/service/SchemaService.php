@@ -11,7 +11,7 @@ use think\facade\Db;
  */
 class SchemaService
 {
-    public const VERSION = 6;
+    public const VERSION = 7;
 
     public static function ensure(): void
     {
@@ -92,6 +92,23 @@ class SchemaService
                     Db::execute("ALTER TABLE `{$p}article` ADD COLUMN `allow_comment` tinyint(3) NOT NULL DEFAULT '1' AFTER `is_top`");
                 }
             } catch (\Throwable $e) {
+            }
+
+            // 1.3.12：给后台/前台的高频列表补复合索引。数据量上来后，
+            // status + 排序字段、评论 article_id + status + parent_id 是最容易走 filesort 的地方。
+            // 老站首次访问自动补齐，不需要手工执行 SQL；索引已存在时直接跳过。
+            foreach ([
+                ['article',  'idx_status_id',              ['status', 'id']],
+                ['article',  'idx_status_top_id',          ['status', 'is_top', 'id']],
+                ['category', 'idx_status_pid_sort',        ['status', 'pid', 'sort', 'id']],
+                ['comment',  'idx_article_status_parent',  ['article_id', 'status', 'parent_id', 'id']],
+                ['comment',  'idx_ip_id',                  ['ip', 'id']],
+            ] as [$table, $index, $columns]) {
+                try {
+                    self::ensureIndex($p . $table, $index, $columns);
+                } catch (\Throwable $e) {
+                    // 单条索引失败不影响其他升级项，也不阻塞站点访问
+                }
             }
 
             // 文档库：分类、全文分片索引，以及附件上的公开/展示字段。
@@ -189,8 +206,31 @@ class SchemaService
 
             @file_put_contents($lock, date('Y-m-d H:i:s'));
         } catch (\Throwable $e) {
-            // 还没安装数据库时忽略，安装流程会建表
+            // 还没安装数据库时忽略，安装流程会建表；其他异常留痕，方便排查升级失败
+            @file_put_contents(
+                root_path() . 'runtime' . DIRECTORY_SEPARATOR . 'schema_error.log',
+                date('Y-m-d H:i:s') . ' ' . $e->getMessage() . PHP_EOL,
+                FILE_APPEND
+            );
         }
+    }
+
+    /**
+     * 幂等补索引：表不存在或同名索引已存在时直接返回，避免重复 ALTER。
+     * 表名、索引名、字段名都来自代码常量，不接受外部输入。
+     */
+    private static function ensureIndex(string $table, string $index, array $columns): void
+    {
+        $exists = Db::query("SHOW TABLES LIKE '" . str_replace("'", "''", $table) . "'");
+        if (!$exists) {
+            return;
+        }
+        $has = Db::query("SHOW INDEX FROM `{$table}` WHERE Key_name = '" . str_replace("'", "''", $index) . "'");
+        if ($has) {
+            return;
+        }
+        $cols = '`' . implode('`,`', $columns) . '`';
+        Db::execute("ALTER TABLE `{$table}` ADD KEY `{$index}` ({$cols})");
     }
 
     /**

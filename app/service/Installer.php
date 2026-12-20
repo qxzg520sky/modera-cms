@@ -303,7 +303,8 @@ class Installer
   `update_time` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `slug` (`slug`),
-  KEY `pid` (`pid`)
+  KEY `pid` (`pid`),
+  KEY `idx_status_pid_sort` (`status`,`pid`,`sort`,`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;",
 
 "CREATE TABLE IF NOT EXISTS `{$p}article` (
@@ -327,7 +328,9 @@ class Installer
   `update_time` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   KEY `category_id` (`category_id`),
-  KEY `slug` (`slug`)
+  KEY `slug` (`slug`),
+  KEY `idx_status_id` (`status`,`id`),
+  KEY `idx_status_top_id` (`status`,`is_top`,`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;",
 
 "CREATE TABLE IF NOT EXISTS `{$p}article_category` (
@@ -396,7 +399,9 @@ class Installer
   PRIMARY KEY (`id`),
   KEY `article_id` (`article_id`),
   KEY `status` (`status`),
-  KEY `parent_id` (`parent_id`)
+  KEY `parent_id` (`parent_id`),
+  KEY `idx_article_status_parent` (`article_id`,`status`,`parent_id`,`id`),
+  KEY `idx_ip_id` (`ip`,`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;",
 
 "CREATE TABLE IF NOT EXISTS `{$p}attachment` (

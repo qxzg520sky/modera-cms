@@ -16,8 +16,11 @@ class CommentService
         return (string) setting('comment_enable', '1') === '1';
     }
 
-    /** 前台评论区 HTML；模板通过 article_comments($row) 调用，第三方主题没钩子时由 Index 兜底注入 */
-    public static function section(int $articleId, int $allow = 1): string
+    /**
+     * 前台评论区 HTML；模板通过 article_comments($row) 调用，第三方主题没钩子时由 Index 兜底注入。
+     * $articleRow 已由文章页查出时直接传入，避免评论区再查一次文章表。
+     */
+    public static function section(int $articleId, int $allow = 1, array $articleRow = []): string
     {
         if (!self::enabled() || $allow !== 1 || $articleId <= 0) {
             return '';
@@ -44,7 +47,7 @@ class CommentService
         }
 
         $depthMax = max(1, (int) setting('comment_reply_depth', '5'));
-        $article  = Db::name('article')->where('id', $articleId)->find() ?: [];
+        $article  = $articleRow ?: (Db::name('article')->where('id', $articleId)->find() ?: []);
         $closed   = false;
         $closeDays = (int) setting('comment_close_days', '0');
         if ($closeDays > 0 && !empty($article['create_time'])) {
