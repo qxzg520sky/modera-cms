@@ -29,9 +29,13 @@ Modera CMS 的模板、插件和模块下载区。基于 ThinkPHP 8，模板即�
 
 > 换模板、改文案、换头像、换导航都在后台表单里完成，不用改代码。只有改页面结构、加新组件才需要动 `themes/pulse/` 里的 HTML / CSS / PHP。
 
-| 桌面端 | 手机端 |
-| --- | --- |
-| <img src="docs/images/front-desktop.jpg" alt="Pulse 桌面端"> | <img src="docs/images/front-mobile.jpg" alt="Pulse 手机端" width="240"> |
+**桌面端**
+
+![Pulse 桌面端](docs/images/front-desktop.jpg)
+
+**手机端**
+
+<p align="center"><img src="docs/images/front-mobile.jpg" alt="Pulse 手机端" width="300"></p>
 
 **前台能看到的：**
 
@@ -66,14 +70,11 @@ Modera CMS 的模板、插件和模块下载区。基于 ThinkPHP 8，模板即�
 
 后台仪表盘：文章、栏目、单页、插件和快捷入口都在左侧，常用操作不超过两级。
 
-<table>
-<tr>
-<td width="50%" valign="top"><img src="docs/images/admin-dashboard.jpg" alt="后台仪表盘"></td>
-<td width="50%" valign="top"><img src="docs/images/admin-settings.jpg" alt="Pulse 模板设置"></td>
-</tr>
-</table>
+![后台仪表盘](docs/images/admin-dashboard.jpg)
 
 Pulse 模板设置：品牌、作者、首页文案、栏目、强调色、代码注入都在表单里，改完保存即可，换模板不会丢配置。
+
+![Pulse 模板设置](docs/images/admin-settings.jpg)
 
 应用市场：模板和插件在线浏览、下载、安装、升级，已安装模块会自动比对版本。不需要手工解压、改目录。
 
