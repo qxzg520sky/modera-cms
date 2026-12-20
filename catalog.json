@@ -259,13 +259,13 @@
       "type": "plugin",
       "name": "slider",
       "title": "轮播广告",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "系统内置",
-      "description": "后台维护首页大图轮播广告：上传图片、填标题/小标题/摘要、设置链接与按钮文字、排序、单条启用停用。启用插件后自动适配全部内置模板：已原生接入的直接覆盖数据，自带静态轮播的保留原设计换内容，单首屏模板自动克隆首屏生成轮播；后台改动自动清首页缓存。停用插件后回到模板自带效果。",
+      "description": "后台维护首页大图轮播广告：上传图片、填标题/小标题/摘要、设置链接与按钮文字、排序、单条启用停用。启用后自动适配内置模板；带封面图的链接不再被按钮文字覆盖，轮播图不再残留半透明加载样式；主题声明不参与自动轮播时不会被接管。停用后回到模板自带首屏。",
       "file": "plugins/plugin-slider.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-slider.zip",
-      "size": 18371,
-      "sha256": "9e8f7378f304996dff24bba9cdc1fab73508d665568b3f438f683642cecee502"
+      "size": 18566,
+      "sha256": "72f8ad0944b6e1e07755889b908628f5a810cd6e4babe7db32a50329f5107a7c"
     },
     {
       "type": "plugin",
@@ -523,13 +523,13 @@
       "type": "plugin",
       "name": "market",
       "title": "应用市场",
-      "version": "1.3.3",
+      "version": "1.3.4",
       "author": "Modera",
-      "description": "在线浏览并下载安装 Modera 插件与模板；自动比对云端版本，已安装模块可一键在线升级，升级前自动备份旧版。模板缩略图随插件一起打包，后台直接显示模板效果，不依赖外部演示站或网络。程序默认只带 default 模板和 example 插件，其余模块从应用市场按需获取。1.3.3 更新 Pulse 浮光志 1.0.1 缩略图（新增一周排行榜与笔名作者）。",
+      "description": "在线浏览并下载安装 Modera 插件与模板；自动比对云端版本，已安装模块可一键在线升级，升级前自动备份旧版。模板缩略图随插件一起打包，后台直接显示模板效果，不依赖外部演示站或网络。程序默认只带 default 模板和 example 插件，其余模块从应用市场按需获取。1.3.4 更新 Pulse 浮光志 1.0.3 缩略图，并同步轮播插件 1.1.1 修复。",
       "file": "plugins/plugin-market.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-market.zip",
-      "size": 1551684,
-      "sha256": "448479478653ee13ed704a8590790b2454562c441069c300cdf1eb9c5e7f4b3f"
+      "size": 1566478,
+      "sha256": "fdefc145643435a537ba452fd896becbdc4984c09fbdcb604eb6b15a8bc00b96"
     },
     {
       "type": "theme",
@@ -655,14 +655,14 @@
       "type": "theme",
       "name": "pulse",
       "title": "Pulse 浮光志 · SNS 图片动态博客模板",
-      "version": "1.0.1",
+      "version": "1.0.3",
       "author": "Modera CMS",
-      "description": "原创 SNS 图片动态博客主题：冷灰 #eef1f5 + 珊瑚红 #ff5a5f，左侧资料栏、中央焦点大图、五图拼贴与微博式动态流；动态流上方新增“一周排行榜”TOP5，单图右侧大图，多图自动九宫格（最多 9 张）。右侧热门主题、随机推荐与标签云。含文章页目录/作者卡/相关阅读、分类、搜索、单页与资料库；桌面三栏、手机单栏自适应；后台可改品牌、笔名作者、导航、首页文案、隐藏栏目与强调色，内置 8 张原创摄影配图。",
+      "description": "原创 SNS 图片动态博客主题：冷灰 #eef1f5 + 珊瑚红 #ff5a5f，左侧资料栏、中央焦点大图、五图拼贴与微博式动态流；动态流上方设“一周排行榜”TOP5，单图右侧大图，多图自动九宫格（最多 9 张）。右侧热门主题、随机推荐与标签云。含文章页目录/作者卡/相关阅读、分类、搜索、单页与资料库；桌面三栏、手机单栏自适应。1.0.3 修复自定义永久链接下的栏目跳转，优化首屏轮播裁切与手机比例，轮播插件开启或停用均能正常回落到模板首屏。",
       "file": "themes/theme-pulse.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-pulse.zip",
-      "size": 4657228,
-      "sha256": "2d57f2754c72df485c54660f9a11b2ecee2e06d38ff1a2b4e45e7e191ce9e034"
+      "size": 4459471,
+      "sha256": "d371c01a86eb51855ff0e56f717a03714087a712e6f364f45c83b945af967902"
     }
   ],
-  "updated_at": "2026-12-20T08:10:00Z"
+  "updated_at": "2026-12-20T10:30:00Z"
 }
