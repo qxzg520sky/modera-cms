@@ -68,23 +68,15 @@ Modera CMS 的模板、插件和模块下载区。基于 ThinkPHP 8，模板即�
 
 ### 后台实拍
 
-后台仪表盘：文章、栏目、单页、插件和快捷入口都在左侧，常用操作不超过两级。
-
-![后台仪表盘](docs/images/admin-dashboard.jpg)
-
-Pulse 模板设置：品牌、作者、首页文案、栏目、强调色、代码注入都在表单里，改完保存即可，换模板不会丢配置。
+只截最关键的一处：Pulse 的 26 项配置都在「模板设置」表单里。站点字标、英文名、副句、首页眉题/主句/副句、博主昵称和简介都能直接改，留空会自动回退默认值，换模板也不会丢配置。
 
 ![Pulse 模板设置](docs/images/admin-settings.jpg)
 
-应用市场：模板和插件在线浏览、下载、安装、升级，已安装模块会自动比对版本。不需要手工解压、改目录。
+### 不同主题
 
-<p align="center"><img src="docs/images/admin-market.jpg" alt="应用市场" width="920"></p>
+下面 6 个主题来自 demo1 模板档案馆，分别是博客、云智、文旅、食品、教育、工业方向，都是真实主题首页，不是同一套模板换色。完整 40 套、每套的桌面和手机整页截图都在 [demo1.modera.webfixer.cn](https://demo1.modera.webfixer.cn/)。
 
-### 更多模板
-
-下面这些模板和 Pulse 在同一个市场里，安装方式完全一致。更多效果直接看模板演示站。
-
-![Modera 模板选览](docs/images/templates-gallery.jpg)
+![Modera 不同主题模板](docs/images/templates-gallery.jpg)
 
 ## 应用市场插件
 
