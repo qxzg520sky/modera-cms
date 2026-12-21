@@ -208,13 +208,13 @@
       "type": "plugin",
       "name": "member",
       "title": "会员与买家",
-      "version": "2.2.1",
+      "version": "2.3.0",
       "author": "Modera CMS",
-      "description": "轻量会员插件：账号、余额、积分、收货地址、订单查询；支持文章/文档会员可见，文档可按余额或积分单独售卖，会员中心有充值入口，后台人工确认到账，并可设置微信/支付宝收款说明与收款码。2.2.1 在后台会员设置里新增充值收款设置，充值页直接显示站长收款方式；不做提现，不接真实在线支付，流程保持简单。",
+      "description": "轻量会员插件：账号、余额、积分、收货地址、订单查询；支持文章/文档会员可见，文档可按余额或积分单独售卖，会员中心有充值入口，后台人工确认到账，并可设置微信/支付宝收款说明与收款码。2.3.0 起可调用支付网关插件在线扫码充值，付款成功自动到账（不装支付插件时仍走人工审核）；后台“充值审核”菜单带待处理数字角标；文章只保留会员可见开关，不再出现价格输入框。不做提现，流程保持简单。",
       "file": "plugins/plugin-member.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-member.zip",
-      "size": 103456,
-      "sha256": "91352ed836ea85d970189b5b00618be2bcc56e71f32ea56d197fde4eec916b4a"
+      "size": 105320,
+      "sha256": "f2ccf8f5932f6e71752250413bcc01ac5ae013fb567c7702ad99a4d588f78e5b"
     },
     {
       "type": "plugin",
@@ -662,6 +662,21 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-pulse.zip",
       "size": 4459471,
       "sha256": "d371c01a86eb51855ff0e56f717a03714087a712e6f364f45c83b945af967902"
+    },
+    {
+      "type": "plugin",
+      "name": "payment",
+      "title": "支付网关（微信支付 V3 + 支付宝当面付）",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "支付网关插件：微信支付 V3 Native 扫码、支付宝当面付扫码，统一支付订单、回调验签与业务通知。会员插件充值页检测到可用通道后自动出现“微信在线支付 / 支付宝在线支付”，用户扫码付款成功即自动加余额或积分，不用站长再点审核；已支付但业务未入账的订单后台一键补通知。需要企业/个体户商户号与对应密钥，不配置密钥时不影响会员插件原有线下转账人工审核流程。",
+      "file": "plugins/plugin-payment.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-payment.zip",
+      "size": 30297,
+      "sha256": "da07b4084fcbfd07c6bc9368c9f85e19097322ebc06dbe6f621a2d4e6b913a5d",
+      "requires": [
+        "member"
+      ]
     }
   ],
   "updated_at": "2026-12-20T10:30:00Z"
