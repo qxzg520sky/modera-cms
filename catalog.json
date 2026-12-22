@@ -701,6 +701,18 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-wildtrack.zip",
       "size": 3340118,
       "sha256": "417361edfba193be500bbbff7bb2a0f30a3b37cef4c4ea0078ff712f818d5d6f"
+    },
+    {
+      "type": "theme",
+      "name": "prism",
+      "title": "PRISM 棱镜 · 新闻杂志与深度报道模板",
+      "version": "1.0.0",
+      "author": "转眼天涯",
+      "description": "为媒体、独立杂志与内容团队做的新闻杂志主题：近黑油墨 + 纯白纸面 + 信号红，衬线标题与细线分隔的编辑部气质。顶部日期栏 + 期号、报头 + 吸顶栏目导航（中英双行、红色下划线）、大图三帧轮播（缩略图分页 + 计数）、编辑精选侧栏与本期专题、两列文章网格 + 热门榜单/栏目计数/订阅卡、一大两小的栏目带、继续阅读行列表与深色巨型字页脚；文章页首字下沉、引文块、相关阅读、热门与订阅侧栏、上下篇；分类页含面包屑、搜索、子栏目筛选、三列网格、分页与继续浏览栏目；关于页带创刊数据，联系页四宫格 + 常见问题。电脑、平板与手机同一套响应式模板，主题设置可改品牌名、口号、期号、联系方式与代码注入。",
+      "file": "themes/theme-prism.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-prism.zip",
+      "size": 1890346,
+      "sha256": "5f92eaa1ed3bf696598d628beee664735b1d8cf4db0a2faf476deb684d263e13"
     }
   ],
   "updated_at": "2026-12-20T10:30:00Z"
