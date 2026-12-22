@@ -692,18 +692,6 @@
     },
     {
       "type": "theme",
-      "name": "ridge",
-      "title": "RIDGE 山脊户外 · 户外装备企业模板",
-      "version": "1.0.0",
-      "author": "转眼天涯",
-      "description": "为户外装备、徒步、露营、骑行与滑雪品牌做的企业主题：深松林绿 #0b1411 + 荧光青柠 #d9ff57，巨幅山脊首屏、四品类装备矩阵（徒步 / 露营 / 骑行 / 滑雪）、参数优先的产品卡、暗色「材料与结构」工艺带、实测手记与门店试穿服务区、品牌动态列表。产品摘要按「参数串｜一句话说明」书写，列表自动拆成参数标签与描述；栏目 slug 支持 hiking/camping/cycling/ski/field-notes/news，产品类与资讯类自动切换版式。文章页含参数条、试穿侧栏 CTA、相关阅读与上下篇；单页内置关于（双栏 + 数据）与联系（门店卡 + 坐标图）两套版式。电脑、平板与手机同一套响应式模板，主题设置可改品牌名、首屏文案、四项数据、电话邮箱地址与代码注入。",
-      "file": "themes/theme-ridge.zip",
-      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-ridge.zip",
-      "size": 3636947,
-      "sha256": "f57971dcbe49661410a370b78667053ca53d8bc5b887d34d99d6cc8afb8a5045"
-    },
-    {
-      "type": "theme",
       "name": "wildtrack",
       "title": "WILDTRACK 野径户外 · 户外用品企业模板",
       "version": "1.0.0",
