@@ -220,13 +220,13 @@
       "type": "plugin",
       "name": "multilang",
       "title": "多语言",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "系统内置",
       "description": "给栏目、文章、单页、站点设置增加外语字段；前台 /en/ 前缀切换语言，PC 与手机模板同步切换。卸载后自动删除字段与数据，站点还原为纯中文。",
       "file": "plugins/plugin-multilang.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-multilang.zip",
-      "size": 20093,
-      "sha256": "24e887bf65346d7c34689ba0dcf63cf9b27cfc910ec254492d3da2fc748e36ca"
+      "size": 20660,
+      "sha256": "81db3e9cc8631a0350b834c18eb7d29d1028fc1946c44cadc63a7aad78f467bf"
     },
     {
       "type": "plugin",
@@ -713,7 +713,19 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-prism.zip",
       "size": 1890346,
       "sha256": "5f92eaa1ed3bf696598d628beee664735b1d8cf4db0a2faf476deb684d263e13"
+    },
+    {
+      "type": "theme",
+      "name": "doujiang",
+      "title": "豆匠机械 · 豆制品加工设备企业模板",
+      "version": "1.0.0",
+      "author": "转眼天涯",
+      "description": "豆制品机械、食品加工设备企业整线方案主题：深松绿与琥珀橙、冷白工业底，顶部服务条、主导航下拉、首屏轮播、按工序选型的产品矩阵、五步工艺流程、车间实拍与数据条、新闻双栏、客户案例、资质证书、工艺笔记与询价条；标题克制不铺大字报，电脑/平板/手机同一套响应式模板。首页轮播读轮播插件数据，页脚接客服、AI 问答、会员与统计钩子，全站链接带语言前缀，中英文可切换，主题设置可改品牌、电话、地址、指标与代码注入。",
+      "file": "themes/theme-doujiang.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-doujiang.zip",
+      "size": 4158628,
+      "sha256": "37c687e2a2150e09b38942d1c03e3f615eaf948a72ef814b4754853a22f0861c"
     }
   ],
-  "updated_at": "2026-12-20T10:30:00Z"
+  "updated_at": "2026-12-23T01:12:10Z"
 }
