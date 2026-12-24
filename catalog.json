@@ -283,13 +283,13 @@
       "type": "plugin",
       "name": "editor",
       "title": "编辑器切换",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "Modera CMS",
-      "description": "后台一键切换 WangEditor 富文本编辑器（默认）与 Vditor Markdown 编辑器，文章与单页编辑页同步生效；1.0.1 起提供 window.ModeraEditor.instances[字段名] 的 get/set API，AI 预览等非表单场景也能读写正文；1.1.1 起编辑器上方接入核心媒体库，本地图片、视频、音频、附件和外链图床可点选插入正文，Vditor 走 Markdown 插入，WangEditor 追加到正文末尾，修复点图片/链接进不了正文的问题。Vditor 内容用 Turndown / marked 在 HTML 与 Markdown 之间转换，入库仍是 HTML，前台模板无需改动。需要主程序 rich_editor 支持插件分发（最新 main 已内置）。",
+      "description": "后台一键切换 WangEditor 富文本编辑器（默认）与 Vditor Markdown 编辑器，文章与单页编辑页同步生效；1.0.1 起提供 window.ModeraEditor.instances[字段名] 的 get/set API，AI 预览等非表单场景也能读写正文；1.1.1 起编辑器上方接入核心媒体库，本地图片、视频、音频、附件和外链图床可点选插入正文；1.1.2 起附件面板的「插入正文」「插入链接」落在正文光标处，不再一律追加到文章末尾——编辑器会持续记录正文选区，插入前恢复光标再调用编辑器自身插入接口，没有光标时才回退到末尾并提示先点一下正文；附件行文件名单行省略号显示，插入、链接、复制、删除按钮独立成行左对齐。Vditor 内容用 Turndown / marked 在 HTML 与 Markdown 之间转换，入库仍是 HTML，前台模板无需改动。需要主程序 rich_editor 支持插件分发（最新 main 已内置）。",
       "file": "plugins/plugin-editor.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-editor.zip",
-      "size": 1679909,
-      "sha256": "0215a06183339cf65a17477fc0b6c4d0b61c0086f65e2f2d9ef77b0d29c45b5c"
+      "size": 1653559,
+      "sha256": "0e5b8e71923c2e83d69cd4c885d99bcea96309349f3f297f694871cd01eb3466"
     },
     {
       "type": "theme",
