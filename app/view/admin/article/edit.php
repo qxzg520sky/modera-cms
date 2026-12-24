@@ -50,14 +50,14 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
 .at-attach-drop b{display:block;font-size:14px;color:#111;margin-bottom:4px}
 .at-attach-drop span{font-size:12px;color:#98a2b3}
 .at-attach-list{margin-top:12px}
-.at-attach-item{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #eef1f5}
+.at-attach-item{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:10px 0;border-top:1px solid #eef1f5}
 .at-attach-item:first-child{border-top:0}
 .at-attach-ico{flex:0 0 36px;width:36px;height:36px;border-radius:8px;background:#eef4ff;color:#2563eb;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;text-transform:uppercase;overflow:hidden}
 .at-attach-ico img{width:100%;height:100%;object-fit:cover}
-.at-attach-meta{flex:1;min-width:0}
-.at-attach-meta b{display:block;font-size:12px;color:#111;word-break:break-all;line-height:1.35}
+.at-attach-meta{flex:1 1 auto;min-width:0}
+.at-attach-meta b{display:block;font-size:12px;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5}
 .at-attach-meta small{display:block;color:#98a2b3;font-size:11px;margin-top:2px}
-.at-attach-ops{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.at-attach-ops{flex:1 0 100%;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;padding-left:46px}
 .at-attach-ops button{border:1px solid #e5e7eb;background:#fff;border-radius:6px;height:26px;padding:0 7px;font-size:11px;color:#475569;cursor:pointer}
 .at-attach-ops button:hover{border-color:#94a3b8;color:#111}
 .at-attach-ops .del{color:#dc2626}
@@ -224,10 +224,10 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
           <?php foreach (($attachments ?? []) as $a): ?>
             <div class="at-attach-item" data-id="<?= (int) $a['id'] ?>" data-url="<?= e((string) $a['url']) ?>" data-name="<?= e((string) $a['name']) ?>" data-ext="<?= e((string) $a['ext']) ?>" data-image="<?= (int) $a['is_image'] ?>">
               <div class="at-attach-ico"><?php if ((int) $a['is_image']): ?><img src="<?= e((string) $a['url']) ?>" alt=""><?php else: ?><?= e(strtoupper((string) $a['ext'])) ?><?php endif; ?></div>
-              <div class="at-attach-meta"><b><?= e((string) $a['name']) ?></b><small><?= e((string) ($a['size_text'] ?? '')) ?> · <?= e((string) $a['ext']) ?></small></div>
+              <div class="at-attach-meta"><b title="<?= e((string) $a['name']) ?>"><?= e((string) $a['name']) ?></b><small><?= e((string) ($a['size_text'] ?? '')) ?> · <?= e((string) $a['ext']) ?></small></div>
               <div class="at-attach-ops">
-                <button type="button" class="at-insert">插入正文</button>
-                <button type="button" class="at-link">插入链接</button>
+                <button type="button" class="at-insert" title="插入到正文光标所在位置">插入正文</button>
+                <button type="button" class="at-link" title="在光标处插入该文件的链接">插入链接</button>
                 <button type="button" class="at-copy">复制链接</button>
                 <button type="button" class="at-del del">删除</button>
               </div>
@@ -236,7 +236,8 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
         </div>
         <div class="at-attach-empty" id="at-empty" <?= !empty($attachments) ? 'style="display:none"' : '' ?>>还没有附件。附件独立于编辑器，上传后可随时插入正文。</div>
         <div class="hint" style="font-size:11px;color:#98a2b3;margin-top:10px;line-height:1.6">
-          编辑器只负责排版，文件由系统统一上传。图片插入为 &lt;img&gt;，音视频插入对应播放器，其他文件插入下载链接。
+          编辑器只负责排版，文件由系统统一上传。图片插入为 &lt;img&gt;，音视频插入对应播放器，其他文件插入下载链接。<br>
+          插入位置取正文里最后一次点击的光标；不确定时先在正文里点一下要插入的地方，再点「插入正文」。
         </div>
       </div>
     </div>
@@ -441,15 +442,28 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
     }
     el.querySelector('.at-insert').addEventListener('click', function () {
       var ed = window.ModeraEditor && window.ModeraEditor.instances && window.ModeraEditor.instances.content;
-      var html = insertHtml({url: el.dataset.url, name: el.dataset.name, ext: el.dataset.ext, is_image: Number(el.dataset.image)});
-      if (ed && ed.insert) { ed.insert(html); statusEl.textContent = '已插入正文：' + el.dataset.name; setTimeout(scheduleMediaScan, 300); }
-      else { statusEl.textContent = '编辑器还没加载好，刷新后再试'; }
+      if (!ed) { statusEl.textContent = '编辑器还没加载好，刷新后再试'; return; }
+      var it = {url: el.dataset.url, name: el.dataset.name, ext: el.dataset.ext, is_image: Number(el.dataset.image)};
+      var placed = null;
+      try {
+        if (typeof ed.insertMedia === 'function') placed = ed.insertMedia(it);
+        else if (typeof ed.insert === 'function') placed = ed.insert(insertHtml(it));
+        else throw new Error('编辑器缺少插入接口');
+      } catch (err) {
+        statusEl.textContent = '插入失败：' + (err.message || '未知错误');
+        return;
+      }
+      statusEl.textContent = (placed === false ? '已插入到正文末尾（先在正文里点一下光标，下次就会插在光标处）：' : '已插入到光标处：') + el.dataset.name;
+      setTimeout(scheduleMediaScan, 300);
     });
     el.querySelector('.at-link').addEventListener('click', function () {
       var ed = window.ModeraEditor && window.ModeraEditor.instances && window.ModeraEditor.instances.content;
+      if (!ed || typeof ed.insert !== 'function') { statusEl.textContent = '编辑器还没加载好，刷新后再试'; return; }
       var html = '<p><a href="' + esc(el.dataset.url) + '" target="_blank" rel="noopener">' + esc(el.dataset.name) + '</a></p>';
-      if (ed && ed.insert) { ed.insert(html); statusEl.textContent = '已插入链接：' + el.dataset.name; setTimeout(scheduleMediaScan, 300); }
-      else { statusEl.textContent = '编辑器还没加载好，刷新后再试'; }
+      var placed = null;
+      try { placed = ed.insert(html); } catch (err) { statusEl.textContent = '插入链接失败：' + (err.message || '未知错误'); return; }
+      statusEl.textContent = (placed === false ? '已插入到正文末尾：' : '已插入到光标处：') + el.dataset.name;
+      setTimeout(scheduleMediaScan, 300);
     });
     el.querySelector('.at-copy').addEventListener('click', function () {
       copyText(absUrl(el.dataset.url));
@@ -483,8 +497,8 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
           var el = document.createElement('div');
           el.className = 'at-attach-item';
           el.innerHTML = '<div class="at-attach-ico">' + (d.is_image ? '<img src="' + esc(d.url) + '" alt="">' : esc((d.ext || '').toUpperCase())) + '</div>' +
-            '<div class="at-attach-meta"><b>' + esc(d.name) + '</b><small>' + sizeText(d.size) + ' · ' + esc(d.ext) + '</small></div>' +
-            '<div class="at-attach-ops"><button type="button" class="at-insert">插入正文</button><button type="button" class="at-link">插入链接</button><button type="button" class="at-copy">复制链接</button><button type="button" class="at-del del">删除</button></div>';
+            '<div class="at-attach-meta"><b title="' + esc(d.name) + '">' + esc(d.name) + '</b><small>' + sizeText(d.size) + ' · ' + esc(d.ext) + '</small></div>' +
+            '<div class="at-attach-ops"><button type="button" class="at-insert" title="插入到正文光标所在位置">插入正文</button><button type="button" class="at-link" title="在光标处插入该文件的链接">插入链接</button><button type="button" class="at-copy">复制链接</button><button type="button" class="at-del del">删除</button></div>';
           list.appendChild(el);
           empty.style.display = 'none';
           bindItem(el, d);
