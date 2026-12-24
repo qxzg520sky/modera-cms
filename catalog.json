@@ -725,7 +725,19 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-doujiang.zip",
       "size": 4158628,
       "sha256": "37c687e2a2150e09b38942d1c03e3f615eaf948a72ef814b4754853a22f0861c"
+    },
+    {
+      "type": "theme",
+      "name": "huoguo",
+      "title": "鼎沸家具 · 火锅桌椅定制企业模板",
+      "version": "1.0.0",
+      "author": "转眼天涯",
+      "description": "为火锅桌、火锅椅、卡座与餐厅配套厂家做的企业模板：中国红 + 冷白底，不铺米色、不用大字报。顶部工具条、红色品牌头、深红导航（含下拉与站内搜索）、左侧分类 + 产品网格、为什么选择通栏、四枚价值圆标、品牌展示、红色咨询条、客户案例、公司简介/公司动态/行业新闻三栏、红底页脚与站内导航。产品列表与详情按「型号 + 规格参数表」排版，栏目页自动区分产品与资讯版式。桌面、平板、手机同一套自适应模板；前台接商城、会员、在线客服、AI 问答、评论、多语言、SEO、统计等插件入口，并带同色系商城皮肤。全站链接带语言前缀，中英文可切换，主题设置可改品牌、口号、电话、邮箱、地址、指标与代码注入。",
+      "file": "themes/theme-huoguo.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-huoguo.zip",
+      "size": 1843159,
+      "sha256": "4b0c668c507735d35e12c08c241a226f19a60b084c9e80894d3e471caa2d6327"
     }
   ],
-  "updated_at": "2026-12-23T01:12:10Z"
+  "updated_at": "2026-12-24 13:04:33"
 }
