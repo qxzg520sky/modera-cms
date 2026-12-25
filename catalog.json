@@ -2,6 +2,18 @@
   "items": [
     {
       "type": "theme",
+      "name": "sns",
+      "title": "SNS · 会员社区模板",
+      "version": "1.1.0",
+      "author": "Modera CMS",
+      "description": "把网站首页直接做成会员社区：左侧资料与话题导航、中央发帖流与评论、右侧成员与排行榜，支持发帖、回帖、点赞、收藏、关注、话题、搜索与积分。动态流支持兴趣推荐、最新、热门、关注四种排序，下拉自动加载更多；兴趣排序按会员的点赞、收藏、回复、浏览和关注做千人千面，未登录时回退到热门。账号与登录复用会员插件，社区数据由模板自建，不占用博客文章表；企业站与商城模板不受影响。桌面三栏、平板两栏、手机单栏自适应。",
+      "file": "themes/theme-sns.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-sns.zip",
+      "size": 531289,
+      "sha256": "2b4b732339bd4a203b401f9b0470c1a0ea1d5c66c808f9897dae28f979bfbcbc"
+    },
+    {
+      "type": "theme",
       "name": "morn",
       "title": "早安 · 清爽个人博客模板",
       "version": "1.0.0",
