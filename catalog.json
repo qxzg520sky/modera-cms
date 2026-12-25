@@ -16,25 +16,25 @@
       "type": "theme",
       "name": "chaoxi",
       "title": "潮汐笔记 · 冷蓝拼图博客模板",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "Modera CMS",
       "description": "向经典双栏博客致敬的冷调原创主题：深墨蓝固定左栏、雾蓝纸面、珊瑚红点缀，首页五格拼图头条、一周热门榜、热门推荐与文章流；右侧作者名片、站内搜索、随机推荐、广告位与热门标签。主程序 1.2.7 起首页文章流支持“最新 / 热度”切换，热度按阅读量重排并保留分页参数。分类页、文章页、单页、归档、分类总览与搜索统一版式，桌面三栏、平板两栏、手机单栏自适应。支持后台改刊名、刊头图、博主资料、侧栏手记、导航、广告与代码注入，内置 5 张原创冷调摄影配图。",
       "file": "themes/theme-chaoxi.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-chaoxi.zip",
-      "size": 1608167,
-      "sha256": "2b7f1055f39e2694161a9ee2a2f29f49bda9e13f22d1a51198f1b95ad4a02f0e"
+      "size": 1613292,
+      "sha256": "ea93d660bc9ff09b04a330e6f3a3e8a86ffa0060abb7c638adecf1a6def3976d"
     },
     {
       "type": "theme",
       "name": "qiuyu",
       "title": "秋屿手记 · 暖纸双栏博客模板",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Modera CMS",
       "description": "向「秋記 Autumn」暖纸个人博客致敬的原创双栏主题：米灰纸纹、砖红栏目标签、宋体标题、左侧文章流 + 348px 侧栏，首页大图刊头、博主简介、建站历程、本月在读、常用工具、最新发布、标签云与网站统计并排；分类页、文章页、单页、分类总览、归档与搜索统一版式，PC 与手机自适应。支持后台改刊名、刊头图、博主资料、侧栏手记、自定义导航、广告与代码注入，内置 4 张原创秋日配图和默认印章头像。",
       "file": "themes/theme-qiuyu.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-qiuyu.zip",
-      "size": 1270351,
-      "sha256": "c291825869f759605c4f156a0f2ebdc2bc2e713b8d07a675142ad2e76ea5a0f9"
+      "size": 1269349,
+      "sha256": "8681180d1cdb379a164ed86bc5caac42055e84c17a18967431c1145fce6bea4e"
     },
     {
       "type": "theme",
@@ -547,25 +547,25 @@
       "type": "theme",
       "name": "xichuang",
       "title": "西窗手记 双端独立博客模板",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "author": "Modera CMS",
       "description": "按「西窗手记」参考站整站仿制：纸白墨色、衬线大字、刊头与编号要目。电脑版与手机版是两套完全独立的模板，不做自适应：电脑版含通栏头条、最新文章、分类索引、精选双卡与订阅暗带；手机版含抽屉菜单、通栏头图、横滑分类、两列精选、分类索引与底部 Tabbar。1.0.3 增加文档库页面，/docs 与文章页共用纸墨排版，支持分类、搜索、正文预览与下载。 1.0.4 起补齐 front_footer 插件挂载点，并在页头加入会员入口位，避免会员悬浮按钮压住日期和电话。 1.0.5 接入会员插件：会员专享文章正文替换为会员墙，访客的搜索、归档与站点数据不再出现这类文章；仍保留 1.0.4 的 front_footer 挂载点和页头会员入口。",
       "file": "themes/theme-xichuang.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-xichuang.zip",
-      "size": 5727840,
-      "sha256": "8ac010145fbdb9760cd11edbf43b201edff2271f6ffb0e11c0e0b8760e73a9d9"
+      "size": 5727848,
+      "sha256": "25fad7e9c83d7339e931094d4417913c2e4c7535bf8c7ddd29f6e3d0f0e42211"
     },
     {
       "type": "theme",
       "name": "webnotes",
       "title": "二三四五建站笔记（WebNotes 复刻）",
-      "version": "1.3.7",
+      "version": "1.3.8",
       "author": "Modera CMS",
       "description": "原站 webnotes 复刻：桌面版保留大标题与 FIELD NOTES 刊头，首页广告通栏，轮播收进下方左栏顶部，右侧关于/热门/分类同排；新增完全独立的手机版 mobile 模板，含抽屉菜单、原生首页轮播（图片+白色说明卡）、横滑分类、归档、关于、影视播放、虎牙直播、壁纸浏览与底部 Tabbar，不做自适应缩放。主程序 1.2.7 起首页支持“最新 / 热度”切换，电脑版按阅读量重排并保留分页参数，手机版同步读取 sort 参数。支持后台模板设置、自定义导航、广告位与代码注入。",
       "file": "themes/theme-webnotes.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-webnotes.zip",
-      "size": 2498899,
-      "sha256": "daa33fc296f8b8cdb94276ca9443ce29d414327e079eeff5c65c864953403f35"
+      "size": 2498905,
+      "sha256": "2928437732086d5f37442e83fe68952e69c3ae2eb0c3b7e86d8917e727c04e9c"
     },
     {
       "type": "theme",
@@ -576,8 +576,8 @@
       "description": "按「素野 SUYE」家居选物静态站仿制：暖白纸感、宋体大标题、大图与留白，PC 与手机两套独立版式。首页分类、商品、价格、划线价、库存与 SKU 全部读取商城插件真实数据，登录后悬停商品卡出现「加入购物袋 +」，可进入购物车、结算并创建订单；4 分类 12 商品 12 SKU 演示数据、手机购物车卡片化、商城页面统一换肤。需先启用 member 和 shop 插件。 1.0.3 起补齐 front_footer 插件挂载点，客服、会员、商城、AI、统计在素野主题前台不再漏输出；主题自带会员入口时不再叠一套会员悬浮按钮。",
       "file": "themes/theme-suye.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-suye.zip",
-      "size": 1899313,
-      "sha256": "c3df6771bec26571b0199def73b71de3e253a1ee5d4e1704599f4a523bd3685b"
+      "size": 1896909,
+      "sha256": "7fddb22ef2dbcd527f68c96e33c562147f46717394a646d0754d0da0fafcfdc9"
     },
     {
       "type": "theme",
@@ -619,13 +619,13 @@
       "type": "theme",
       "name": "aeroblog",
       "title": "AeroBlog · 清透双栏博客模板",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Modera CMS",
       "description": "清透双栏博客主题：浅灰纸面、白色卡片、靛蓝主色与渐变字标；首页三块横幅、分类胶囊、图文文章流，右侧站点状态、站内/全网搜索、日历、随便看看与最新评论；文章页含粘性目录、作者创作热力图、作者好文/发布 Tab、最近文章、相关阅读与评论；分类页、搜索、单页、文档库统一版式，桌面 1200px 双栏，手机自动单栏下沉。",
       "file": "themes/theme-aeroblog.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-aeroblog.zip",
-      "size": 778824,
-      "sha256": "4d3e23e38a98f60f7ff860f2f415254fab12e24249157b709772b4ef538b8728"
+      "size": 778122,
+      "sha256": "057d3e619bb4ecce2c7223f5cc538cab1fc075a0c70d7fc06ca98049201e62c3"
     },
     {
       "type": "theme",
@@ -766,13 +766,13 @@
       "type": "plugin",
       "name": "personalize",
       "title": "千人千面 · 兴趣推荐",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "author": "Modera CMS",
       "description": "记录游客与会员看过什么、停了多久、搜了什么，按兴趣给首页和文章页做个性化排序推荐。推荐内容由服务端直出，客户端只负责显示和行为上报，不依赖 AI、向量数据库或任何 PHP 扩展：相似度用正文关键词 n-gram 余弦计算，再叠加同一次浏览里的文章共现，与行为权重融合排序。游客用匿名 Cookie 识别，登录后自动把游客画像合并到会员账号（建议同时启用会员插件，未启用时按游客处理）。缓存驱动统一由「缓存优化」插件提供（文件或 Redis，Redis 的主机、端口、密码、库号、前缀都在那边一处配置），插件本身不再单独填 Redis；未安装缓存插件时用自带的文件缓存，Redis 不可用时自动降级。个性化页面会自动跳过整页缓存，避免把某个人的推荐结果发给所有人；尊重 Do Not Track，支持一键清除个人行为记录。",
       "file": "plugins/plugin-personalize.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-personalize.zip",
-      "size": 58645,
-      "sha256": "76e6823ffa5c25fb1a45f5c8c73464f09a04ffc33c45235720422393667876a6",
+      "size": 59265,
+      "sha256": "0de0b07c0482bb14e93274e49cef5745f6797a0b6e5c59629a9101e02e840dc9",
       "requires": [
         "member"
       ]
