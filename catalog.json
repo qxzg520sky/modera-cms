@@ -771,8 +771,8 @@
       "description": "记录游客与会员看过什么、停了多久、搜了什么，按兴趣给首页和文章页做个性化排序推荐。推荐内容由服务端直出，客户端只负责显示和行为上报，不依赖 AI、向量数据库或任何 PHP 扩展：相似度用正文关键词 n-gram 余弦计算，再叠加同一次浏览里的文章共现，与行为权重融合排序。游客用匿名 Cookie 识别，登录后自动把游客画像合并到会员账号（建议同时启用会员插件，未启用时按游客处理）。缓存驱动统一由「缓存优化」插件提供（文件或 Redis，Redis 的主机、端口、密码、库号、前缀都在那边一处配置），插件本身不再单独填 Redis；未安装缓存插件时用自带的文件缓存，Redis 不可用时自动降级。个性化页面会自动跳过整页缓存，避免把某个人的推荐结果发给所有人；尊重 Do Not Track，支持一键清除个人行为记录。",
       "file": "plugins/plugin-personalize.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-personalize.zip",
-      "size": 56601,
-      "sha256": "8adef794fd7a54a7d05352075a9637b1987c8857a803884cd681b042a453bb00",
+      "size": 57480,
+      "sha256": "7a568384557a2ff99799204df97fcd46cda6e8d1d7cd3aefb10b278865f5b876",
       "requires": [
         "member"
       ]
