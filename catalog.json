@@ -16,25 +16,25 @@
       "type": "theme",
       "name": "chaoxi",
       "title": "潮汐笔记 · 冷蓝拼图博客模板",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Modera CMS",
       "description": "向经典双栏博客致敬的冷调原创主题：深墨蓝固定左栏、雾蓝纸面、珊瑚红点缀，首页五格拼图头条、一周热门榜、热门推荐与文章流；右侧作者名片、站内搜索、随机推荐、广告位与热门标签。主程序 1.2.7 起首页文章流支持“最新 / 热度”切换，热度按阅读量重排并保留分页参数。分类页、文章页、单页、归档、分类总览与搜索统一版式，桌面三栏、平板两栏、手机单栏自适应。支持后台改刊名、刊头图、博主资料、侧栏手记、导航、广告与代码注入，内置 5 张原创冷调摄影配图。",
       "file": "themes/theme-chaoxi.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-chaoxi.zip",
-      "size": 1613292,
-      "sha256": "ea93d660bc9ff09b04a330e6f3a3e8a86ffa0060abb7c638adecf1a6def3976d"
+      "size": 1613407,
+      "sha256": "b2463939c2edb320d99ecb6779d51b205d2cff8aebfafdf649df3aa198aa336e"
     },
     {
       "type": "theme",
       "name": "qiuyu",
       "title": "秋屿手记 · 暖纸双栏博客模板",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Modera CMS",
       "description": "向「秋記 Autumn」暖纸个人博客致敬的原创双栏主题：米灰纸纹、砖红栏目标签、宋体标题、左侧文章流 + 348px 侧栏，首页大图刊头、博主简介、建站历程、本月在读、常用工具、最新发布、标签云与网站统计并排；分类页、文章页、单页、分类总览、归档与搜索统一版式，PC 与手机自适应。支持后台改刊名、刊头图、博主资料、侧栏手记、自定义导航、广告与代码注入，内置 4 张原创秋日配图和默认印章头像。",
       "file": "themes/theme-qiuyu.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-qiuyu.zip",
-      "size": 1269365,
-      "sha256": "5a78b69cd94975ba54f364830fe19eeb16e1f12b87838c7852ecb29d110ce5cc"
+      "size": 1269459,
+      "sha256": "f16ff85d7e238d5f1ffa860cc64d09d4d415773d1ef5a9e276e2139b983e355d"
     },
     {
       "type": "theme",
@@ -367,25 +367,25 @@
       "type": "theme",
       "name": "ink",
       "title": "墨白博客模板",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "author": "Modera CMS",
       "description": "极简高级感技术博客模板：首页、分类文章列表、文章详情与单页；首页支持分页，单独展示置顶文章与 4 篇热门阅读；浅色/深色双主题；文章自定义封面优先，没有封面时用 Canvas 按标题与摘要自动生成低饱和度几何封面。卡片阴影轻薄、圆角柔和，PC 与手机自适应。",
       "file": "themes/theme-ink.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-ink.zip",
-      "size": 216943,
-      "sha256": "fb8d5a068542280efbc3b2283961aa5a67ea0984ffd16186ce4797b4ad0c4ea5"
+      "size": 216992,
+      "sha256": "bf10ea61439716b42a836cd085395cd973cca32a12b41fb640f22e972928f57c"
     },
     {
       "type": "theme",
       "name": "shuzhai",
       "title": "书斋博客模板",
-      "version": "1.1.5",
+      "version": "1.1.6",
       "author": "Modera CMS",
       "description": "固定 1180px 版心的左右两栏博客：760px 主栏加 320px 侧栏，桌面端不做任何响应式断点；手机端由 themes/shuzhai/mobile 独立模板重排。首页支持分页，置顶文章单独标出，侧栏展示 4 篇热门阅读，电脑与手机两套首页都能翻页。封面优先取后台上传封面，其次取正文第一张图。含首页、分类/搜索、文章详情、单页与中英文。",
       "file": "themes/theme-shuzhai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shuzhai.zip",
-      "size": 1810282,
-      "sha256": "58fda62b3f560b509de493e82293b6a178db427674abfa505e33f64c21e80f9d"
+      "size": 1810334,
+      "sha256": "394cb95b3598c02109d1abbedf119fbcfa4abd3a48ea756a3674c075eddd47ad"
     },
     {
       "type": "theme",
@@ -595,13 +595,13 @@
       "type": "theme",
       "name": "lilac",
       "title": "紫屿博客 LILAC 紫调个人博客模板",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "Modera CMS",
       "description": "按参考图画册式个人博客重做：浅紫到淡粉渐变背景、纯白圆角卡片、紫色主色与薄荷/粉色点缀，电脑版含精选大图轮播 + 2×2 侧卡、六宫格分类、文章列表、作者名片、控制面板、随便看看、热门与最近留言、四列栏目速览、友情链接与深紫页脚；手机版是独立模板，含抽屉菜单、整图轮播、横滑分类、文章卡片、作者卡、热门榜与底部 Tabbar，不做缩放。首页轮播接 slider 插件，没有配置轮播时自动回落为精选文章封面，按需启用；支持深色模式、分类、搜索、文章详情、评论、分页与后台模板设置。",
       "file": "themes/theme-lilac.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-lilac.zip",
-      "size": 2170340,
-      "sha256": "c92c6664e57360383bb820c2b6d86a2fa09ca0c34a74a832c8b6185acc54ca44"
+      "size": 2170411,
+      "sha256": "d5f596e1ea418f70d9c11e4edf4f342c02936941cf3ab459ee55addf793b1d2e"
     },
     {
       "type": "plugin",
@@ -619,13 +619,13 @@
       "type": "theme",
       "name": "aeroblog",
       "title": "AeroBlog · 清透双栏博客模板",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Modera CMS",
       "description": "清透双栏博客主题：浅灰纸面、白色卡片、靛蓝主色与渐变字标；首页三块横幅、分类胶囊、图文文章流，右侧站点状态、站内/全网搜索、日历、随便看看与最新评论；文章页含粘性目录、作者创作热力图、作者好文/发布 Tab、最近文章、相关阅读与评论；分类页、搜索、单页、文档库统一版式，桌面 1200px 双栏，手机自动单栏下沉。",
       "file": "themes/theme-aeroblog.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-aeroblog.zip",
-      "size": 778521,
-      "sha256": "307e8813b07436b6775abc9d23bc784eba0a9e26cd91e6696ae44db8734b2ee3"
+      "size": 778640,
+      "sha256": "6f985e2465f31c661c52f04ff168da72e8654f59d7c2aee5b67e168bba0e8186"
     },
     {
       "type": "theme",
@@ -643,13 +643,13 @@
       "type": "theme",
       "name": "pulse",
       "title": "Pulse 浮光志 · SNS 图片动态博客模板",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "Modera CMS",
       "description": "原创 SNS 图片动态博客主题：冷灰 #eef1f5 + 珊瑚红 #ff5a5f，左侧资料栏、中央焦点大图、五图拼贴与微博式动态流；动态流上方设“一周排行榜”TOP5，单图右侧大图，多图自动九宫格（最多 9 张）。右侧热门主题、随机推荐与标签云。含文章页目录/作者卡/相关阅读、分类、搜索、单页与资料库；桌面三栏、手机单栏自适应。1.0.3 修复自定义永久链接下的栏目跳转，优化首屏轮播裁切与手机比例，轮播插件开启或停用均能正常回落到模板首屏。",
       "file": "themes/theme-pulse.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-pulse.zip",
-      "size": 4460045,
-      "sha256": "75f683f9dba1818b67439f07259eac0974e1f351abaece5a5089cc6e7b994b39"
+      "size": 4460086,
+      "sha256": "fcd14f7239c1dd7c4624a90d7e063e68c037ba7d09b12e270323ba6f09b8fcb0"
     },
     {
       "type": "plugin",
@@ -766,13 +766,13 @@
       "type": "plugin",
       "name": "personalize",
       "title": "千人千面 · 兴趣推荐",
-      "version": "1.3.4",
+      "version": "1.3.5",
       "author": "Modera CMS",
       "description": "记录游客与会员看过什么、停了多久、搜了什么，按兴趣给首页和文章页做个性化排序推荐。推荐内容由服务端直出，客户端只负责显示和行为上报，不依赖 AI、向量数据库或任何 PHP 扩展：相似度用正文关键词 n-gram 余弦计算，再叠加同一次浏览里的文章共现，与行为权重融合排序。游客用匿名 Cookie 识别，登录后自动把游客画像合并到会员账号（建议同时启用会员插件，未启用时按游客处理）。缓存驱动统一由「缓存优化」插件提供（文件或 Redis，Redis 的主机、端口、密码、库号、前缀都在那边一处配置），插件本身不再单独填 Redis；未安装缓存插件时用自带的文件缓存，Redis 不可用时自动降级。个性化页面会自动跳过整页缓存，避免把某个人的推荐结果发给所有人；尊重 Do Not Track，支持一键清除个人行为记录。",
       "file": "plugins/plugin-personalize.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-personalize.zip",
-      "size": 60896,
-      "sha256": "553ddb50494d3c46bf6c83243e8eea576987be9c6578d0e825493bcc2332055e",
+      "size": 62293,
+      "sha256": "bb3941458bc5b5ed49adae65b80fa99d970b2824a652280f578f8142990308d0",
       "requires": [
         "member"
       ]
