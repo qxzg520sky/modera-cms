@@ -5,7 +5,7 @@ BASE = r"D:\Sofeware\phpstudy_pro\WWW\tempqiyecms"
 CAT_PATH = os.path.join(ROOT, "catalog.json")
 
 PLUGINS = [{"name": "personalize", "requires": ["member"]}]
-THEMES = ["ink", "shuzhai", "pulse", "prism", "xichuang", "webnotes"]
+THEMES = ["ink", "shuzhai", "pulse", "prism", "xichuang", "webnotes", "modu"]
 
 cat = json.load(open(CAT_PATH, encoding="utf-8"))
 
