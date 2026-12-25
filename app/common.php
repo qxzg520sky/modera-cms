@@ -538,6 +538,8 @@ if (!function_exists('rich_editor')) {
             // 老文章常见图片/视频直接挂在正文顶层，WangEditor 的 HTML 转 Slate 会算出越界路径并整块空白。
             // 先把顶层媒体节点包进 <p>，再交给编辑器解析。
             . 'var h=ta.value||"<p><br></p>",box=document.createElement("div");box.innerHTML=h;'
+            // figure/figcaption 不是 WangEditor 认识的节点，图片会被整块丢掉。先摊平成 <p><img></p> + <p><em>说明</em></p>。
+            . 'Array.prototype.forEach.call(box.querySelectorAll("figure"),function(f){var frag=document.createDocumentFragment(),cap=f.querySelector("figcaption"),mt=f.querySelectorAll("img,video,audio,iframe");Array.prototype.forEach.call(mt,function(m){var p=document.createElement("p");p.appendChild(m);frag.appendChild(p);});if(cap&&cap.textContent.trim()){var cp=document.createElement("p"),em=document.createElement("em");em.textContent=cap.textContent.trim();cp.appendChild(em);frag.appendChild(cp);}f.parentNode.replaceChild(frag,f);});'
             . 'Array.prototype.slice.call(box.childNodes).forEach(function(n){if(n.nodeType===1&&/^(IMG|VIDEO|AUDIO|IFRAME)$/i.test(n.tagName)){var p=document.createElement("p");box.insertBefore(p,n);p.appendChild(n);}});h=box.innerHTML;'
             . 'var editor=E.createEditor({selector:"#' . $id . '_ed",html:h,config:{placeholder:"在这里写正文…",MENU_CONF:{uploadImage:{customUpload:function(file,insertFn){var f=new FormData();f.append("file",file);fetch("/admin/upload/image",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.errno===0&&j.data&&j.data.url){insertFn(j.data.url,j.data.alt||"",j.data.href||"")}else{alert((j&&j.message)||"图片上传失败")}}).catch(function(){alert("图片上传失败，检查网络")})}}}}});'
             . 'E.createToolbar({editor:editor,selector:"#' . $id . '_tb",config:{excludeKeys:["fullScreen"]}});'
