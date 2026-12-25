@@ -170,18 +170,6 @@
     },
     {
       "type": "plugin",
-      "name": "cache",
-      "title": "缓存优化",
-      "version": "1.0.1",
-      "author": "系统内置",
-      "description": "站点加速：首页与文章页 HTML 静态缓存（命中直接输出文件，不查库不渲染，可设过期时间），后台一键清理；登录会员与业务员访问时不读也不写缓存，避免电商首页被匿名版覆盖。静态资源（/uploads、/static）写入长过期头。后台保存内容后自动清空页面缓存，停用插件立即还原。",
-      "file": "plugins/plugin-cache.zip",
-      "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-cache.zip",
-      "size": 11451,
-      "sha256": "8cf07a780bb9844060641f0ee45423d64c174d2ebcecf56f738f55be5e643aa9"
-    },
-    {
-      "type": "plugin",
       "name": "dbbackup",
       "title": "数据库备份",
       "version": "1.0.0",
@@ -761,7 +749,31 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-bkcafe.zip",
       "size": 2305932,
       "sha256": "5e17a4a0cdffe8281a8c2f3ed3befda99b9228e36fd8a3ed4506cf60767f7f7c"
+    },
+    {
+      "type": "plugin",
+      "name": "cache",
+      "title": "缓存优化",
+      "version": "1.0.2",
+      "author": "系统内置",
+      "description": "站点加速：首页与文章页 HTML 静态缓存（命中直接输出文件，不查库不渲染，可设过期时间），电脑与手机分别缓存，避免手机拿到电脑版页面；后台一键清理缓存；登录会员与业务员访问时不读也不写缓存，避免电商首页被匿名版覆盖。静态资源（/uploads、/static）写入长过期头，浏览器二次访问不再回源。后台保存文章/栏目/单页/设置后会自动清空页面缓存。1.0.2 起与「千人千面」插件联动：检测到个性化推荐已开启时，首页与文章页自动跳过整页缓存，避免把某个访客的推荐结果发给所有人。停用插件后所有缓存立即失效、过期头配置自动摘除，站点行为完全还原。",
+      "file": "plugins/plugin-cache.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-cache.zip",
+      "size": 11916,
+      "sha256": "cbb1b5a26133756b1a3f1f8f445a7b0af668cb4b891d2b0c15ecbc5bb069c25d"
+    },
+    {
+      "type": "plugin",
+      "name": "personalize",
+      "title": "千人千面 · 兴趣推荐",
+      "version": "1.1.0",
+      "author": "Modera CMS",
+      "description": "记录游客与会员看过什么、停了多久、搜了什么，按兴趣给首页和文章页做个性化排序推荐。推荐内容由服务端直出，客户端只负责显示和行为上报，不依赖 AI、向量数据库或任何 PHP 扩展：相似度用正文关键词 n-gram 余弦计算，再叠加同一次浏览里的文章共现，与行为权重融合排序。游客用匿名 Cookie 识别，登录后自动把游客画像合并到会员账号（建议同时启用会员插件，未启用时按游客处理）。缓存层默认文件缓存，可一键切到 Redis（支持主机、端口、密码、库号、前缀），Redis 不可用时自动降级。个性化页面会自动跳过整页缓存，避免把某个人的推荐结果发给所有人；尊重 Do Not Track，支持一键清除个人行为记录。",
+      "file": "plugins/plugin-personalize.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-personalize.zip",
+      "size": 55117,
+      "sha256": "0455e386dacdae1c6c1fe1c57efc5229347179a2593122c1daac97f96e60c640"
     }
   ],
-  "updated_at": "2026-12-24 17:24:15"
+  "updated_at": "2026-12-25 09:20:11"
 }
