@@ -1,6 +1,18 @@
 {
   "items": [
     {
+      "type": "theme",
+      "name": "morn",
+      "title": "早安 · 清爽个人博客模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "致敬经典「早安」个人博客版式的清爽单栏博客主题：白色页头、右侧横向导航、五格满宽图片横幅、左侧图文文章流配右侧关于博主、站内搜索、标签云、点击排行、站长推荐、友情链接的 300px 侧栏；文章页带目录式排版、上下篇与相关阅读；分类、搜索、单页统一版式，桌面 1200px 双栏，平板与手机自动单栏下沉。首页文章流默认按千人千面排序，未启用插件时自动回到时间序。",
+      "file": "themes/theme-morn.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-morn.zip",
+      "size": 1457542,
+      "sha256": "f10ff8850d4a1840f56aa675b501aac1b4b0e387783a0273bdeb0b58c688e0ff"
+    },
+    {
       "type": "plugin",
       "name": "seo",
       "title": "SEO 优化 · 站点地图/内链/百度推送",
