@@ -772,7 +772,10 @@
       "file": "plugins/plugin-personalize.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-personalize.zip",
       "size": 55117,
-      "sha256": "0455e386dacdae1c6c1fe1c57efc5229347179a2593122c1daac97f96e60c640"
+      "sha256": "0455e386dacdae1c6c1fe1c57efc5229347179a2593122c1daac97f96e60c640",
+      "requires": [
+        "member"
+      ]
     }
   ],
   "updated_at": "2026-12-25 09:20:11"
