@@ -39,13 +39,6 @@ Route::group('admin', function () {
     Route::post('page/save', 'admin.Page/save');
     Route::post('page/delete', 'admin.Page/delete');
 
-    // 媒体库
-    Route::get('media', 'admin.Media/index');
-    Route::get('media/items', 'admin.Media/items');
-    Route::post('media/upload', 'admin.Media/upload');
-    Route::post('media/external', 'admin.Media/external');
-    Route::post('media/delete', 'admin.Media/delete');
-
     // 模板
     Route::get('theme', 'admin.Theme/index');
     Route::get('theme/settings', 'admin.Theme/settings');
@@ -78,12 +71,19 @@ Route::group('admin', function () {
     Route::post('comment/action', 'admin.Comment/action');
     Route::post('comment/reply', 'admin.Comment/reply');
 
-    // 文档库：复用媒体库附件，公开后进入前台资料库并建立 AI 检索索引
-    Route::get('media/settings', 'admin.Media/settings');
+    // 媒体库（本地附件 + 外链媒体，供所有编辑器插入）
+    Route::get('media', 'admin.Media/index');
+    Route::get('media/items', 'admin.Media/items');
+    Route::post('media/upload', 'admin.Media/upload');
+    Route::post('media/external', 'admin.Media/external');
+    Route::post('media/delete', 'admin.Media/delete');
     Route::get('media/doc-categories', 'admin.Media/docCategories');
     Route::post('media/doc-save', 'admin.Media/docSave');
     Route::post('media/doc-unpublish', 'admin.Media/docUnpublish');
     Route::post('media/doc-reindex', 'admin.Media/docReindex');
+    Route::get('media/settings', 'admin.Media/settings');
+
+    // 文档库（复用媒体库附件，公开后进入前台资料库并建立 AI 检索索引）
     Route::get('docs', 'admin.Docs/index');
     Route::post('docs/upload', 'admin.Docs/upload');
     Route::post('docs/settings', 'admin.Docs/saveSettings');
