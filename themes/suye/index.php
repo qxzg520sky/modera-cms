@@ -24,7 +24,7 @@ $seoDesc = '素野 SUYE｜天然材料的家居生活选物：香氛、手作器
 <link rel="stylesheet" href="/theme/assets/css/pc.css">
 <link rel="stylesheet" href="/theme/assets/css/suye.css">
 </head>
-<body data-member-native class="pc" data-page="home">
+<body class="pc" data-page="home">
 
 <div class="topbar"><div class="wrap">
   <div class="topbar__l">
@@ -210,8 +210,5 @@ $seoDesc = '素野 SUYE｜天然材料的家居生活选物：香氛、手作器
 </footer>
 
 <script src="/theme/assets/js/suye.js"></script>
-<?= plugin_hook('front_footer') ?>
 </body>
 </html>
-
-

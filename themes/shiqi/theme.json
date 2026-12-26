@@ -1,24 +1,45 @@
 {
-    "name": "shiqi",
-    "title": "十七设计 · 品牌VI与画册包装公司模板",
-    "version": "1.1.4",
-    "author": "Modera CMS",
-    "description": "回归「十七设计」参考站经典企业站结构：深色工作室首屏、居中红黑主张、八项白卡服务、三方案品牌环图、四步核心方法、300+ 真实客户作品墙、深色客户评价、三张红顶保障卡、描边服务承诺、左侧动态列表；内页按原站改为 WORK 四列图墙、NEWS 彩色横幅、服务页烟雾横幅 + 四组全案服务、关于页橙色横幅 + 三卡、联系页人物横幅 + 表单。正红 #e60012 × 白 × 墨黑，保留商城/会员/中英文/AI 问答与在线客服适配。 导航、案例与动态栏目改为按站点实际内容动态解析，缺失栏目自动隐藏，不再跳回首页。",
-    "screenshot": "themes/shiqi/screenshot.png",
-    "config": [
-        {
-            "name": "phone",
-            "label": "联系电话",
-            "type": "text",
-            "default": "",
-            "hint": "留空则使用模板内置默认值。"
-        },
-        {
-            "name": "email",
-            "label": "联系邮箱",
-            "type": "text",
-            "default": "",
-            "hint": "留空则使用模板内置默认值。"
-        }
-    ]
+  "name": "shiqi",
+  "title": "十七设计 · 品牌VI与画册包装公司模板",
+  "version": "1.1.5",
+  "author": "Modera CMS",
+  "description": "回归「十七设计」参考站经典企业站结构：深色工作室首屏、居中红黑主张、八项白卡服务、三方案品牌环图、四步核心方法、300+ 真实客户作品墙、深色客户评价、三张红顶保障卡、描边服务承诺、左侧动态列表；内页按原站改为 WORK 四列图墙、NEWS 彩色横幅、服务页烟雾横幅 + 四组全案服务、关于页橙色横幅 + 三卡、联系页人物横幅 + 表单。正红 #e60012 × 白 × 墨黑，保留商城/会员/中英文/AI 问答与在线客服适配。 导航、案例与动态栏目改为按站点实际内容动态解析，缺失栏目自动隐藏，不再跳回首页。",
+  "screenshot": "themes/shiqi/screenshot.png",
+  "config": [
+    {
+      "name": "site_slogan",
+      "label": "站点副标题",
+      "type": "text",
+      "default": "",
+      "hint": "留空时使用后台系统设置的站点标语"
+    },
+    {
+      "name": "accent_color",
+      "label": "主题强调色",
+      "type": "color",
+      "default": "#2563eb",
+      "hint": "供支持该配置项的主题读取"
+    },
+    {
+      "name": "footer_note",
+      "label": "页脚补充说明",
+      "type": "text",
+      "default": "",
+      "hint": "留空时不显示"
+    },
+    {
+      "name": "phone",
+      "label": "联系电话",
+      "type": "text",
+      "default": "",
+      "hint": "留空则使用模板内置默认值。"
+    },
+    {
+      "name": "email",
+      "label": "联系邮箱",
+      "type": "text",
+      "default": "",
+      "hint": "留空则使用模板内置默认值。"
+    }
+  ]
 }
