@@ -31,3 +31,16 @@ Thumbs.db
 !modules/store/*.zip
 # 在线更新用的核心包
 !/dist/modera-update.zip
+
+# ===== 核心仓库只收自带主题与插件，本地演示/市场内容不追踪 =====
+/themes/*
+!/themes/default/
+!/themes/shiqi/
+!/themes/suye/
+*.bak-*
+/public/_theme_legacy_*/
+# ===== 市场插件（分发走市场，不进核心仓库）=====
+/plugins/personalize/
+/plugins/wechat/
+/plugins/migrator/
+/plugins/payment/

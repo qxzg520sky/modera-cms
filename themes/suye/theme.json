@@ -1,8 +1,8 @@
 {
   "name": "suye",
   "title": "素野 SUYE 家居商城模板",
-  "version": "1.0.1",
-  "author": "李琦",
+  "version": "1.0.3",
+  "author": "转眼天涯",
   "description": "仿制素野 SUYE 家居选物站：暖白纸感、宋体标题、大图与留白。首页已接通商城插件，分类、商品、价格、库存和加入购物袋全部来自真实商品数据；PC 与手机两套独立版式，可直接进入购物车和结算。",
   "screenshot": "themes/suye/screenshot.png",
   "config": [

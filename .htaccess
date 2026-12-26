@@ -1,9 +1,8 @@
-<IfModule mod_rewrite.c>
-    Options +FollowSymlinks -Multiviews
-    RewriteEngine On
-
-    # 已存在的文件/目录直接返回，其余交给入口文件
-    RewriteCond %{REQUEST_FILENAME} !-f
-    RewriteCond %{REQUEST_FILENAME} !-d
-    RewriteRule ^(.*)$ index.php [QSA,L]
-</IfModule>
+    <IfModule mod_rewrite.c>
+      Options +FollowSymlinks -Multiviews
+      RewriteEngine On
+    
+      RewriteCond %{REQUEST_FILENAME} !-d
+      RewriteCond %{REQUEST_FILENAME} !-f
+      RewriteRule ^(.*)$ index.php/$1 [QSA,PT,L]
+    </IfModule>
