@@ -1,5 +1,5 @@
 <?php
-$siteName = setting('site_name', '企业网站');
+$siteName = setting('site_name', '我的站点');
 $logo     = setting('site_logo', '');
 $slogan   = setting('site_slogan', '');
 $seoTitle = $seoTitle ?? $siteName;

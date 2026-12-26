@@ -12,7 +12,7 @@ if (!function_exists('sq_e')) {
     function sq_e($value): string { return e((string) $value); }
 }
 if (!function_exists('sq_t')) {
-    function sq_t(string $zh, string $en): string { return (function_exists('current_lang') && current_lang() === 'en') ? $en : $zh; }
+    function sq_t(string $zh, string $en): string { $_ov = function_exists('theme_text') ? theme_text($zh, $en) : null; if ($_ov !== null) { return $_ov; } return (function_exists('current_lang') && current_lang() === 'en') ? $en : $zh; }
 }
 if (!function_exists('sq_url')) {
     function sq_url(string $path): string { return function_exists('lang_path') ? lang_path($path) : $path; }

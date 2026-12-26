@@ -1,9 +1,13 @@
 <?php
-$siteName   = setting('site_name', '企业网站');
+$siteName   = setting('site_name', '我的站点');
+$brandMark  = mb_substr(trim($siteName), 0, 1) ?: '文';
 $logo       = setting('site_logo', '');
 $slogan     = setting('site_slogan', '');
 $seoTitle   = $seoTitle ?? $siteName;
 $nav        = $nav ?? [];
+// 栏目多时导航只列前 8 个，其余收进「更多栏目」，避免一行塞不下换行
+$navMain    = array_slice((array) $nav, 0, 8);
+$navRest    = array_slice((array) $nav, 8);
 $pages      = $pages ?? \think\facade\Db::name('page')->where('status', 1)->order('id asc')->select()->toArray();
 $curLang    = current_lang();
 ?>
@@ -26,7 +30,7 @@ $curLang    = current_lang();
   <div class="wrap hdr-in">
     <a class="brand" href="<?= e(lang_path('/')) ?>">
       <?php if ($logo): ?><img src="<?= e($logo) ?>" alt="<?= e($siteName) ?>">
-      <?php else: ?><span class="brand-mark">企</span><?php endif; ?>
+      <?php else: ?><span class="brand-mark"><?= e($brandMark) ?></span><?php endif; ?>
       <span class="brand-txt">
         <b><?= e($siteName) ?></b>
         <?php if ($slogan): ?><i><?= e($slogan) ?></i><?php endif; ?>
@@ -34,7 +38,7 @@ $curLang    = current_lang();
     </a>
     <nav class="nav">
       <a href="<?= e(lang_path('/')) ?>"><?= e(lang('首页')) ?></a>
-      <?php foreach ($nav as $c): ?>
+      <?php foreach ($navMain as $c): ?>
         <?php if (!empty($c['children'])): ?>
           <div class="nav-sub-wrap">
             <a class="nav-sub-toggle" href="<?= e(lang_path('/c/' . $c['slug'])) ?>"><?= e($c['name']) ?><span class="caret">▾</span></a>
@@ -49,12 +53,22 @@ $curLang    = current_lang();
           <a href="<?= e(lang_path('/c/' . $c['slug'])) ?>"><?= e($c['name']) ?></a>
         <?php endif; ?>
       <?php endforeach; ?>
+      <?php if ($navRest): ?>
+        <div class="nav-sub-wrap">
+          <a class="nav-sub-toggle" href="<?= e(lang_path('/c/' . $navRest[0]['slug'])) ?>"><?= e(lang('更多栏目')) ?><span class="caret">▾</span></a>
+          <div class="nav-sub">
+            <?php foreach ($navRest as $c): ?>
+              <a href="<?= e(lang_path('/c/' . $c['slug'])) ?>"><?= e($c['name']) ?></a>
+            <?php endforeach; ?>
+          </div>
+        </div>
+      <?php endif; ?>
       <?php if (setting('docs_enabled', '1') === '1' && setting('docs_nav_show', '1') === '1'): ?>
         <a href="/docs"><?= e(setting('docs_title', '资料库')) ?></a>
       <?php endif; ?>
       <?php if (!empty($pages)): ?>
         <div class="nav-sub-wrap">
-          <a class="nav-sub-toggle" href="<?= e(lang_path('/p/' . $pages[0]['slug'])) ?>"><?= e(lang('关于公司')) ?><span class="caret">▾</span></a>
+          <a class="nav-sub-toggle" href="<?= e(lang_path('/p/' . $pages[0]['slug'])) ?>"><?= e(lang('更多页面')) ?><span class="caret">▾</span></a>
           <div class="nav-sub">
             <?php foreach ($pages as $p): ?>
               <a href="<?= e(lang_path('/p/' . $p['slug'])) ?>"><?= e($p['title']) ?></a>
@@ -65,7 +79,8 @@ $curLang    = current_lang();
     </nav>
     <?= lang_switcher() ?>
     <div id="zmMemberSlot" class="member-slot" data-member-slot></div>
-    <a class="tel" href="tel:<?= e(setting('site_phone', '')) ?>"><?= e(setting('site_phone', '联系我们')) ?></a>
+    <?php $tel = trim((string) setting('site_phone', '')); ?>
+    <?php if ($tel !== ''): ?><a class="tel" href="tel:<?= e($tel) ?>"><?= e($tel) ?></a><?php endif; ?>
   </div>
 </header>
 <main class="main">

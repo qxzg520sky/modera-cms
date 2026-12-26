@@ -120,3 +120,18 @@ img{max-width:100%;height:auto;display:block}
 .mcat-tab{flex:0 0 auto;padding:7px 15px;border-radius:99px;background:#f1f4f9;color:#5b6b84;font-size:13px}
 .mcat-tab.on{background:#2563eb;color:#fff}
 .mtile-sub{display:block;margin-top:6px;font-size:11px;color:#9aa6b8}
+
+/* ===== 移动端内容站首页 ===== */
+.mintro{padding:22px 16px 4px}
+.mintro h1{margin:0 0 8px;font-size:22px;line-height:1.35;color:#1b2b45}
+.mintro p{margin:0;font-size:13.5px;line-height:1.75;color:#77869b}
+.mchips{display:flex;gap:8px;overflow-x:auto;padding:14px 0 2px;margin:0 -16px;padding-left:16px;padding-right:16px}
+.mchips::-webkit-scrollbar{display:none}
+.mchip{flex:0 0 auto;padding:7px 14px;border-radius:99px;background:#fff;border:1px solid #e7edf6;color:#4a5a72;font-size:13px}
+.mchip:active{background:#f1f6ff;border-color:#2563eb;color:#2563eb}
+.mpins{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.mpin{display:flex;align-items:center;gap:8px;background:#eff5ff;border:1px solid #dbe8fd;border-radius:10px;padding:10px 12px;font-size:13.5px;color:#1b3f72}
+.mpin:active{background:#e6f0ff}
+.mpin-tag{flex:0 0 auto;font-size:11px;line-height:1;padding:4px 7px;border-radius:99px;background:#2563eb;color:#fff}
+.mpin-title{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.msec-head .pz-tabs{margin-left:auto;transform:scale(.92);transform-origin:right center}

@@ -1,5 +1,5 @@
 <?php
-$siteName    = setting('site_name', '企业网站');
+$siteName    = setting('site_name', '我的站点');
 $siteLogo    = setting('site_logo', '');
 $docsTitle   = $docsTitle ?? '资料库';
 $seoTitle    = $seoTitle ?? $docsTitle;
