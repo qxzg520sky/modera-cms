@@ -76,109 +76,109 @@
       "type": "theme",
       "name": "shiqisu",
       "title": "十七素 战略定位与品牌VI设计公司模板",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "Modera CMS",
-      "description": "按「十七素」品牌策划参考站优化仿制：深蓝星空首屏 + 橙色 #ff6a00 强调，大标题与右侧数据卡、案例横向轮播、创始人手记（METHOD/01）、向上走的九级台阶「品牌道」、资讯三卡与深蓝 CTA，保留原站版式并重做排版、留白、动效与双端响应式；案例与资讯接 CMS 栏目与详情页，联系页橙框三组直线卡 + 快捷咨询表单直连在线客服，页头内联会员入口与中英文切换，AI 问答与客服自动换肤。",
+      "description": "按「十七素」品牌策划参考站优化仿制：深蓝星空首屏 + 橙色 #ff6a00 强调，大标题与右侧数据卡、案例横向轮播、创始人手记（METHOD/01）、九级台阶「品牌道」（01 向上走到 09 登顶 NO.1 BRAND）、资讯三卡与深蓝 CTA，保留原站版式并重做排版、留白、动效与双端响应式；案例与资讯接 CMS 栏目与详情页，联系页橙框三组直线卡 + 快捷咨询表单直连在线客服，页头内联会员入口与中英文切换，AI 问答与客服自动换肤。",
       "file": "themes/theme-shiqisu.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shiqisu.zip",
-      "size": 2960565,
-      "sha256": "1ba8e59bab06293fd7ba61e28a66421573e40ad7a9ec0431ccad8395396d3231"
+      "size": 2960641,
+      "sha256": "79f06590b62179bd5655b70add9393efe43de4e91985332ba6ae28f3ef0e71c7"
     },
     {
       "type": "theme",
       "name": "atelier",
       "title": "ATELIER 数字创意模板",
-      "version": "2.0.4",
+      "version": "2.1.0",
       "author": "Modera CMS",
-      "description": "冷白信号风格的数字创意机构主题：冷白、墨黑、电光蓝与酸性绿，深色分屏首屏、粗体无衬线大标题、作品网格、编号服务清单、四步工作方法、工作室介绍与日志。导航直连作品、服务、方法、工作室、日志与联系栏目，不再回落到首页；支持中英文、手机抽屉、客服、AI、会员与商城入口。",
+      "description": "面向数字创意机构与品牌互联网公司的冷白信号风格主题：冷白、墨黑、电光蓝与酸性绿，粗体无衬线大标题、深色分屏首屏、作品网格、编号服务清单、四步工作方法、工作室介绍与日志。导航直连作品、服务、方法、工作室、日志与联系栏目，不再回落到首页。支持中英文、手机端抽屉、客服、AI、会员与商城入口。",
       "file": "themes/theme-atelier.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-atelier.zip",
-      "size": 2138524,
-      "sha256": "f8fa0614e4209f75ddbee238ea16dfaa1e68a276c53c8d91df8591710e195b9a"
+      "size": 2139589,
+      "sha256": "3afea9440af92cdeb22efa6ca3c53422e6c75d043335129164cdb5ed81af641f"
     },
     {
       "type": "theme",
       "name": "shiqi",
-      "title": "十七设计 品牌VI与画册包装公司模板",
-      "version": "1.1.4",
+      "title": "十七设计 · 品牌VI与画册包装公司模板",
+      "version": "1.1.5",
       "author": "Modera CMS",
-      "description": "按「十七设计」原站重新回归经典企业站：深色工作室首屏、居中红黑主张、八项白卡服务、三方案品牌环图、四步核心方法、300+ 真实客户作品墙、深色客户评价、红顶保障卡与描边服务承诺；内页为 WORK 四列图墙、NEWS 彩色横幅、服务烟雾横幅 + 四组全案服务、关于橙色横幅 + 三卡、联系人物横幅 + 表单。正红 × 白 × 墨黑，桌面与手机全响应。导航、案例与动态栏目改为按站点实际内容动态解析，缺失栏目自动隐藏，不再跳回首页。",
+      "description": "回归「十七设计」参考站经典企业站结构：深色工作室首屏、居中红黑主张、八项白卡服务、三方案品牌环图、四步核心方法、300+ 真实客户作品墙、深色客户评价、三张红顶保障卡、描边服务承诺、左侧动态列表；内页按原站改为 WORK 四列图墙、NEWS 彩色横幅、服务页烟雾横幅 + 四组全案服务、关于页橙色横幅 + 三卡、联系页人物横幅 + 表单。正红 #e60012 × 白 × 墨黑，保留商城/会员/中英文/AI 问答与在线客服适配。 导航、案例与动态栏目改为按站点实际内容动态解析，缺失栏目自动隐藏，不再跳回首页。",
       "file": "themes/theme-shiqi.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-shiqi.zip",
-      "size": 3380475,
-      "sha256": "ef3a47e63501c8932fc6fcf67370498dd7bc37a765f73593fe146dccb59ad307"
+      "size": 3380560,
+      "sha256": "413e30fa4c0e67c0d986ac69293c19ad2748f4dd59dd4756486126740cae487f"
     },
     {
       "type": "theme",
       "name": "anshuda",
-      "title": "安曙达物流 公路货运与仓储企业模板",
-      "version": "1.0.3",
+      "title": "安曙达物流 · 公路货运与仓储企业模板",
+      "version": "1.0.4",
       "author": "Modera CMS",
-      "description": "按「安曙达物流」参考站优化仿制：全幅公路重卡首屏、查件/寄件/网点服务台、企业介绍、公路运输/仓储/包装/大件四条业务线、九条精品专线、服务优势、车队与场地图集、新闻中心、到达范围与询价表单；墨蓝 × 信号橙配色，重做排版、留白、动效与双端响应式，新闻接 CMS 栏目与详情页，含四个服务页与中英双语，页头接商城、会员、AI 问答与在线客服。",
+      "description": "按「安曙达物流」参考站优化仿制：全幅公路重卡首屏、查件/寄件/网点服务台、企业介绍、四条业务线、九条精品专线、服务优势、车队与场地、新闻中心、到达范围与询价表单；墨蓝 × 信号橙配色，重做排版与响应式，新闻接 CMS 栏目与详情页，页头接商城、会员、中英文切换，AI 问答与在线客服自动适配皮肤。",
       "file": "themes/theme-anshuda.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-anshuda.zip",
-      "size": 1644292,
-      "sha256": "3682f20eae026cac0186db7da4922f6e2004ec30576430bab214853d6baa0bec"
+      "size": 1644361,
+      "sha256": "abfa6e3c46ecf0b2682059b4f73021f22996a20d5d782e441af049c48724b3d7"
     },
     {
       "type": "theme",
       "name": "zuimei",
-      "title": "最美摄影 人像婚纱摄影工作室模板",
-      "version": "1.0.3",
+      "title": "最美摄影 · 人像与婚纱摄影工作室模板",
+      "version": "1.0.4",
       "author": "Modera CMS",
-      "description": "按「最美」单页摄影工作室站优化仿制：全幅相机人像首屏与巨型衬线标题、12 年品牌宣言、01–04 四项服务、六种风格横向滚动、八组作品画廊、三档套餐（基础 2200 / 商务 5000 / 专属 7500）、预约表单与二维码页脚；重做字体、留白、入场动效与双端响应式，作品接入 CMS 栏目与详情页，页头接商城、会员与中英文切换，AI 问答与在线客服自动换肤，含 8 组中英双语客片与作品列表/详情/关于/联系四套页面。",
+      "description": "按「最美」单页摄影工作室站优化仿制：全幅相机人像首屏、品牌宣言、四项服务、六种风格横滑、八组作品画廊、三档套餐、预约表单与地图页脚；重做字体、留白、动效与响应式，作品接入 CMS 栏目与详情页，页头接商城、会员、中英文切换，AI 问答与在线客服自动适配皮肤。",
       "file": "themes/theme-zuimei.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-zuimei.zip",
-      "size": 2023846,
-      "sha256": "2136bcd2be41a47652153c473fe7d89e9e774a7d82cf2fbcb7d8e8aabf7a35f9"
+      "size": 2023969,
+      "sha256": "4a9e2b9fad264b8fed4295cd3bfcc6d3a171afcdb0a11e4848b5879cae100fd7"
     },
     {
       "type": "theme",
       "name": "classykiss",
-      "title": "卡士酸奶 官网风格企业模板",
-      "version": "1.1.3",
+      "title": "卡士酸奶 · 官网风格企业模板",
+      "version": "1.1.4",
       "author": "Modera CMS",
-      "description": "按卡士 CLASSY·KISS 原站优化仿制的白底官网主题：白色固定页头、居中金线标题、产品大图主视觉、理念与魅力三图、品牌故事、四条产品线、下午茶与健康双栏、浅色页脚；保留原站信息架构与克制气质，重做字体、留白、响应式与交互，覆盖产品、魅力、美食健康、品牌活动、环境保护、关于与联系等页面。",
+      "description": "按卡士 CLASSY·KISS 原站优化仿制的白底官网主题：白色固定页头、居中金线标题、产品大图主视觉、理念/魅力三图、品牌故事、四条产品线、下午茶与健康双栏、浅色页脚；保留原站信息架构与克制气质，重做字体、留白、响应式与交互，适合乳品、食品与健康消费品牌官网。",
       "file": "themes/theme-classykiss.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-classykiss.zip",
-      "size": 2763666,
-      "sha256": "b7baed9ddcff5fd8512890713907e18483663a1eec2a5ce273598c9ff74d31f9"
+      "size": 2763788,
+      "sha256": "be7b5d8841aff4e8d21a63a3000f9f470fa80da823837a529e00da84edd0845f"
     },
     {
       "type": "theme",
       "name": "weixingfood",
-      "title": "唯星食集 高端生鲜食品模板",
-      "version": "1.1.2",
+      "title": "唯星食集 · 高端生鲜食品企业模板",
+      "version": "1.1.3",
       "author": "Modera CMS",
-      "description": "高端生鲜食品品牌的食物杂志式主题：暗调湿润的食材主视觉、四大风土产区、每周当季六款产品、12 小时从基地到餐桌链路、1997—2026 品牌时间线与食集志；深墨绿、奶油纸与番茄红配色，覆盖关于、产地、品牌历程、当季风物、荣誉、招聘与联系等完整企业页面，桌面与手机全响应。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
+      "description": "面向高端生鲜、蔬果与食品企业的编辑感主题：暗调食材主视觉、四大产区、当季风物商品卡、12 小时从产地到餐桌、品牌时间线、食集志与完整关于/产地/品牌/风物/资质/招聘/联系页面。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
       "file": "themes/theme-weixingfood.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-weixingfood.zip",
-      "size": 3166476,
-      "sha256": "37ebb7cd9730c9930b22bfd45dfa5182e32108e03c1535922c0a00c2243c3cc5"
+      "size": 3166616,
+      "sha256": "ae4afc38597e71e64385b70592fa5c8955b83bbbfcf7454b6901e7ec9362f1b2"
     },
     {
       "type": "theme",
       "name": "nova",
-      "title": "NOVA 星曜互娱游戏模板",
-      "version": "1.1.2",
+      "title": "NOVA · 星曜互娱游戏公司模板",
+      "version": "1.1.3",
       "author": "Modera CMS",
-      "description": "原创游戏工作室与游戏公司电影感深色主题：深空紫与酸性绿，巨幅东方科幻主视觉、四款原创游戏世界、PLAYER FIRST 宣言带、玩家礼遇、开发日志、赛季先锋榜、三城工作室和招聘/联系页；桌面与手机全响应，含游戏、礼遇、排行、招聘等完整演示页面。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
+      "description": "面向原创游戏工作室与游戏公司的电影感深色主题：巨幅游戏主视觉、四个世界卡片、酸性绿宣言带、玩家礼遇、开发日志、赛季先锋榜、三城工作室与完整游戏/礼遇/排行/招聘页面。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
       "file": "themes/theme-nova.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-nova.zip",
-      "size": 3352616,
-      "sha256": "35b4bdaf64dd5a38e59c194ce2f1285e25054faf09eaf1830f9899ef3ed29f80"
+      "size": 3352768,
+      "sha256": "1fd323a71c71643c7c583551c3aec96694b7b34a0968bea6e683fa2d9d69071a"
     },
     {
       "type": "theme",
       "name": "heicha",
       "title": "黑茶 HEICHA · 黑红泡沫茶饮品牌模板",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "Modera CMS",
       "description": "复刻 2007 年泡沫茶饮品牌站的黑底红字视觉：红色 Black Tea 大标题与透明杯主视觉、细线方框栏目标题、门店三联图、中央圆形产品拼图、四枚选料圆图、2×2 极致单品、门店分布地图、灰色招商横板与电话联系条。页头保留会员商城、会员中心和中英文切换，启用插件后自动显示。",
       "file": "themes/theme-heicha.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-heicha.zip",
-      "size": 4859118,
-      "sha256": "fc2a0112c7ae0c3438a7bec1251a78c49f95cd67ecfbd29956bf643162495e39"
+      "size": 4859197,
+      "sha256": "6fcaf90f9aaac60c56c3ccccb4875795eeffa2a85f4891180be28c035ea54dae"
     },
     {
       "type": "plugin",
@@ -487,49 +487,49 @@
       "type": "theme",
       "name": "hercules",
       "title": "赫拉克勒斯健身模板",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "Modera CMS",
-      "description": "仿 temp-jianshenfang1 的健身房主题：深海军蓝与燃橙配色、巨幅举铁首屏、四列训练项目、深色 About 拼贴、课程卡与周课表、教练团队、三档会员价格、橙色评价团与四栏页脚。含首页、栏目、文章、单页与中英文，PC 与手机共用模板；手机端隐藏会员浮条并收进抽屉，兼容客服、AI、会员与商城入口。",
+      "description": "仿 temp-jianshenfang1 的健身房模板：深海军蓝与燃橙配色、巨幅训练首屏、四大训练项目、课程表、教练团队、会员价格、学员评价和健身日志。支持中英文切换、手机端抽屉导航，前台客服、AI、会员与商城插件均保留。",
       "file": "themes/theme-hercules.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-hercules.zip",
-      "size": 2334111,
-      "sha256": "b9045f208cdd0e49f73b013e9c3977b34893ec9eb203cca71dfba216d05646c2"
+      "size": 2334067,
+      "sha256": "be89e2a18604b0368d34efbe4c4ec2ac9cf170c54c4288f5bf9a390aea288d62"
     },
     {
       "type": "theme",
       "name": "forge",
       "title": "FORGE 锻造健身模板",
-      "version": "1.0.3",
+      "version": "1.0.4",
       "author": "Modera CMS",
-      "description": "原创健身房主题：黑、暖白与酸性荧光绿，Archivo Black 粗野主义大字、斜切跑马灯、bento 训练项目网格、四步训练体系、编号教练墙、极简周课表、对比式会员价格与编辑式日志。含首页、栏目、文章、单页与中英文，PC 与手机共用模板；手机端全屏抽屉、横向课程卡，兼容客服、AI、会员与商城入口。",
+      "description": "原创健身房模板：黑、暖白与酸性荧光绿，粗野主义大字排版、斜切跑马灯、bento 训练项目网格、编号教练墙、四步训练体系、极简课程表与对比式会员价格。支持中英文、手机端全屏抽屉与横向滑动卡片，完整兼容客服、AI、会员与商城插件。",
       "file": "themes/theme-forge.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-forge.zip",
-      "size": 1622449,
-      "sha256": "732b484163295fee09dbc1c13459aad4701d0ee841a79e0d8503c58c42c5b642"
+      "size": 1622625,
+      "sha256": "d00ff9c7f03f48d0b273cede5ebc994ce7ace75ba6b396ac8f576d39fa1672b6"
     },
     {
       "type": "theme",
       "name": "aether",
-      "title": "AETHER 埃瑟云智模板",
-      "version": "1.0.3",
+      "title": "AETHER 云智科技模板",
+      "version": "1.0.4",
       "author": "Modera CMS",
-      "description": "AI 云平台与互联网基础设施主题：深黑近墨底、青色与酸性荧光绿，玻璃数据核心首屏、实时控制台卡片、平台能力 bento、指标带、四个行业解决方案、开发者代码区、三档订阅价格与工程洞察。含首页、栏目、文章、单页与中英文，PC 与手机共用模板；完整兼容客服、AI、会员与商城入口。",
+      "description": "面向 AI 云平台与互联网基础设施公司的高端深色主题：近黑深蓝、青蓝光与酸性黄，玻璃数据核心主视觉、平台能力 bento、控制台演示、行业解决方案、指标带、三档订阅价格与洞察文章。支持中英文、手机端抽屉、客服、AI、会员与商城入口。",
       "file": "themes/theme-aether.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-aether.zip",
-      "size": 2343860,
-      "sha256": "1d9f899d8091495a2c2373560a98448072e0e03217720b0813e1e8bc5530cf5e"
+      "size": 2343803,
+      "sha256": "591b7a726c9a7f1a443b4aea28e09b7a356b18e400f6c0710b34c20e3732454c"
     },
     {
       "type": "theme",
       "name": "huadian",
       "title": "花野 FLORÉ 花店模板",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "author": "Modera CMS",
-      "description": "奶油米白纸感与鼠尾草绿的花店主题：衬线大标题、花园花束摄影、编号服务清单、婚礼引语、花事日志与到店信息；含花礼价格卡、养护说明、栏目列表、文章/单页、中英文与移动端固定订花栏。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
+      "description": "以花店为主题的高端生活方式模板：奶油米白、鼠尾草绿与陶土粉，衬线大标题、花园感花束商品网格、婚礼与空间花艺、花事日志、到店信息与手机端下单栏。支持栏目、文章、单页、搜索、多语言、客服、AI 与会员插件入口。页头已接入会员中心、会员商城与中英文切换入口，对应插件启用后自动显示。",
       "file": "themes/theme-huadian.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-huadian.zip",
-      "size": 2657514,
-      "sha256": "c058c6ed5ffe59c0a17fc09076e4246280541d51e841985af307a630e431cdbb"
+      "size": 2657574,
+      "sha256": "184969c13ba664e605fb2810cd057eb87996b28900b79718e22ced768d9b6651"
     },
     {
       "type": "plugin",
@@ -546,14 +546,14 @@
     {
       "type": "theme",
       "name": "hunsha",
-      "title": "纽约婚纱 婚纱礼服定制批发企业模板",
-      "version": "1.1.4",
+      "title": "纽约婚纱 · 婚纱礼服定制批发模板",
+      "version": "1.1.5",
       "author": "Modera CMS",
-      "description": "按苏州虎丘「纽约婚纱」2017 定制批发站优化仿制：酒红与香槟金、衬线大标题、三屏全幅轮播与文案层、左侧酒红产品分类树、六宫格产品、拱形人像品牌带、左大右四新品、设计团队横滑、日期徽章新闻、深色五列页脚与右侧工具条；原生轮播已接入轮播广告插件，启用插件后可直接替换图片、文案与链接并自动适配条数；手机端独立版式与底部快捷条，页头接商城、会员与中英文切换，AI 问答与在线客服自动换肤，含 6 篇中英双语文案与 8 件婚纱商品 SKU。",
+      "description": "复刻苏州虎丘纽约婚纱定制批发站的经典结构并整体升级：酒红与香槟金配色、衬线大标题、三图全幅轮播、左侧酒红产品分类树、六宫格产品、拱形人像品牌带、左大右四的新品格、设计团队横滑、日期徽章新闻、深色五列页脚与右侧工具条；原生轮播已接入轮播广告插件，启用插件后可直接替换图片、文案与链接并自动适配条数；手机端独立版式与底部快捷条，页头保留商城、会员、中英文切换，AI 问答与在线客服自动适配主题皮肤。",
       "file": "themes/theme-hunsha.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-hunsha.zip",
-      "size": 3816032,
-      "sha256": "b11bc4f34cdb2a07d23f83d3abd5692229355c60242c22c1465cb048d638f3ac"
+      "size": 3816100,
+      "sha256": "0bb44c2a18e09b5a207b004fbb7e060c2827cbee6adb3ad3f58980781fecea15"
     },
     {
       "type": "theme",
@@ -606,14 +606,14 @@
     {
       "type": "theme",
       "name": "atelier17",
-      "title": "ATELIER 17 拾柒裁室服装品牌模板",
-      "version": "1.0.1",
+      "title": "ATELIER 17 · 拾柒裁室服装品牌模板",
+      "version": "1.0.2",
       "author": "Modera CMS",
-      "description": "上海独立服装裁室品牌主题：暖纸、墨黑与酒红，分屏衬线大标题首屏、当季精选、裁室工艺、Lookbook、面料档案、裁室日志与门店预约；内置真实服装商城，含当季成衣、西装定制、礼服晚装、配饰 4 个分类、9 件商品与 27 个 SKU，支持商品详情、会员价与购物车，PC 与手机共用模板。",
+      "description": "原创高端服装品牌主题：暖纸、墨黑与酒红，编辑感分屏首屏、巨型衬线标题、当季成衣与定制系列、裁室工艺、面料档案、Lookbook、日志与门店预约；已接入企业商城，商品、分类、价格、库存与购物车全部读取真实商城数据，并附带独立商城皮肤。",
       "file": "themes/theme-atelier17.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-atelier17.zip",
-      "size": 1606722,
-      "sha256": "b99eaf7e56ca85abbeda20f5182b955e7a28c5d624058bd2d2e9cc5d52f98468"
+      "size": 1606803,
+      "sha256": "ebd2319f2ec80ae2abbf4801e07bc7ad69a1e639b0795aab04d389cf29673b1f"
     },
     {
       "type": "theme",
@@ -802,5 +802,5 @@
       ]
     }
   ],
-  "updated_at": "2026-12-26 20:32:09"
+  "updated_at": "2026-12-26 21:43:47"
 }
