@@ -54,7 +54,7 @@
             <label><?= e($f['label'] ?? $key) ?> <span class="muted" style="font-weight:400;font-size:12px"><?= e($key) ?></span></label>
 
             <?php if ($type === 'code' || $type === 'textarea'): ?>
-              <textarea class="<?= $type === 'code' ? 'tf-code' : '' ?>" name="config[<?= e($key) ?>]" rows="<?= $type === 'code' ? 6 : 3 ?>" placeholder="<?= e($f['placeholder'] ?? '') ?>"><?= e($val) ?></textarea>
+              <textarea class="<?= $type === 'code' ? 'tf-code' : '' ?>" name="config[<?= e($key) ?>]" rows="<?= $type === 'code' ? 6 : max(3, (int) ($f['rows'] ?? 3)) ?>" placeholder="<?= e($f['placeholder'] ?? '') ?>"><?= e($val) ?></textarea>
 
             <?php elseif ($type === 'image'): ?>
               <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">

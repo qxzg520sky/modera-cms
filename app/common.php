@@ -60,6 +60,129 @@ if (!function_exists('theme_setting')) {
     }
 }
 
+if (!function_exists('theme_text_override')) {
+    /**
+     * 模板演示文案覆盖表。
+     * 后台「模板设置 → 演示文案覆盖」每行一条：原文 | 新文案 | English 文案
+     * 第二、三列留空表示沿用模板自带文案，英文列留空时英文站仍用模板里的英文。
+     */
+    function theme_text_override(): array
+    {
+        static $map = null;
+        if ($map !== null) {
+            return $map;
+        }
+        $map = [];
+        $raw = (string) theme_setting('text_override', '');
+        if (trim($raw) === '') {
+            return $map;
+        }
+        foreach (preg_split('/\r\n|\r|\n/', $raw) as $line) {
+            $line = trim((string) $line);
+            if ($line === '') {
+                continue;
+            }
+            $p = array_map('trim', explode('|', $line));
+            $key = (string) ($p[0] ?? '');
+            if ($key === '') {
+                continue;
+            }
+            $map[$key] = [(string) ($p[1] ?? ''), (string) ($p[2] ?? '')];
+        }
+        return $map;
+    }
+}
+
+if (!function_exists('theme_text')) {
+    /**
+     * 演示文案查覆盖表：命中返回替换后的文案，未命中返回 null（模板继续用自带的双语逻辑）。
+     */
+    function theme_text(string $zh, string $en = ''): ?string
+    {
+        $map = theme_text_override();
+        if (!isset($map[$zh])) {
+            return null;
+        }
+        [$ovZh, $ovEn] = $map[$zh];
+        $isEn = false;
+        try {
+            $isEn = function_exists('current_lang') && current_lang() === 'en';
+        } catch (\Throwable $e) {
+        }
+        if ($isEn) {
+            if ($ovEn !== '') {
+                return $ovEn;
+            }
+            return $en !== '' ? $en : null;
+        }
+        return $ovZh !== '' ? $ovZh : null;
+    }
+}
+
+if (!function_exists('theme_rows')) {
+    /**
+     * 把后台「多行文本」设置解析成模板里原来那套演示数组。
+     *
+     * 模板用法（原来写死的数组保留，紧接着加一行即可）：
+     *   $services = [ ['name' => '品牌策略', 'desc' => '…'], … ];
+     *   $services = theme_rows('services', $services, ['name', 'desc']);
+     *
+     * 约定：
+     *   - 每行一条，字段用英文竖线 | 分隔，顺序与 $cols 一致；
+     *   - 行数由文本行数决定；图片、图标、链接等没写进 $cols 的键，沿用同序号默认项，
+     *     超出默认条数时沿用第一条，保证模板里的 img/icon 始终有值；
+     *   - 没设置或清空时原样返回 $defaults，模板行为与改动前一致。
+     */
+    function theme_rows(string $key, array $defaults, array $cols): array
+    {
+        $raw = theme_setting($key, '');
+        if (!is_string($raw) || trim($raw) === '') {
+            return $defaults;
+        }
+        $cols = array_values($cols);
+        $rows = [];
+        foreach (preg_split('/\r\n|\r|\n/', trim($raw)) as $line) {
+            $line = trim((string) $line);
+            if ($line === '') {
+                continue;
+            }
+            $parts = array_map('trim', explode('|', $line));
+            $base  = $defaults[count($rows)] ?? ($defaults[0] ?? []);
+            if (!is_array($base)) {
+                $base = [];
+            }
+            $row = $base;
+            foreach ($cols as $ci => $col) {
+                $row[$col] = $parts[$ci] ?? '';
+            }
+            $rows[] = $row;
+        }
+        return $rows ?: $defaults;
+    }
+}
+
+if (!function_exists('theme_rows_text')) {
+    /**
+     * 把演示数组转成「多行文本」，用于 theme.json 里 textarea 的默认值。
+     * 与 theme_rows() 互为一对：后台看到的就是这一份可编辑文本。
+     */
+    function theme_rows_text(array $rows, array $cols): string
+    {
+        $lines = [];
+        foreach ($rows as $row) {
+            if (!is_array($row)) {
+                continue;
+            }
+            $cells = [];
+            foreach (array_values($cols) as $col) {
+                $cells[] = str_replace(['|', "\r", "\n"], ['/', ' ', ' '], (string) ($row[$col] ?? ''));
+            }
+            $lines[] = implode(' | ', $cells);
+        }
+        return implode("\n", $lines);
+    }
+}
+
 if (!function_exists('theme_config_all')) {
     /** 当前模板的全部自定义设置 */
     function theme_config_all(): array
