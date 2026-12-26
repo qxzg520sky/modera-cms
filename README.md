@@ -74,7 +74,7 @@ Modera CMS 的模板、插件和模块下载区。基于 ThinkPHP 8，模板即�
 
 ### 不同主题
 
-下面 6 个主题来自 demo1 模板档案馆，分别是博客、云智、文旅、食品、教育、工业方向，都是真实主题首页，不是同一套模板换色。完整 40 套、每套的桌面和手机整页截图都在 [demo1.modera.webfixer.cn](https://demo1.modera.webfixer.cn/)。
+下面 6 个主题来自 demo1 模板档案馆，分别是博客、云智、文旅、食品、教育、工业方向，都是真实主题首页，不是同一套模板换色。完整 50 套模板与 16 个市场插件（以本分支 `catalog.json` 为准）、每套的桌面和手机整页截图都在 [demo1.modera.webfixer.cn](https://demo1.modera.webfixer.cn/)。
 
 ![Modera 不同主题模板](docs/images/templates-gallery.jpg)
 
