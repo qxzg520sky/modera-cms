@@ -114,6 +114,10 @@ class Admin
 
     public function refresh()
     {
+        $cache = root_path() . 'runtime' . DIRECTORY_SEPARATOR . 'market' . DIRECTORY_SEPARATOR . 'catalog-cache.json';
+        if (is_file($cache)) {
+            @unlink($cache);
+        }
         return $this->back('应用市场目录已刷新', false);
     }
 

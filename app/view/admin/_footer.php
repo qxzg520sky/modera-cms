@@ -1,12 +1,77 @@
   </div>
 </div>
 <script>
+// CSRF Token：后台所有 POST 表单与 fetch 自动携带，中间件统一校验
+(function () {
+  var meta = document.querySelector('meta[name="csrf-token"]');
+  var token = meta ? meta.getAttribute('content') : '';
+  window.__MODERA_CSRF__ = token;
+  if (!token) return;
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    if (!f || String(f.method || 'get').toLowerCase() !== 'post') return;
+    if (f.querySelector('input[name="_csrf_token"]')) return;
+    var h = document.createElement('input');
+    h.type = 'hidden';
+    h.name = '_csrf_token';
+    h.value = token;
+    f.appendChild(h);
+  });
+})();
+
+// 侧栏菜单：分组折叠（记住状态）+ 即时搜索
+(function () {
+  var nav = document.querySelector('.nav');
+  if (!nav) return;
+  var sections = Array.prototype.slice.call(nav.querySelectorAll('.nav-section'));
+  var input = document.getElementById('navSearch');
+  var KEY = 'modera_admin_nav_collapsed';
+  var collapsed = {};
+  try { collapsed = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { collapsed = {}; }
+
+  sections.forEach(function (sec) {
+    var name = sec.getAttribute('data-nav-section') || '';
+    var btn = sec.querySelector('[data-nav-toggle]');
+    if (collapsed[name] && !sec.querySelector('.nav-item.active')) {
+      sec.classList.add('is-collapsed');
+    }
+    if (btn) {
+      btn.setAttribute('aria-expanded', sec.classList.contains('is-collapsed') ? 'false' : 'true');
+      btn.addEventListener('click', function () {
+        var now = sec.classList.toggle('is-collapsed');
+        collapsed[name] = now;
+        btn.setAttribute('aria-expanded', now ? 'false' : 'true');
+        try { localStorage.setItem(KEY, JSON.stringify(collapsed)); } catch (e) {}
+      });
+    }
+  });
+
+  if (input) {
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      sections.forEach(function (sec) {
+        var groupName = (sec.getAttribute('data-nav-section') || '').toLowerCase();
+        var items = Array.prototype.slice.call(sec.querySelectorAll('.nav-item'));
+        var any = false;
+        items.forEach(function (item) {
+          var text = (item.textContent || '').toLowerCase();
+          var show = q === '' || text.indexOf(q) >= 0 || groupName.indexOf(q) >= 0;
+          item.style.display = show ? '' : 'none';
+          if (show) any = true;
+        });
+        sec.classList.toggle('is-hidden', !any);
+        if (q !== '') sec.classList.remove('is-collapsed');
+      });
+    });
+  }
+})();
+
 document.addEventListener('submit', function (e) {
   var f = e.target;
   if (f.dataset.confirm && !confirm(f.dataset.confirm)) { e.preventDefault(); }
 });
 
-// 后台所有 fetch 统一带上 AJAX 标记；会话过期时直接回登录页，避免把一行 JSON 显示在页面上。
+// 后台所有 fetch 统一带上 AJAX 标记与 CSRF Token；会话过期时直接回登录页，避免把一行 JSON 显示在页面上。
 (function () {
   var rawFetch = window.fetch;
   if (!rawFetch) return;
@@ -28,6 +93,9 @@ document.addEventListener('submit', function (e) {
     if (sameOrigin(url)) {
       var headers = new Headers(init.headers || (input && input.headers) || {});
       if (!headers.has('X-Requested-With')) headers.set('X-Requested-With', 'XMLHttpRequest');
+      if (window.__MODERA_CSRF__ && !headers.has('X-CSRF-Token')) {
+        headers.set('X-CSRF-Token', window.__MODERA_CSRF__);
+      }
       init.headers = headers;
     }
 

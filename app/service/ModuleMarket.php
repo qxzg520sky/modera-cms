@@ -22,11 +22,17 @@ class ModuleMarket
         return $dir;
     }
 
-    /** 内置模块（安装时自带的，不允许卸载） */
+    /** 内置模块（随主仓库发放，不允许卸载，避免误删导致后台或市场失效） */
     public static function core(): array
     {
-        return ['theme' => ['default'], 'plugin' => ['example']];
+        return [
+            'theme'  => ['default', 'shiqi', 'suye'],
+            'plugin' => ['example', 'market', 'seo'],
+        ];
     }
+
+    /** 主题包必须包含的基础页面与样式，防止残缺包导致前台裸 HTML */
+    private const REQUIRED_THEME_FILES = ['index.php', 'list.php', 'article.php', 'page.php', 'style.css'];
 
     /**
      * 扫描模块仓库里的 zip 包
@@ -184,6 +190,18 @@ class ModuleMarket
             self::removeDir($tmp);
             return [false, '模块包结构不正确'];
         }
+        if ($type === 'theme') {
+            $missing = [];
+            foreach (self::REQUIRED_THEME_FILES as $required) {
+                if (!is_file($src . DIRECTORY_SEPARATOR . $required)) {
+                    $missing[] = $required;
+                }
+            }
+            if ($missing) {
+                self::removeDir($tmp);
+                return [false, '主题包不完整，缺少必需文件：' . implode('、', $missing)];
+            }
+        }
 
         $parent = dirname($target);
         if (!is_dir($parent)) {
@@ -203,18 +221,26 @@ class ModuleMarket
         try {
             if ($type === 'theme') {
                 ThemeManager::scan();
-                if ($enable) {
-                    ThemeManager::enable($name);
+                if ($enable && !ThemeManager::enable($name)) {
+                    throw new \RuntimeException('主题启用失败');
                 }
             } else {
                 PluginManager::scan();
                 $logs = PluginManager::install($name);
-                if ($enable) {
-                    PluginManager::toggle($name, 1);
+                if ($enable && !PluginManager::toggle($name, 1)) {
+                    throw new \RuntimeException(PluginManager::$lastError ?: '插件启用失败');
                 }
             }
         } catch (\Throwable $e) {
-            return [false, '模块已解压，但注册时出错：' . $e->getMessage()];
+            // 注册失败必须回滚，否则留下「有目录、无数据库记录」的幽灵模块，
+            // 再安装会被 is_dir($target) 误判为「已经安装」。
+            self::removeDir($target);
+            if ($type === 'theme') {
+                Db::name('theme')->where('name', $name)->delete();
+            } else {
+                Db::name('plugin')->where('name', $name)->delete();
+            }
+            return [false, '模块注册失败，已清理残留文件：' . $e->getMessage()];
         }
 
         $msg = '模块「' . $meta['title'] . '」安装成功' . ($enable ? '并已启用' : '，请到' . ($type === 'theme' ? '模板主题' : '插件扩展') . '里启用');

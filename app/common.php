@@ -211,6 +211,10 @@ if (!function_exists('multilang_config')) {
 
                 $names = (array) ($c['names'] ?? []);
                 $rawLangs = trim((string) ($c['langs'] ?? ''));
+                // 插件启用但未配置语言时默认开放英文，避免 /en 路由生效却仍输出中文 lang
+                if ($rawLangs === '') {
+                    $rawLangs = 'en';
+                }
                 foreach (preg_split('/[,\s]+/', $rawLangs) as $code) {
                     $code = strtolower(trim($code));
                     if ($code === '' || $code === $cfg['default']) {
@@ -708,5 +712,37 @@ if (!function_exists('plugin_badge')) {
         } catch (\Throwable $e) {
         }
         return $n;
+    }
+}
+
+if (!function_exists('seo_page_title')) {
+    /**
+     * 生成不重复站点名的页面标题：
+     * 后台自定义 seo_title 可能已经带了站点名，直接再拼一次会出现「标题 - 站点名 - 站点名」。
+     */
+    function seo_page_title(string $title): string
+    {
+        $title = trim($title);
+        $site  = trim((string) setting('site_name', ''));
+        if ($title === '') {
+            return $site;
+        }
+        if ($site === '' || mb_strpos($title, $site) !== false) {
+            return $title;
+        }
+        return $title . ' - ' . $site;
+    }
+}
+
+if (!function_exists('csrf_token')) {
+    /** 后台表单 CSRF Token（与 \app\middleware\Csrf 共用同一会话值） */
+    function csrf_token(): string
+    {
+        $token = (string) session('csrf_token');
+        if ($token === '') {
+            $token = bin2hex(random_bytes(16));
+            session('csrf_token', $token);
+        }
+        return $token;
     }
 }

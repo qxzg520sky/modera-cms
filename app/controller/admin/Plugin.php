@@ -23,7 +23,8 @@ class Plugin extends Base
         $name    = trim((string) $this->request->post('name', ''));
         $enabled = (int) $this->request->post('enabled', 0);
         if ($name === '' || !PluginManager::toggle($name, $enabled)) {
-            return $this->back('/admin/plugin', '插件不存在');
+            $err = PluginManager::$lastError;
+            return $this->back('/admin/plugin', $err !== '' ? '启用失败：' . $err : '插件不存在');
         }
         return $this->back('/admin/plugin', $enabled ? '插件已启用' : '插件已停用');
     }

@@ -354,6 +354,24 @@ class Seo
         return self::base() . '/' . ltrim($path, '/');
     }
 
+    /**
+     * 结构化数据里的机构 logo：site_logo 未设置时回退 favicon，
+     * 绝不把首页 URL 当成图片地址（那是无效的 Organization.logo）。
+     */
+    private static function orgLogo(): string
+    {
+        $logo = trim((string) setting('site_logo', ''));
+        if ($logo !== '' && $logo !== '/') {
+            return self::absUrl($logo);
+        }
+        foreach (['favicon.svg', 'favicon.png', 'favicon.ico'] as $icon) {
+            if (is_file(root_path() . 'public/' . $icon)) {
+                return self::absUrl('/' . $icon);
+            }
+        }
+        return '';
+    }
+
     public static function lastmod($row): string
     {
         $t = (string) ($row['update_time'] ?? $row['create_time'] ?? '');
@@ -864,6 +882,15 @@ class Seo
 
         /* ---------- 标题 ---------- */
         $title = trim((string) ($data['seoTitle'] ?? ''));
+        // 后台自定义 seo_title 已含站点名时，去掉重复追加的后缀
+        $brandName = self::siteName();
+        if ($brandName !== '' && mb_substr_count($title, $brandName) > 1) {
+            $suffix = (string) ($cfg['title_sep'] ?? ' - ') . $brandName;
+            while (mb_substr_count($title, $brandName) > 1 && mb_strpos($title, $suffix) !== false) {
+                $pos = mb_strrpos($title, $suffix);
+                $title = trim(mb_substr($title, 0, $pos) . mb_substr($title, $pos + mb_strlen($suffix)));
+            }
+        }
         if ($title === '') {
             if ($tpl === 'article' && !empty($row['title'])) {
                 $title = $row['title'] . $cfg['title_sep'] . self::siteName();
@@ -1030,13 +1057,17 @@ class Seo
                 ],
             ];
             $brand = (string) setting('site_name', '');
-            $ld[] = [
+            $org = [
                 '@context' => 'https://schema.org',
                 '@type'    => 'Organization',
                 'name'     => $brand,
                 'url'      => self::base() . '/',
-                'logo'     => self::absUrl((string) setting('site_logo', '/')),
             ];
+            $orgLogo = self::orgLogo();
+            if ($orgLogo !== '') {
+                $org['logo'] = $orgLogo;
+            }
+            $ld[] = $org;
 
             if ($tpl === 'article' && $row) {
                 $ld[] = [
@@ -1048,7 +1079,9 @@ class Seo
                     'datePublished'    => !empty($row['create_time']) ? date('c', strtotime((string) $row['create_time'])) : '',
                     'dateModified'     => !empty($row['update_time']) ? date('c', strtotime((string) $row['update_time'])) : '',
                     'author'           => ['@type' => 'Person', 'name' => (string) ($row['author'] ?: self::siteName())],
-                    'publisher'        => ['@type' => 'Organization', 'name' => self::siteName(), 'logo' => ['@type' => 'ImageObject', 'url' => self::absUrl((string) setting('site_logo', '/'))]],
+                    'publisher'        => $orgLogo !== ''
+                        ? ['@type' => 'Organization', 'name' => self::siteName(), 'logo' => ['@type' => 'ImageObject', 'url' => $orgLogo]]
+                        : ['@type' => 'Organization', 'name' => self::siteName()],
                     'mainEntityOfPage' => ['@type' => 'WebPage', '@id' => $canonical],
                     'articleSection'   => (string) ($cat['name'] ?? ''),
                     'inLanguage'       => 'zh-CN',

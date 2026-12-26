@@ -11,7 +11,7 @@ use think\facade\Db;
  */
 class SchemaService
 {
-    public const VERSION = 7;
+    public const VERSION = 8;
 
     public static function ensure(): void
     {
@@ -25,6 +25,23 @@ class SchemaService
         try {
             $p = config('database.connections.mysql.prefix') ?: 'tp_';
             $p = (string) $p;
+
+            // 1.3.16：插件/主题描述放宽为 TEXT。
+            // 老库是 varchar(500)，单个长描述插件（如 personalize 929 字）会让
+            // PluginManager::scan() 抛 1406 并中断整个扫描循环，后续插件全部注册失败。
+            foreach (['plugin', 'theme'] as $moduleTable) {
+                try {
+                    $col = Db::query("SHOW COLUMNS FROM `{$p}{$moduleTable}` LIKE 'description'");
+                    if ($col) {
+                        $type = (string) ($col[0]['Type'] ?? $col[0]['type'] ?? '');
+                        if ($type !== '' && stripos($type, 'text') === false) {
+                            Db::execute("ALTER TABLE `{$p}{$moduleTable}` MODIFY `description` TEXT");
+                        }
+                    }
+                } catch (\Throwable $e) {
+                    // 表尚未建立时忽略，安装流程会按新结构建表
+                }
+            }
 
             Db::execute("CREATE TABLE IF NOT EXISTS `{$p}comment` (
               `id` int(10) unsigned NOT NULL AUTO_INCREMENT,

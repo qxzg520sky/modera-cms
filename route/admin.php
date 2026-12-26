@@ -41,6 +41,7 @@ Route::group('admin', function () {
 
     // 模板
     Route::get('theme', 'admin.Theme/index');
+    Route::get('theme/thumb', 'admin.Theme/thumb');
     Route::get('theme/settings', 'admin.Theme/settings');
     Route::post('theme/settings/save', 'admin.Theme/saveSettings');
     Route::get('theme/files', 'admin.Theme/files');

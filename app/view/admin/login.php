@@ -18,6 +18,7 @@
       <div class="alert alert-err"><?= e($error) ?></div>
     <?php endif; ?>
     <form method="post" action="/admin/login">
+      <input type="hidden" name="_csrf_token" value="<?= e(csrf_token()) ?>">
       <input type="hidden" name="redirect" value="<?= e($redirect ?? '') ?>">
       <div class="form-item">
         <label>管理员账号</label>

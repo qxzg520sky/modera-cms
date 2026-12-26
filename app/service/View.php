@@ -48,7 +48,13 @@ class View
 
         foreach ($files as $file) {
             if (is_file($file)) {
-                self::$context = ['tpl' => $tpl, 'data' => $data];
+                // 记录实际命中的模板所属主题：资源路由在回退模板时同步回退样式来源
+                $rel = str_replace('\\', '/', $file);
+                $usedTheme = $theme;
+                if (preg_match('#/themes/([A-Za-z0-9_\-]+)/#', $rel, $m)) {
+                    $usedTheme = $m[1];
+                }
+                self::$context = ['tpl' => $tpl, 'data' => $data, 'theme' => $usedTheme];
                 $html = self::fetch($file, $data);
                 // 首页 HTML 输出钩子：插件可在不修改主题模板的前提下增强首屏
                 if ($tpl === 'index' && function_exists('plugin_filter')) {
@@ -58,12 +64,37 @@ class View
                 if (function_exists('plugin_filter')) {
                     $html = plugin_filter('theme_output', $html);
                 }
+                // 多语言：统一 <html lang> 与 hreflang，让所有主题（含市场模板）一致
+                $html = self::normalizeLang($html);
                 // 全站 RSS：head 补发现链接；模板未写 helper 时兜底补页脚入口
                 $html = RssService::inject($html);
+                // 右下角悬浮挂件统一队列，避免多插件互相压盖
+                $html = FloatWidget::inject($html);
                 return $html;
             }
         }
         throw new \RuntimeException('模板文件不存在：' . $tpl);
+    }
+
+    /** 统一 html lang 与 hreflang 备选链接 */
+    private static function normalizeLang(string $html): string
+    {
+        $lang = str_replace('_', '-', current_lang());
+        $esc  = static fn (string $v): string => htmlspecialchars($v, ENT_QUOTES, 'UTF-8');
+        if (preg_match('#<html\b[^>]*\blang\s*=#i', $html)) {
+            $html = preg_replace('#(<html\b[^>]*\blang\s*=\s*)["\'][^"\']*["\']#i', '${1}"' . $esc($lang) . '"', $html, 1) ?? $html;
+        } elseif (stripos($html, '<html') !== false) {
+            $html = preg_replace('#<html\b#i', '<html lang="' . $esc($lang) . '"', $html, 1) ?? $html;
+        }
+        $cfg = multilang_config();
+        if ($cfg['enabled'] && $cfg['langs'] && stripos($html, 'hreflang=') === false) {
+            $links = '';
+            foreach (array_merge([$cfg['default']], $cfg['langs']) as $code) {
+                $links .= '<link rel="alternate" hreflang="' . $esc($code) . '" href="' . $esc(lang_url($code)) . '">' . "\n";
+            }
+            $html = preg_replace('#</head>#i', $links . '</head>', $html, 1) ?? $html;
+        }
+        return $html;
     }
 
     public static function fetch(string $file, array $data = []): string

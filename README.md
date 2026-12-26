@@ -6,7 +6,7 @@
 
 ## 模板市场
 
-40 套原创模板，覆盖企业官网、博客、电商、文旅、工业、教育等方向。每套都有独立的桌面端和手机端整页截图：<https://demo1.modera.webfixer.cn/>
+50 套原创模板与 16 个市场插件（以 `market` 分支 `catalog.json` 为准），覆盖企业官网、博客、电商、文旅、工业、教育等方向。每套都有独立的桌面端和手机端整页截图：<https://demo1.modera.webfixer.cn/>
 
 ### Pulse 浮光志 · SNS 图片动态博客
 
@@ -176,9 +176,9 @@ themes/classykiss/
 
 对应路由为 `route/app.php` 的 `theme/:file`，控制器 `app/controller/Index.php::asset()` 会取当前主题并拼出 `themes/{theme}/{file}`。因此必须遵守三条：
 
-1. `style.css` 放在主题根目录，文件名不能改；图片同样平铺在根目录。
+1. `style.css` 放在主题根目录，文件名不能改；应用市场安装主题时会校验 `index.php`、`list.php`、`article.php`、`page.php`、`style.css` 齐全，避免残缺包导致前台裸 HTML。
 2. 访问地址是 `/theme/style.css`，不是 `/themes/classykiss/style.css`，也不是 `/public/theme/style.css`。
-3. 资源路由只接受单段文件名（`[\w\.\-]+`），不支持 `assets/` 子目录。
+3. 资源路由支持子目录（如 `/theme/assets/css/base.css`，正则 `[\w\.\-\/]+`），禁止 `..` 穿越；当前主题缺失某个文件时会自动回退到 `themes/default/` 下的同名文件，保证回退模板仍有配套样式。
 
 `style.css` 404 的排查顺序：
 

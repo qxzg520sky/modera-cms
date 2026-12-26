@@ -11,8 +11,10 @@ class Theme extends Base
     public function index()
     {
         $list = ThemeManager::scan();
+        // 缩略图改为按需生成：列表首屏只输出地址，由浏览器 lazy 加载时逐个请求并缓存，
+        // 避免一次打开后台就要同步生成 50 张 WebP 导致首屏 4~5 秒。
         foreach ($list as &$item) {
-            $item['thumb'] = ThemeManager::thumbnail((string) $item['name']);
+            $item['thumb'] = '/admin/theme/thumb?name=' . rawurlencode((string) $item['name']);
         }
         unset($item);
         return $this->view('theme/index', [
@@ -20,6 +22,24 @@ class Theme extends Base
             'pageTitle' => '模板主题',
             'list'      => $list,
             'current'   => ThemeManager::current(),
+        ]);
+    }
+
+    /** 按需生成并输出单个主题的 WebP 缩略图 */
+    public function thumb()
+    {
+        $name = trim((string) $this->request->get('name', ''));
+        $url  = ThemeManager::thumbnail($name);
+        if ($url === '') {
+            return response('', 404);
+        }
+        $file = root_path() . 'public/uploads/theme-thumbs/' . basename($url);
+        if (!is_file($file)) {
+            return response('', 404);
+        }
+        return response((string) file_get_contents($file), 200, [
+            'Content-Type'  => 'image/webp',
+            'Cache-Control' => 'public, max-age=86400',
         ]);
     }
 

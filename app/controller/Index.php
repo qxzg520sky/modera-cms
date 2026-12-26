@@ -190,7 +190,7 @@ class Index extends BaseController
             'articles'    => $rows,
             'total'       => $total,
             'pager'       => pager_html($page, $total, $size, lang_path('/' . permalink_prefix('cat') . '/' . $slug)),
-            'seoTitle'    => ($cat['seo_title'] ?: $cat['name']) . ' - ' . setting('site_name', ''),
+            'seoTitle'    => seo_page_title(($cat['seo_title'] ?: $cat['name']) . ' - ' . setting('site_name', '')),
             'seoKeywords' => $cat['seo_keywords'],
             'seoDesc'     => $cat['seo_description'],
         ]);
@@ -201,20 +201,18 @@ class Index extends BaseController
         \app\service\SchemaService::ensure();
         $key = trim((string) $key);
 
-        // 新链接统一走数字 id；旧缓存里的 /a/{slug} 兼容并 301 到规范地址
+        // slug 与数字 id 都是规范地址：填了 slug 的文章直接渲染 /a/{slug}，
+        // 不再 301 退化成 /a/{id}，保留关键词与可读性；旧 /a/{id} 继续可用。
         if ($key !== '' && !ctype_digit($key)) {
-            $hit = Db::name('article')->where('slug', $key)->where('status', 1)->find();
-            if (!$hit) {
-                return redirect(lang_path('/'));
-            }
-            return redirect(lang_path('/' . permalink_prefix('post') . '/' . (int) $hit['id']), 301);
+            $row = Db::name('article')->where('slug', $key)->where('status', 1)->find();
+        } else {
+            $id  = (int) $key;
+            $row = Db::name('article')->where('id', $id)->where('status', 1)->find();
         }
-
-        $id  = (int) $key;
-        $row = Db::name('article')->where('id', $id)->where('status', 1)->find();
         if (!$row) {
             return redirect(lang_path('/'));
         }
+        $id = (int) $row['id'];
         Db::name('article')->where('id', $id)->inc('views')->update();
         $row = $this->langify([$row], ['title', 'summary', 'content', 'seo_title', 'seo_keywords', 'seo_description'])[0];
 
@@ -267,7 +265,7 @@ class Index extends BaseController
             'next'        => $next,
             'relRows'     => $relRows,
             'comments'    => $comments,
-            'seoTitle'    => ($row['seo_title'] ?: $row['title']) . ' - ' . setting('site_name', ''),
+            'seoTitle'    => seo_page_title(($row['seo_title'] ?: $row['title']) . ' - ' . setting('site_name', '')),
             'seoKeywords' => $row['seo_keywords'],
             'seoDesc'     => $row['seo_description'] ?: $row['summary'],
         ]);
@@ -297,12 +295,14 @@ class Index extends BaseController
 
         if ($id === 0 && $key !== '') {
             $row = Db::name('article')->where('slug', $key)->where('status', 1)->find();
-            $id  = $row ? (int) $row['id'] : 0;
+            if ($row) {
+                return redirect(lang_path('/' . permalink_prefix('post') . '/' . rawurlencode((string) $row['slug'])) . $this->legacyQuery(), 301);
+            }
         }
         if ($id === 0) {
             return redirect(lang_path('/'));
         }
-        return redirect(lang_path('/' . permalink_prefix('post') . '/' . $id), 301);
+        return redirect(lang_path('/' . permalink_prefix('post') . '/' . $id) . $this->legacyQuery(), 301);
     }
 
     /** 老栏目前缀（默认 /c/）301 到当前前缀 */
@@ -370,7 +370,7 @@ class Index extends BaseController
         return View::theme($this->pageTemplate((string) ($row['template'] ?? '')), [
             'nav'         => $this->nav(),
             'row'         => $row,
-            'seoTitle'    => ($row['seo_title'] ?: $row['title']) . ' - ' . setting('site_name', ''),
+            'seoTitle'    => seo_page_title(($row['seo_title'] ?: $row['title']) . ' - ' . setting('site_name', '')),
             'seoKeywords' => $row['seo_keywords'],
             'seoDesc'     => $row['seo_description'],
         ]);
@@ -496,7 +496,7 @@ class Index extends BaseController
             'articles'    => $rows,
             'total'       => $total,
             'pager'       => $kw === '' ? '' : pager_html($page, $total, $size, lang_path('/search?kw=' . urlencode($kw))),
-            'seoTitle'    => lang('搜索') . ' - ' . setting('site_name', ''),
+            'seoTitle'    => seo_page_title(lang('搜索') . ' - ' . setting('site_name', '')),
             'seoKeywords' => $kw,
             'seoDesc'     => '',
         ]);
@@ -515,21 +515,38 @@ class Index extends BaseController
             return response('', 404);
         }
         $theme = \app\service\ThemeManager::current();
-        $base  = realpath(root_path() . 'themes/' . $theme);
-        if ($base === false) {
-            return response('', 404);
+        // 模板文件回退到 default 时，/theme/style.css 等资源也要从 default 取，
+        // 否则会出现「默认模板的 HTML + 当前主题缺失的 CSS」导致整页裸 HTML。
+        $candidates = [$theme];
+        $renderTheme = (string) (\app\service\View::$context['theme'] ?? '');
+        if ($renderTheme !== '' && !in_array($renderTheme, $candidates, true)) {
+            $candidates[] = $renderTheme;
         }
-        $path = realpath($base . '/' . $file);
-        if ($path === false || strpos($path, $base . DIRECTORY_SEPARATOR) !== 0) {
-            return response('', 404);
+        if (!in_array('default', $candidates, true)) {
+            $candidates[] = 'default';
         }
-        if ($this->request->get('m')) {
-            $mPath = realpath($base . '/mobile/' . $file);
-            if ($mPath !== false && strpos($mPath, $base . DIRECTORY_SEPARATOR) === 0 && is_file($mPath)) {
-                $path = $mPath;
+
+        $path = '';
+        $usedTheme = $theme;
+        foreach ($candidates as $candidate) {
+            $base = realpath(root_path() . 'themes/' . $candidate);
+            if ($base === false) {
+                continue;
+            }
+            $hit = realpath($base . '/' . $file);
+            if ($this->request->get('m')) {
+                $mPath = realpath($base . '/mobile/' . $file);
+                if ($mPath !== false && strpos($mPath, $base . DIRECTORY_SEPARATOR) === 0 && is_file($mPath)) {
+                    $hit = $mPath;
+                }
+            }
+            if ($hit !== false && strpos($hit, $base . DIRECTORY_SEPARATOR) === 0 && is_file($hit)) {
+                $path = $hit;
+                $usedTheme = $candidate;
+                break;
             }
         }
-        if (!is_file($path)) {
+        if ($path === '') {
             return response('', 404);
         }
         $ext  = strtolower(pathinfo($file, PATHINFO_EXTENSION));
@@ -543,7 +560,7 @@ class Index extends BaseController
         // 若按普通静态资源缓存，切换主题后浏览器会继续用上一套 CSS，页面直接错版。
         $mtime = (int) filemtime($path);
         $size  = (int) filesize($path);
-        $etag  = '"' . md5($theme . '|' . $file . '|' . $mtime . '|' . $size) . '"';
+        $etag  = '"' . md5($usedTheme . '|' . $file . '|' . $mtime . '|' . $size) . '"';
         $headers = [
             'Content-Type'  => $mime,
             'Cache-Control' => 'no-cache, must-revalidate',

@@ -25,7 +25,7 @@ class ThemeManager
         return $theme;
     }
 
-    /** 扫描 themes 目录并同步到数据库 */
+    /** 扫描 themes 目录并同步到数据库（单个主题异常不影响其他主题） */
     public static function scan(): array
     {
         $dir  = root_path() . 'themes';
@@ -33,23 +33,48 @@ class ThemeManager
         foreach (glob($dir . '/*', GLOB_ONLYDIR) as $path) {
             $name = basename($path);
             $json = $path . '/theme.json';
-            $meta = is_file($json) ? (json_decode((string) file_get_contents($json), true) ?: []) : [];
-            $row  = [
-                'name'        => $name,
-                'title'       => $meta['title'] ?? $name,
-                'version'     => $meta['version'] ?? '1.0',
-                'author'      => $meta['author'] ?? '',
-                'description' => $meta['description'] ?? '',
-                'screenshot'  => is_file($path . '/screenshot.png') ? 'themes/' . $name . '/screenshot.png' : '',
-            ];
-            $exists = Db::name('theme')->where('name', $name)->find();
-            if ($exists) {
-                Db::name('theme')->where('name', $name)->update($row);
-            } else {
-                Db::name('theme')->insert($row);
+            try {
+                $meta = is_file($json) ? (json_decode((string) file_get_contents($json), true) ?: []) : [];
+                $shot = '';
+                if (is_file($path . '/screenshot.png')) {
+                    $shot = 'themes/' . $name . '/screenshot.png';
+                } elseif (!empty($meta['screenshot']) && is_file($path . '/' . $meta['screenshot'])) {
+                    $shot = 'themes/' . $name . '/' . ltrim((string) $meta['screenshot'], '/');
+                }
+                $row  = [
+                    'name'        => $name,
+                    'title'       => (string) ($meta['title'] ?? $name),
+                    'version'     => (string) ($meta['version'] ?? '1.0'),
+                    'author'      => (string) ($meta['author'] ?? ''),
+                    'description' => (string) ($meta['description'] ?? ''),
+                    'screenshot'  => $shot,
+                ];
+                $exists = Db::name('theme')->where('name', $name)->find();
+                try {
+                    if ($exists) {
+                        Db::name('theme')->where('name', $name)->update($row);
+                    } else {
+                        Db::name('theme')->insert($row);
+                    }
+                } catch (\Throwable $e) {
+                    $msg = $e->getMessage();
+                    if (stripos($msg, '1406') === false && stripos($msg, 'too long') === false) {
+                        throw $e;
+                    }
+                    $row['description'] = function_exists('mb_substr')
+                        ? mb_substr($row['description'], 0, 480)
+                        : substr($row['description'], 0, 1920);
+                    if ($exists) {
+                        Db::name('theme')->where('name', $name)->update($row);
+                    } else {
+                        Db::name('theme')->insert($row);
+                    }
+                }
+                $row['enabled'] = ((string) \app\model\Setting::getValue('theme', 'default') === $name) ? 1 : 0;
+                $list[] = $row;
+            } catch (\Throwable $e) {
+                continue;
             }
-            $row['enabled'] = ((string) \app\model\Setting::getValue('theme', 'default') === $name) ? 1 : 0;
-            $list[] = $row;
         }
         return $list;
     }
@@ -214,8 +239,8 @@ class ThemeManager
         if (!preg_match('/^[A-Za-z0-9_\-]{2,40}$/', $name)) {
             return [false, '主题名不合法'];
         }
-        if (in_array($name, ['default'], true)) {
-            return [false, '默认模板为内置主题，不能卸载'];
+        if (in_array($name, ModuleMarket::core()['theme'], true)) {
+            return [false, '内置主题「' . $name . '」不能卸载'];
         }
         if (self::current() === $name) {
             return [false, '当前正在使用的模板不能卸载，请先切换到其他模板'];

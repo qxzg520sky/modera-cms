@@ -153,6 +153,7 @@ if ($bestKey !== '') {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf-token" content="<?= e(csrf_token()) ?>">
 <title><?= e($pageTitle ?? '后台') ?> - <?= e($siteName) ?></title>
 <link rel="icon" type="image/svg+xml" href="<?= e(function_exists('asset_public_url') ? asset_public_url('favicon.svg') : '/favicon.svg') ?>?v=20261130">
 <link rel="alternate icon" href="<?= e(function_exists('asset_public_url') ? asset_public_url('favicon.ico') : '/favicon.ico') ?>?v=20261130">
@@ -165,18 +166,26 @@ if ($bestKey !== '') {
     <span>企业管理系统 · 后台</span>
   </div>
   <nav class="nav">
+    <div class="nav-search-box">
+      <input type="search" id="navSearch" class="nav-search" placeholder="搜索后台菜单…" autocomplete="off">
+    </div>
     <?php foreach ($navGroups as $navGroupName => $navMenuItems): ?>
-      <div class="nav-group<?= isset($navPluginGroupNames[$navGroupName]) ? ' nav-group-plugin' : '' ?>">
-        <span><?= e($navGroupName) ?></span>
-        <?php if (isset($navPluginGroupNames[$navGroupName])): ?><i class="nav-group-tag">插件</i><?php endif; ?>
+      <div class="nav-section" data-nav-section="<?= e($navGroupName) ?>">
+        <button type="button" class="nav-group<?= isset($navPluginGroupNames[$navGroupName]) ? ' nav-group-plugin' : '' ?>" data-nav-toggle aria-expanded="true">
+          <span><?= e($navGroupName) ?></span>
+          <?php if (isset($navPluginGroupNames[$navGroupName])): ?><i class="nav-group-tag">插件</i><?php endif; ?>
+          <i class="nav-caret" aria-hidden="true">▾</i>
+        </button>
+        <div class="nav-group-items">
+          <?php foreach ($navMenuItems as $navMenuItem): ?>
+            <a class="nav-item <?= $active === $navMenuItem['key'] ? 'active' : '' ?>" href="<?= e($navMenuItem['url']) ?>">
+              <span class="ico"><?= $navMenuItem['ico'] ?></span><?= e($navMenuItem['title']) ?>
+              <?php $navBadgeCount = (int) ($navMenuItem['badge'] ?? 0); ?>
+              <span class="nav-badge" data-badge="<?= e($navMenuItem['url']) ?>" style="margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:600<?= $navBadgeCount > 0 ? '' : ';display:none' ?>"><?= $navBadgeCount > 99 ? '99+' : $navBadgeCount ?></span>
+            </a>
+          <?php endforeach; ?>
+        </div>
       </div>
-      <?php foreach ($navMenuItems as $navMenuItem): ?>
-        <a class="nav-item <?= $active === $navMenuItem['key'] ? 'active' : '' ?>" href="<?= e($navMenuItem['url']) ?>">
-          <span class="ico"><?= $navMenuItem['ico'] ?></span><?= e($navMenuItem['title']) ?>
-          <?php $navBadgeCount = (int) ($navMenuItem['badge'] ?? 0); ?>
-          <span class="nav-badge" data-badge="<?= e($navMenuItem['url']) ?>" style="margin-left:auto;min-width:18px;height:18px;padding:0 5px;border-radius:99px;background:#ef4444;color:#fff;font-size:11px;line-height:18px;text-align:center;font-weight:600<?= $navBadgeCount > 0 ? '' : ';display:none' ?>"><?= $navBadgeCount > 99 ? '99+' : $navBadgeCount ?></span>
-        </a>
-      <?php endforeach; ?>
     <?php endforeach; ?>
   </nav>
   <div class="sidebar-foot"><a href="https://modera.webfixer.cn/" target="_blank" rel="noopener">modera-cms</a></div>

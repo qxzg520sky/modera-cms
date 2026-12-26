@@ -34,6 +34,18 @@ class Market
             $urls[] = self::DEFAULT_CATALOG;
         }
 
+        // 目录本地缓存：避免每次打开应用市场都请求远程 catalog.json（约 2~3 秒）
+        $cacheDir  = root_path() . 'runtime' . DIRECTORY_SEPARATOR . 'market';
+        $cacheFile = $cacheDir . DIRECTORY_SEPARATOR . 'catalog-cache.json';
+        $refresh   = !empty($config['refresh']) || (string) ($_GET['refresh'] ?? '') === '1';
+        if (!$refresh && is_file($cacheFile) && time() - (int) filemtime($cacheFile) < 1800) {
+            $cached = json_decode((string) @file_get_contents($cacheFile), true);
+            if (is_array($cached) && !empty($cached['items'])) {
+                $cached['error'] = '';
+                return $cached;
+            }
+        }
+
         $lastError = '';
         foreach ($urls as $url) {
             [$ok, $body] = self::httpGet($url);
@@ -64,12 +76,17 @@ class Market
                 continue;
             }
 
-            return [
+            $result = [
                 'items'      => $items,
                 'error'      => '',
                 'source'     => $url,
                 'updated_at' => (string) ($data['updated_at'] ?? ''),
             ];
+            if (is_dir($cacheDir) || @mkdir($cacheDir, 0755, true)) {
+                @file_put_contents($cacheFile . '.tmp', json_encode($result, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES));
+                @rename($cacheFile . '.tmp', $cacheFile);
+            }
+            return $result;
         }
 
         return ['items' => [], 'error' => $lastError ?: '应用市场暂时不可用', 'source' => $urls[0], 'updated_at' => ''];

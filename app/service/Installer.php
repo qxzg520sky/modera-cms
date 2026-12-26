@@ -75,8 +75,8 @@ class Installer
         $root = root_path();
         $items = [];
         $items[] = [
-            'label' => 'PHP 版本 ≥ 8.0',
-            'ok'    => version_compare(PHP_VERSION, '8.0.0', '>='),
+            'label' => 'PHP 版本 ≥ 8.1',
+            'ok'    => version_compare(PHP_VERSION, '8.1.0', '>='),
             'need'  => true,
             'value' => PHP_VERSION,
         ];
@@ -363,7 +363,7 @@ class Installer
   `title` varchar(100) NOT NULL DEFAULT '',
   `version` varchar(30) NOT NULL DEFAULT '',
   `author` varchar(50) NOT NULL DEFAULT '',
-  `description` varchar(500) NOT NULL DEFAULT '',
+  `description` text,
   `enabled` tinyint(3) NOT NULL DEFAULT '0',
   `config` text,
   `sort` int(10) NOT NULL DEFAULT '0',
@@ -377,7 +377,7 @@ class Installer
   `title` varchar(100) NOT NULL DEFAULT '',
   `version` varchar(30) NOT NULL DEFAULT '',
   `author` varchar(50) NOT NULL DEFAULT '',
-  `description` varchar(500) NOT NULL DEFAULT '',
+  `description` text,
   `screenshot` varchar(255) NOT NULL DEFAULT '',
   `enabled` tinyint(3) NOT NULL DEFAULT '0',
   PRIMARY KEY (`id`),
