@@ -26,7 +26,6 @@ class ArticleService
      */
     public static function save(array $data, array $options = []): array
     {
-        SchemaService::ensure();
         $id      = (int) ($data['id'] ?? 0);
         $now     = date('Y-m-d H:i:s');
         $existing = [];
@@ -37,30 +36,9 @@ class ArticleService
             }
         }
 
-        // 栏目支持多选：category_ids 按提交顺序排列，第一个作为主栏目（兼容旧模板/旧链接）。
-        $catsGiven    = array_key_exists('category_ids', $data);
-        $primaryGiven = array_key_exists('category_id', $data);
-        $categoryIds  = $catsGiven ? self::normalizeCategoryIds((array) $data['category_ids']) : [];
-        if ($id > 0 && !$catsGiven) {
-            // 只传 category_id 的旧调用（如 AI 插件）保留文章已有的全部栏目。
-            $categoryIds = self::categoriesOf($id);
-        }
         $categoryId = (int) ($data['category_id'] ?? ($existing['category_id'] ?? 0));
-        if ($categoryIds) {
-            $categoryId = (int) $categoryIds[0];
-        } elseif ($primaryGiven && $categoryId > 0) {
-            $categoryIds = [$categoryId];
-        }
-
-        if ($categoryIds) {
-            $validIds = Db::name('category')->whereIn('id', $categoryIds)->column('id');
-            $validMap = array_fill_keys(array_map('intval', $validIds), true);
-            foreach ($categoryIds as $cid) {
-                if (!isset($validMap[(int) $cid])) {
-                    throw new \RuntimeException('请选择有效的文章栏目');
-                }
-            }
-        } elseif ($categoryId > 0 && !Db::name('category')->where('id', $categoryId)->find()) {
+        $category   = $categoryId > 0 ? Db::name('category')->where('id', $categoryId)->find() : null;
+        if ($categoryId > 0 && !$category) {
             throw new \RuntimeException('请选择有效的文章栏目');
         }
 
@@ -140,147 +118,21 @@ class ArticleService
             }
         }
 
-        Db::startTrans();
-        try {
-            if ($id > 0) {
-                Db::name('article')->where('id', $id)->update($row);
-                $savedId = $id;
-                $created = false;
-            } else {
-                if (empty($row['create_time'])) {
-                    $row['create_time'] = $now;
-                }
-                $savedId = (int) Db::name('article')->insertGetId($row);
-                $created = true;
+        if ($id > 0) {
+            Db::name('article')->where('id', $id)->update($row);
+            $savedId = $id;
+            $created = false;
+        } else {
+            if (empty($row['create_time'])) {
+                $row['create_time'] = $now;
             }
-            self::syncCategories($savedId, $categoryIds, $categoryId);
-            Db::commit();
-        } catch (\Throwable $e) {
-            Db::rollback();
-            throw $e;
+            $savedId = (int) Db::name('article')->insertGetId($row);
+            $created = true;
         }
 
         self::clearCaches();
 
         return ['id' => $savedId, 'created' => $created, 'slug' => $row['slug']];
-    }
-
-    /**
-     * 扫描正文里的图片、音视频和文件链接，供后台编辑页「正文媒体」展示。
-     * 只做展示，不改正文；同一地址只保留一次。
-     */
-    public static function mediaFromContent(string $html): array
-    {
-        $items = [];
-        $seen  = [];
-        $fileExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar', '7z', 'txt', 'csv', 'mp3', 'wav', 'm4a', 'mp4', 'mov', 'webm', 'avi', 'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'];
-
-        $push = function (string $url, string $name, string $type) use (&$items, &$seen, $fileExts): void {
-            $url = trim(html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-            if ($url === '' || str_starts_with($url, 'data:') || str_starts_with($url, 'javascript:')) {
-                return;
-            }
-            if (isset($seen[$url])) {
-                return;
-            }
-            $seen[$url] = true;
-            $path = (string) parse_url($url, PHP_URL_PATH);
-            $base = urldecode(basename($path));
-            $ext  = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-            $name = trim(preg_replace('/^\[附件\]\s*/u', '', strip_tags($name)) ?? $name);
-            $name = mb_substr($name !== '' ? $name : ($base !== '' ? $base : '媒体文件'), 0, 80);
-            if ($type === '') {
-                if (in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp'], true)) {
-                    $type = 'image';
-                } elseif (in_array($ext, ['mp4', 'mov', 'webm', 'avi'], true)) {
-                    $type = 'video';
-                } elseif (in_array($ext, ['mp3', 'wav', 'm4a'], true)) {
-                    $type = 'audio';
-                } elseif (in_array($ext, $fileExts, true)) {
-                    $type = 'file';
-                } else {
-                    $type = 'link';
-                }
-            }
-            $items[] = ['url' => $url, 'name' => $name, 'ext' => $ext, 'type' => $type];
-        };
-
-        if (preg_match_all('/<img\b[^>]*>/i', $html, $matches)) {
-            foreach ($matches[0] as $tag) {
-                if (!preg_match('/\bsrc\s*=\s*(["\'])(.*?)\1/is', $tag, $src)) {
-                    continue;
-                }
-                $alt = '';
-                if (preg_match('/\balt\s*=\s*(["\'])(.*?)\1/is', $tag, $altMatch)) {
-                    $alt = $altMatch[2];
-                }
-                $push($src[2], $alt, 'image');
-            }
-        }
-
-        if (preg_match_all('/<a\b[^>]*href\s*=\s*(["\'])(.*?)\1[^>]*>(.*?)<\/a>/is', $html, $matches, PREG_SET_ORDER)) {
-            foreach ($matches as $m) {
-                $path = (string) parse_url($m[2], PHP_URL_PATH);
-                $ext  = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-                if (!in_array($ext, $fileExts, true)) {
-                    continue;
-                }
-                $push($m[2], $m[3], '');
-            }
-        }
-
-        if (preg_match_all('/<(video|audio)\b[^>]*src\s*=\s*(["\'])(.*?)\2[^>]*>/is', $html, $matches, PREG_SET_ORDER)) {
-            foreach ($matches as $m) {
-                $push($m[3], '', $m[1] === 'video' ? 'video' : 'audio');
-            }
-        }
-
-        return array_slice($items, 0, 80);
-    }
-
-    /** 把任意输入整理成去重、去 0 的栏目 ID 列表 */
-    public static function normalizeCategoryIds(array $ids): array
-    {
-        $out = [];
-        foreach ($ids as $id) {
-            $id = (int) $id;
-            if ($id > 0 && !in_array($id, $out, true)) {
-                $out[] = $id;
-            }
-        }
-        return $out;
-    }
-
-    /** 读取文章的全部栏目（按 sort_no 排序） */
-    public static function categoriesOf(int $articleId): array
-    {
-        if ($articleId <= 0) {
-            return [];
-        }
-        return self::normalizeCategoryIds(
-            Db::name('article_category')->where('article_id', $articleId)->order('sort_no asc, category_id asc')->column('category_id')
-        );
-    }
-
-    /**
-     * 同步文章-栏目透视表。
-     * category_id 字段保留主栏目，透视表存全部栏目，供前台列表、侧栏计数和后台筛选使用。
-     */
-    public static function syncCategories(int $articleId, array $categoryIds, int $primaryId = 0): void
-    {
-        Db::name('article_category')->where('article_id', $articleId)->delete();
-        $ids = self::normalizeCategoryIds($categoryIds);
-        if ($primaryId > 0 && !in_array($primaryId, $ids, true)) {
-            array_unshift($ids, $primaryId);
-        }
-        if (!$ids) {
-            return;
-        }
-        $rows = [];
-        foreach ($ids as $i => $cid) {
-            $rows[] = ['article_id' => $articleId, 'category_id' => $cid, 'sort_no' => $i];
-        }
-        Db::name('article_category')->insertAll($rows);
     }
 
     /** 生成唯一 slug */

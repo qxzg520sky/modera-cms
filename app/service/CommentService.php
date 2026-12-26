@@ -16,8 +16,11 @@ class CommentService
         return (string) setting('comment_enable', '1') === '1';
     }
 
-    /** 前台评论区 HTML；模板通过 article_comments($row) 调用，第三方主题没钩子时由 Index 兜底注入 */
-    public static function section(int $articleId, int $allow = 1): string
+    /**
+     * 前台评论区 HTML；模板通过 article_comments($row) 调用，第三方主题没钩子时由 Index 兜底注入。
+     * $articleRow 已由文章页查出时直接传入，避免评论区再查一次文章表。
+     */
+    public static function section(int $articleId, int $allow = 1, array $articleRow = []): string
     {
         if (!self::enabled() || $allow !== 1 || $articleId <= 0) {
             return '';
@@ -44,7 +47,7 @@ class CommentService
         }
 
         $depthMax = max(1, (int) setting('comment_reply_depth', '5'));
-        $article  = Db::name('article')->where('id', $articleId)->find() ?: [];
+        $article  = $articleRow ?: (Db::name('article')->where('id', $articleId)->find() ?: []);
         $closed   = false;
         $closeDays = (int) setting('comment_close_days', '0');
         if ($closeDays > 0 && !empty($article['create_time'])) {
@@ -58,6 +61,37 @@ class CommentService
         $gravatar  = (string) setting('comment_gravatar', '1') === '1';
         $pageUrl   = (string) request()->url(true);
         $listUrl   = (string) request()->baseUrl();
+
+        // 会员登录后评论自动带身份，不用再填昵称邮箱
+        $member = [];
+        $memberMap = [];
+        if (class_exists('\plugins\member\service\Member')) {
+            $cfg = \plugins\member\service\Member::cfg();
+            if ((string) ($cfg['comment_bind'] ?? '1') === '1') {
+                $member = \plugins\member\service\Member::currentMember();
+            }
+            $memberIds = [];
+            foreach ($roots as $r) {
+                if ((int) ($r['member_id'] ?? 0) > 0) {
+                    $memberIds[] = (int) $r['member_id'];
+                }
+            }
+            foreach ($replies as $items) {
+                foreach ($items as $r) {
+                    if ((int) ($r['member_id'] ?? 0) > 0) {
+                        $memberIds[] = (int) $r['member_id'];
+                    }
+                }
+            }
+            if ($memberIds) {
+                try {
+                    $memberMap = Db::name('member')->whereIn('id', array_values(array_unique($memberIds)))
+                        ->column('real_name,username,mobile,level_id', 'id');
+                } catch (\Throwable $e) {
+                    $memberMap = [];
+                }
+            }
+        }
 
         ob_start();
         include root_path() . 'app/view/front/comment.php';
@@ -99,6 +133,27 @@ class CommentService
         $url     = trim((string) ($in['url'] ?? ''));
         $content = trim((string) ($in['content'] ?? ''));
         $parent  = (int) ($in['parent_id'] ?? 0);
+        $memberId = 0;
+
+        // 登录会员优先：昵称、邮箱直接取会员资料，不让表单伪造身份
+        if (class_exists('\plugins\member\service\Member')) {
+            $cfg = \plugins\member\service\Member::cfg();
+            if ((string) ($cfg['comment_bind'] ?? '1') === '1') {
+                $member = \plugins\member\service\Member::currentMember();
+                if ($member) {
+                    $memberId = (int) $member['id'];
+                    $author = trim((string) ($member['real_name'] ?? ''));
+                    if ($author === '') {
+                        $author = trim((string) ($member['username'] ?? ''));
+                    }
+                    if ($author === '') {
+                        $author = '会员' . $memberId;
+                    }
+                    $email = trim((string) ($member['email'] ?? ''));
+                    $url   = '';
+                }
+            }
+        }
 
         if ($author === '') {
             $author = '匿名网友';
@@ -110,13 +165,13 @@ class CommentService
         if (mb_strlen($content) > 2000) {
             return ['ok' => false, 'msg' => '评论太长了，最多 2000 字', 'status' => 0];
         }
-        if ((string) setting('comment_require_email', '1') === '1' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if ($memberId === 0 && (string) setting('comment_require_email', '1') === '1' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return ['ok' => false, 'msg' => '请填写有效邮箱', 'status' => 0];
         }
-        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+        if ($memberId === 0 && $email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return ['ok' => false, 'msg' => '邮箱格式不正确', 'status' => 0];
         }
-        if ((string) setting('comment_require_url', '0') === '1' && $url === '') {
+        if ($memberId === 0 && (string) setting('comment_require_url', '0') === '1' && $url === '') {
             return ['ok' => false, 'msg' => '请填写你的网站地址', 'status' => 0];
         }
         if ($url !== '' && !preg_match('#^https?://#i', $url)) {
@@ -174,6 +229,7 @@ class CommentService
         $row = [
             'article_id'  => $articleId,
             'parent_id'   => $parent,
+            'member_id'   => $memberId,
             'author'      => $author,
             'email'       => $email,
             'url'         => mb_substr($url, 0, 200),

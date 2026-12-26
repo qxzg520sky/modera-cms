@@ -49,7 +49,7 @@
       <?php foreach ($rows as $c): ?>
         <div class="cm-row">
           <div class="cm-who">
-            <b><?= e((string) $c['author']) ?></b>
+            <b><?= e((string) $c['author']) ?></b><?php if (!empty($c['member_id'])): ?><span style="display:inline-flex;align-items:center;height:19px;padding:0 7px;margin-left:6px;border-radius:5px;background:#e8f1ff;color:#1558b0;font-size:10.5px;font-weight:800">会员</span><?php endif; ?>
             <small><?= e((string) ($c['email'] ?: '未填邮箱')) ?></small>
             <?php if (!empty($c['url'])): ?><small><a href="<?= e((string) $c['url']) ?>" target="_blank" rel="noopener nofollow"><?= e((string) $c['url']) ?></a></small><?php endif; ?>
             <small>IP <?= e((string) $c['ip']) ?></small>
