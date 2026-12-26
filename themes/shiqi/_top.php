@@ -2,8 +2,8 @@
 $sqLang = function_exists('current_lang') && current_lang() === 'en';
 $siteName = $sqLang ? 'SHIQI DESIGN' : '十七设计';
 $sqPhone = '176-2447-4020';
-$sqTel = '17624474020';
-$sqEmail = 'hello@shiqi-design.cn';
+$sqTel = (string) theme_setting('phone', '17624474020');
+$sqEmail = (string) theme_setting('email', 'hello@shiqi-design.cn');
 $sqAddress = $sqLang ? '8F, Huakai Building, Shenghe Road, Haizhu District, Guangzhou' : '广州市海珠区胜和路华凯大厦 8 楼';
 $sqHours = $sqLang ? 'Mon – Sat / 09:30 – 18:30' : '周一至周六 / 09:30 — 18:30';
 $sqSince = '2013';

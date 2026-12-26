@@ -51,7 +51,12 @@ if (!function_exists('theme_setting')) {
             }
             $cache[$theme] = $vals;
         }
-        return array_key_exists($key, $cache[$theme]) ? $cache[$theme][$key] : $default;
+        $val = $cache[$theme][$key] ?? null;
+        // 后台没有填（或清空）时回退到模板自带的默认值，避免模板写死内容被空串吞掉
+        if ($val === null || $val === '') {
+            return $default;
+        }
+        return $val;
     }
 }
 
