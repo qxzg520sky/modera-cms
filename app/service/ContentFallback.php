@@ -56,8 +56,8 @@ class ContentFallback
                 }
             }
             if ($links) {
-                $parts[] = '<div class="modera-fallback-nav" style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:14px 20px;background:#f8fafc;border-top:1px solid #e5e7eb;font-size:13px">'
-                    . '<strong style="font-weight:600;color:#0f172a">' . $esc(lang('栏目导航')) . '：</strong>'
+                $parts[] = '<div class="modera-fallback-nav" style="display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding:12px 0 0;font-size:13px">'
+                    . '<strong style="font-weight:600;opacity:.55">' . $esc(lang('栏目导航')) . '：</strong>'
                     . implode('', $links) . '</div>';
             }
         }
@@ -75,18 +75,17 @@ class ContentFallback
                 $href = lang_path('/' . permalink_prefix('post') . '/' . rawurlencode($key));
                 $summary = trim((string) ($row['summary'] ?? ''));
                 $summary = $summary !== '' ? mb_substr(strip_tags($summary), 0, 90) : '';
-                $items[] = '<li style="padding:12px 0;border-bottom:1px solid #eef2f7;list-style:none">'
-                    . '<a href="' . $esc($href) . '" style="color:#0f172a;font-weight:600;text-decoration:none;font-size:15px">' . $esc($row['title'] ?? '') . '</a>'
-                    . ($summary !== '' ? '<p style="margin:6px 0 0;color:#64748b;font-size:12.5px;line-height:1.6">' . $esc($summary) . '</p>' : '')
+                $items[] = '<li style="padding:13px 0;border-bottom:1px solid rgba(125,125,125,.2);list-style:none">'
+                    . '<a href="' . $esc($href) . '" style="color:inherit;font-weight:600;text-decoration:none;font-size:15px">' . $esc($row['title'] ?? '') . '</a>'
+                    . ($summary !== '' ? '<p style="margin:6px 0 0;opacity:.7;font-size:12.5px;line-height:1.6">' . $esc($summary) . '</p>' : '')
                     . '</li>';
                 if (count($items) >= 6) {
                     break;
                 }
             }
             if ($items) {
-                $parts[] = '<div class="modera-fallback-news" style="max-width:1120px;margin:0 auto;padding:28px 20px;color:#0f172a">'
-                    . '<h2 style="margin:0 0 8px;font-size:20px;font-weight:700">' . $esc(lang('最新文章')) . '</h2>'
-                    . '<p style="margin:0 0 12px;color:#64748b;font-size:12px">来自后台内容 · 换模板不换数据</p>'
+                $parts[] = '<div class="modera-fallback-news" style="max-width:1120px;margin:0 auto;padding:30px 20px 8px">'
+                    . '<h2 style="margin:0 0 14px;font-size:18px;font-weight:700;letter-spacing:.02em">' . $esc(lang('最新文章')) . '</h2>'
                     . '<ul style="margin:0;padding:0">' . implode('', $items) . '</ul></div>';
             }
         }
@@ -94,7 +93,7 @@ class ContentFallback
             return $html;
         }
 
-        $block = "\n<!--modera-content-fallback--><section data-modera-content-fallback style=\"background:#fff;color:#0f172a;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif\">"
+        $block = "\n<!--modera-content-fallback--><section data-modera-content-fallback style=\"color:inherit;background:transparent;border-top:1px solid rgba(125,125,125,.22)\">"
             . implode('', $parts) . '</section>';
 
         $pos = stripos($html, '</footer');

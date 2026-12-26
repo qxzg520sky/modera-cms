@@ -64,8 +64,6 @@ class View
                 if (function_exists('plugin_filter')) {
                     $html = plugin_filter('theme_output', $html);
                 }
-                // 首页后台数据兜底：硬编码行业模板也能显示后台栏目与最新文章
-                $html = ContentFallback::inject($html, $data);
                 // 多语言：统一 <html lang> 与 hreflang，让所有主题（含市场模板）一致
                 $html = self::normalizeLang($html);
                 // 全站 RSS：head 补发现链接；模板未写 helper 时兜底补页脚入口

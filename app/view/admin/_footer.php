@@ -7,8 +7,8 @@
   var token = meta ? meta.getAttribute('content') : '';
   window.__MODERA_CSRF__ = token;
   if (!token) return;
-  document.addEventListener('submit', function (e) {
-    var f = e.target;
+  // 直接往表单里补 hidden，保证 form.submit()/Ctrl+S 这类不触发 submit 事件的提交也带 token
+  function ensureToken(f) {
     if (!f || String(f.method || 'get').toLowerCase() !== 'post') return;
     if (f.querySelector('input[name="_csrf_token"]')) return;
     var h = document.createElement('input');
@@ -16,7 +16,26 @@
     h.name = '_csrf_token';
     h.value = token;
     f.appendChild(h);
-  });
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    Array.prototype.forEach.call(root.querySelectorAll('form'), ensureToken);
+  }
+  scan(document);
+  // 动态插入的表单也要补
+  if (window.MutationObserver) {
+    new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        Array.prototype.forEach.call(m.addedNodes || [], function (n) {
+          if (!n || n.nodeType !== 1) return;
+          if (n.tagName === 'FORM') ensureToken(n);
+          else scan(n);
+        });
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  // 兜底：任何 submit 都再确认一次
+  document.addEventListener('submit', function (e) { ensureToken(e.target); }, true);
 })();
 
 // 侧栏菜单：分组折叠（记住状态）+ 即时搜索
