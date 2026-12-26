@@ -12,6 +12,8 @@
     </div>
   </div>
 <?= rss_footer_link() ?>
+
+<div class="modera-powered" style="display:block;width:100%;clear:both;padding:12px 16px 16px;text-align:center;font-size:12px;line-height:1.6;opacity:.75;">Powered by <a href="https://modera.webfixer.cn/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Modera CMS</a></div>
 </footer>
 <?= plugin_hook('front_footer') ?>
 <?php if (!empty(multilang_config()['langs'])): ?>

@@ -84,13 +84,15 @@ class Index extends BaseController
         // 首页排序：默认按发布时间（id），?sort=hot 按阅读量；只接受白名单，避免 SQL 注入
         $sort     = strtolower(trim((string) $this->request->get('sort', '')));
         $sort     = $sort === 'hot' ? 'hot' : 'new';
-        $sortOrder = $sort === 'hot' ? 'views desc, id desc' : 'id desc';
+        $sortOrder = function_exists('feed_sort_order') ? feed_sort_order('id desc') : ($sort === 'hot' ? 'views desc, id desc' : 'id desc');
         $sortQuery = $sort === 'hot' ? '?sort=hot' : '';
 
         $homeBuild = static fn () => Db::name('article')->where('status', 1)->where('is_top', 0);
         $total = (int) $homeBuild()->count();
         $homeArticles = $homeBuild()->order($sortOrder)->page($page, $size)->select()->toArray();
         $homeArticles = $this->langify($homeArticles, ['title', 'summary', 'content', 'seo_title', 'seo_keywords', 'seo_description']);
+        // 关注排序：会员关注了谁的作者，谁的文章先出来（插件不参与，核心自己算）
+        $homeArticles = $this->applyFollow($homeArticles);
         $sticky = Db::name('article')->where('status', 1)->where('is_top', 1)
             ->order('id desc')->limit(5)->select()->toArray();
         $sticky = $this->langify($sticky, ['title', 'summary', 'content']);
@@ -155,8 +157,10 @@ class Index extends BaseController
         $build  = static fn () => Db::name('article')->where('status', 1)
             ->whereRaw("(`category_id` IN ({$idsSql}) OR `id` IN (SELECT `article_id` FROM `{$p}article_category` WHERE `category_id` IN ({$idsSql})))");
         $total  = (int) $build()->count();
-        $rows   = $build()->order('is_top desc, id desc')->page($page, $size)->select()->toArray();
+        $listOrder = function_exists('feed_sort_order') ? feed_sort_order('is_top desc, id desc') : 'is_top desc, id desc';
+        $rows   = $build()->order($listOrder)->page($page, $size)->select()->toArray();
         $rows   = $this->langify($rows, ['title', 'summary', 'content']);
+        $rows   = $this->applyFollow($rows);
 
         // 同级栏目切换条：当前栏目所在的那一组（父栏目 + 它的子栏目），只有一个栏目时不显示
         $rootId = (int) $cat['pid'];
@@ -185,7 +189,7 @@ class Index extends BaseController
             'subNav'      => $subNav,
             'articles'    => $rows,
             'total'       => $total,
-            'pager'       => pager_html($page, $total, $size, lang_path('/c/' . $slug)),
+            'pager'       => pager_html($page, $total, $size, lang_path('/' . permalink_prefix('cat') . '/' . $slug)),
             'seoTitle'    => ($cat['seo_title'] ?: $cat['name']) . ' - ' . setting('site_name', ''),
             'seoKeywords' => $cat['seo_keywords'],
             'seoDesc'     => $cat['seo_description'],
@@ -203,7 +207,7 @@ class Index extends BaseController
             if (!$hit) {
                 return redirect(lang_path('/'));
             }
-            return redirect(lang_path('/a/' . (int) $hit['id']), 301);
+            return redirect(lang_path('/' . permalink_prefix('post') . '/' . (int) $hit['id']), 301);
         }
 
         $id  = (int) $key;
@@ -251,8 +255,9 @@ class Index extends BaseController
         }
         $relRows = $this->langify($relRows, ['title', 'summary', 'content']);
 
-        // 评论区在渲染前交给模板，模板自己决定挂在哪里；老主题不输出时下面再兜底
-        $comments = \app\service\CommentService::section((int) $row['id'], (int) ($row['allow_comment'] ?? 1));
+        // 评论区在渲染前交给模板，模板自己决定挂在哪里；老主题不输出时下面再兜底。
+        // 只生成一次，兜底注入复用同一段 HTML，避免评论查询整段跑两遍。
+        $comments = \app\service\CommentService::section((int) $row['id'], (int) ($row['allow_comment'] ?? 1), $row);
 
         $html = View::theme('article', [
             'nav'         => $this->nav(),
@@ -268,7 +273,6 @@ class Index extends BaseController
         ]);
 
         // 评论区统一由模板钩子输出；老主题没钩子时这里兜底注入，避免重复
-        $comments = \app\service\CommentService::section((int) $row['id'], (int) ($row['allow_comment'] ?? 1));
         if ($comments !== '' && is_string($html) && strpos($html, '<!--modera-comments-section-->') === false) {
             // 优先插在页脚前，评论区跟着文章内容；不同主题页脚标签不统一，逐个探测
             // 优先用语义化 <footer>；没有再用常见页脚 div（取第一个，避免命中页脚内部子块）
@@ -431,6 +435,22 @@ class Index extends BaseController
         return $snippet;
     }
 
+    /** 关注排序：列表里把我关注的作者的文章提到前面（其他排序档原样返回） */
+    private function applyFollow(array $rows): array
+    {
+        try {
+            if (count($rows) < 2) {
+                return $rows;
+            }
+            if (\app\service\FeedSort::current() !== 'follow') {
+                return $rows;
+            }
+            return \app\service\FeedSort::followRank($rows);
+        } catch (\Throwable $e) {
+            return $rows;
+        }
+    }
+
     public function search()
     {
         $kw   = trim((string) $this->request->get('kw', ''));
@@ -438,8 +458,15 @@ class Index extends BaseController
         $size = 10;
 
         $like  = '%' . $kw . '%';
-        $build = static function () use ($kw, $like) {
+        $hidden = [];
+        if (class_exists('\plugins\member\service\Member') && !\plugins\member\service\Member::currentMember()) {
+            $hidden = \plugins\member\service\Member::hiddenArticleIds();
+        }
+        $build = static function () use ($kw, $like, $hidden) {
             $q = Db::name('article')->where('status', 1);
+            if ($hidden) {
+                $q->whereNotIn('id', $hidden);
+            }
             if ($kw !== '') {
                 // 标题、摘要、正文都查；正文命中后列表里会替换成命中片段
                 $q->where(function ($sub) use ($like) {
@@ -451,8 +478,10 @@ class Index extends BaseController
             return $q;
         };
         $total = $kw === '' ? 0 : (int) $build()->count();
-        $rows  = $kw === '' ? [] : $build()->order('id desc')->page($page, $size)->select()->toArray();
+        $sOrder = function_exists('feed_sort_order') ? feed_sort_order('id desc') : 'id desc';
+        $rows  = $kw === '' ? [] : $build()->order($sOrder)->page($page, $size)->select()->toArray();
         $rows  = $this->langify($rows, ['title', 'summary', 'content']);
+        $rows  = $this->applyFollow($rows);
         foreach ($rows as &$row) {
             if ($kw !== '') {
                 $row['summary'] = $this->searchExcerpt($row, $kw);
@@ -510,7 +539,23 @@ class Index extends BaseController
             'svg' => 'image/svg+xml', 'webp' => 'image/webp',
         ][$ext] ?? 'application/octet-stream';
 
-        return response((string) file_get_contents($path), 200, ['Content-Type' => $mime]);
+        // 主题静态文件必须每次回源校验：不同主题共用 /theme/style.css 这个 URL，
+        // 若按普通静态资源缓存，切换主题后浏览器会继续用上一套 CSS，页面直接错版。
+        $mtime = (int) filemtime($path);
+        $size  = (int) filesize($path);
+        $etag  = '"' . md5($theme . '|' . $file . '|' . $mtime . '|' . $size) . '"';
+        $headers = [
+            'Content-Type'  => $mime,
+            'Cache-Control' => 'no-cache, must-revalidate',
+            'ETag'          => $etag,
+            'Last-Modified' => gmdate('D, d M Y H:i:s', $mtime) . ' GMT',
+        ];
+        $ifNoneMatch = (string) $this->request->header('if-none-match', '');
+        if ($ifNoneMatch !== '' && trim($ifNoneMatch) === $etag) {
+            return response('', 304, $headers);
+        }
+
+        return response((string) file_get_contents($path), 200, $headers);
     }
 
     /**

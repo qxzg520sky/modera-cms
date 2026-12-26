@@ -10,6 +10,8 @@
   <?php endif; ?>
   <div class="mfoot-switch"><a href="<?= e(lang_path('/')) ?>?mobile=0"><?= e(lang('电脑版')) ?></a></div>
 <?= rss_footer_link() ?>
+
+<div class="modera-powered" style="display:block;width:100%;clear:both;padding:12px 16px 16px;text-align:center;font-size:12px;line-height:1.6;opacity:.75;">Powered by <a href="https://modera.webfixer.cn/" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">Modera CMS</a></div>
 </footer>
 
 <?php if (setting('site_phone', '')): ?>

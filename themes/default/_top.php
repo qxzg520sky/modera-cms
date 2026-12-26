@@ -10,8 +10,7 @@ $curLang    = current_lang();
 <!DOCTYPE html>
 <html lang="<?= e(str_replace('_', '-', $curLang)) ?>">
 <head>
-<link rel="icon" type="image/svg+xml" href="<?= asset_public_url('favicon.svg') ?>?v=20261130">
-<link rel="alternate icon" href="<?= asset_public_url('favicon.ico') ?>?v=20261130">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b1220'/%3E%3Cpath d='M14 44V20l10 8 8-8 8 8 10-8v24' fill='none' stroke='%237dd3fc' stroke-width='5' stroke-linejoin='round'/%3E%3C/svg%3E">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title><?= e($seoTitle) ?></title>

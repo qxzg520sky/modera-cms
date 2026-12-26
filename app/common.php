@@ -491,9 +491,13 @@ if (!function_exists('rich_editor')) {
     /**
      * 富文本编辑器（wangEditor 5，本地文件，不依赖外网）
      * $name 表单字段名，$value 初始 HTML。页面里可多次调用，库只加载一次。
+     * $opts 可选：upload=图片上传接口（默认后台），media=false 不显示「从媒体库插入」（前台会员用）
      */
-    function rich_editor(string $name, string $value = '', string $height = '460px'): string
+    function rich_editor(string $name, string $value = '', string $height = '460px', array $opts = []): string
     {
+        $uploadUrl = (string) ($opts['upload'] ?? '/admin/upload/image');
+        $showMedia = ($opts['media'] ?? true) !== false;
+
         // 编辑器切换插件：启用后由插件决定渲染 WangEditor 或 Vditor
         try {
             $editorPlugin = \think\facade\Db::name('plugin')->where('name', 'editor')->find();
@@ -502,7 +506,7 @@ if (!function_exists('rich_editor')) {
                 if (is_file($editorService)) {
                     require_once $editorService;
                     if (class_exists('plugins\\editor\\service\\Editor')) {
-                        return \plugins\editor\service\Editor::render($name, $value, $height);
+                        return \plugins\editor\service\Editor::render($name, $value, $height, $opts);
                     }
                 }
             }
@@ -527,7 +531,7 @@ if (!function_exists('rich_editor')) {
                 . '.re-hint{font-size:12px;color:#9aa3af;margin:6px 0 0}</style>';
         }
 
-        $out .= media_picker_button($name)
+        $out .= ($showMedia ? media_picker_button($name) : '')
             . '<div class="re-box"><div id="' . $id . '_tb" class="re-toolbar"></div>'
             . '<div id="' . $id . '_ed" class="re-body" style="height:' . e($height) . '"></div></div>'
             . '<div class="re-hint">支持加粗、标题、列表、表格、链接，图片可直接上传或粘贴网络地址</div>'
@@ -541,7 +545,7 @@ if (!function_exists('rich_editor')) {
             // figure/figcaption 不是 WangEditor 认识的节点，图片会被整块丢掉。先摊平成 <p><img></p> + <p><em>说明</em></p>。
             . 'Array.prototype.forEach.call(box.querySelectorAll("figure"),function(f){var frag=document.createDocumentFragment(),cap=f.querySelector("figcaption"),mt=f.querySelectorAll("img,video,audio,iframe");Array.prototype.forEach.call(mt,function(m){var p=document.createElement("p");p.appendChild(m);frag.appendChild(p);});if(cap&&cap.textContent.trim()){var cp=document.createElement("p"),em=document.createElement("em");em.textContent=cap.textContent.trim();cp.appendChild(em);frag.appendChild(cp);}f.parentNode.replaceChild(frag,f);});'
             . 'Array.prototype.slice.call(box.childNodes).forEach(function(n){if(n.nodeType===1&&/^(IMG|VIDEO|AUDIO|IFRAME)$/i.test(n.tagName)){var p=document.createElement("p");box.insertBefore(p,n);p.appendChild(n);}});h=box.innerHTML;'
-            . 'var editor=E.createEditor({selector:"#' . $id . '_ed",html:h,config:{placeholder:"在这里写正文…",MENU_CONF:{uploadImage:{customUpload:function(file,insertFn){var f=new FormData();f.append("file",file);fetch("/admin/upload/image",{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.errno===0&&j.data&&j.data.url){insertFn(j.data.url,j.data.alt||"",j.data.href||"")}else{alert((j&&j.message)||"图片上传失败")}}).catch(function(){alert("图片上传失败，检查网络")})}}}}});'
+            . 'var editor=E.createEditor({selector:"#' . $id . '_ed",html:h,config:{placeholder:"在这里写正文…",MENU_CONF:{uploadImage:{customUpload:function(file,insertFn){var f=new FormData();f.append("file",file);fetch(' . json_encode($uploadUrl) . ',{method:"POST",body:f,credentials:"same-origin"}).then(function(r){return r.json()}).then(function(j){if(j&&j.errno===0&&j.data&&j.data.url){insertFn(j.data.url,j.data.alt||"",j.data.href||"")}else{alert((j&&j.message)||"图片上传失败")}}).catch(function(){alert("图片上传失败，检查网络")})}}}}});'
             . 'E.createToolbar({editor:editor,selector:"#' . $id . '_tb",config:{excludeKeys:["fullScreen"]}});'
             . 'window.ModeraEditor=window.ModeraEditor||{instances:{}};'
             . 'window.ModeraEditor.instances[' . json_encode($name, JSON_UNESCAPED_UNICODE) . ']={kind:"wangeditor",get:function(){return editor.getHtml()},set:function(html){html=html||"<p><br></p>";editor.setHtml(html);ta.value=html;},insert:function(html){html=html||"";if(!html)return false;var placed=false;try{if(typeof editor.restoreSelection==="function")editor.restoreSelection();if(typeof editor.dangerouslyInsertHtml==="function"){editor.dangerouslyInsertHtml(html);placed=true}else if(typeof editor.insertNode==="function"){var box=document.createElement("div");box.innerHTML=html;Array.prototype.slice.call(box.childNodes).forEach(function(n){editor.insertNode(n)});placed=true}}catch(e){placed=false}if(!placed){var before=editor.getHtml()||"";editor.setHtml(before+html)}ta.value=editor.getHtml();return placed},insertMedia:function(item){var html=window.ModeraMediaPicker?ModeraMediaPicker.html(item):"";return html?this.insert(html):false}};'
@@ -623,9 +627,66 @@ if (!function_exists('article_comments')) {
     }
 }
 
+if (!function_exists('feed_sort_tabs')) {
+    /**
+     * 文章列表排序条：按兴趣 / 最新 / 热门 / 关注。
+     * 主题里直接 echo feed_sort_tabs() 即可，装了千人千面才出现「按兴趣」并默认选中，没装就是最新/热门。
+     */
+    function feed_sort_tabs(): string
+    {
+        try {
+            return \app\service\FeedSort::tabs();
+        } catch (\Throwable $e) {
+            return '';
+        }
+    }
+}
+
+if (!function_exists('feed_sort_apply')) {
+    /**
+     * 按当前排序档位给文章列表排序（主题取完数据后调一次）。
+     */
+    function feed_sort_apply(array $rows, string $scene = 'home'): array
+    {
+        try {
+            return \app\service\FeedSort::apply($rows, $scene);
+        } catch (\Throwable $e) {
+            return $rows;
+        }
+    }
+}
+
+if (!function_exists('feed_sort_current')) {
+    /**
+     * 当前排序档位：pz（按兴趣）/ new（最新）/ hot（热门）/ follow（关注）。
+     */
+    function feed_sort_current(): string
+    {
+        try {
+            return \app\service\FeedSort::current();
+        } catch (\Throwable $e) {
+            return 'new';
+        }
+    }
+}
+
+if (!function_exists('feed_sort_order')) {
+    /**
+     * 按当前排序档位给 SQL 排序串（只有热门能落到 SQL，其余走 feed_sort_apply）。
+     */
+    function feed_sort_order(string $default = 'create_time desc, id desc'): string
+    {
+        try {
+            return \app\service\FeedSort::orderSql($default);
+        } catch (\Throwable $e) {
+            return $default;
+        }
+    }
+}
+
 if (!function_exists('plugin_badge')) {
     /**
-     * 后台插件菜单角标：插件在 hook/admin_badge.php 里 echo 一个数字即可。
+     * 后台插件菜单角标：插件在 hooks/admin_badge.php 里 echo 一个数字即可。
      * 传入当前菜单网址，插件据此决定要不要出数字。
      */
     function plugin_badge(string $menuUrl): int
