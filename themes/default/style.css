@@ -93,3 +93,9 @@ a{text-decoration:none;color:inherit}
 
 /* 下拉与导航之间的透明桥接，鼠标经过缝隙不会收起 */
 .nav-sub::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
+
+/* 会员插件内联挂载点 */
+.member-slot{display:flex;align-items:center;flex:0 0 auto}
+.member-slot:empty{display:none}
+@media(max-width:1280px){.hdr-in:has(.member-slot #mbfNavMount) .tel{display:none}}
+

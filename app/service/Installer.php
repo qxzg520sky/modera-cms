@@ -333,6 +333,14 @@ class Installer
   KEY `idx_status_top_id` (`status`,`is_top`,`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;",
 
+"CREATE TABLE IF NOT EXISTS `{$p}article_category` (
+  `article_id` int(10) unsigned NOT NULL DEFAULT '0',
+  `category_id` int(10) unsigned NOT NULL DEFAULT '0',
+  `sort_no` int(11) NOT NULL DEFAULT '0',
+  PRIMARY KEY (`article_id`,`category_id`),
+  KEY `idx_cat` (`category_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;",
+
 "CREATE TABLE IF NOT EXISTS `{$p}page` (
   `id` int(10) unsigned NOT NULL AUTO_INCREMENT,
   `slug` varchar(100) NOT NULL DEFAULT '',

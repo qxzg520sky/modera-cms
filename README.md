@@ -4,6 +4,24 @@
 
 前台：`/`　后台：`/admin`　默认主题：**default**
 
+## 模板市场
+
+40 套原创模板，覆盖企业官网、博客、电商、文旅、工业、教育等方向。每套都有独立的桌面端和手机端整页截图：<https://demo1.modera.webfixer.cn/>
+
+### Pulse 浮光志 · SNS 图片动态博客
+
+珊瑚红 + 冷灰底，三栏 SNS 布局：焦点大图、五图拼贴、一周排行榜、微博式九宫格动态卡片；文章页带目录、作者卡、相关阅读和评论。后台 26 项配置都是表单，换文案、换作者、换导航不用改代码。
+
+![Pulse 浮光志首页](docs/images/pulse-home.jpg)
+
+![Pulse 模板设置](docs/images/pulse-admin.jpg)
+
+不同主题（博客、云智、文旅、食品、教育、工业）：
+
+![Modera 不同主题模板](docs/images/pulse-gallery.jpg)
+
+完整的前台手机端、文章页截图、安装步骤和上手难度：[market 分支 README（GitHub）](https://github.com/qxzg520sky/modera-cms/blob/market/README.md) · [Gitee](https://gitee.com/51iqx/modera-cms/blob/market/README.md)
+
 ## 为什么用它
 
 - **不依赖第三方模板引擎**：主题就是一组 PHP 文件，复制目录、改 `theme.json` 就能开发新模板。
