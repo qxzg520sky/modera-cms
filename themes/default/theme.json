@@ -1,8 +1,31 @@
 {
-  "name": "default",
-  "title": "默认内容站主题",
-  "version": "2.0.0",
-  "author": "系统内置",
-  "description": "空白内容站模板：站点名+简介+栏目入口+文章列表，支持排序(最新/热门/兴趣/关注)、置顶与分页，首页不留任何演示文案。开箱即用，内容全部来自后台栏目与文章。中英文双语（含手机端语言切换）",
-  "screenshot": "screenshot.png"
+    "name": "default",
+    "title": "默认内容站主题",
+    "version": "2.0.1",
+    "author": "系统内置",
+    "description": "空白内容站模板：站点名+简介+栏目入口+文章列表，支持排序(最新/热门/兴趣/关注)、置顶与分页，首页不留任何演示文案。开箱即用，内容全部来自后台栏目与文章。中英文双语（含手机端语言切换）",
+    "screenshot": "screenshot.png",
+    "config": [
+        {
+            "name": "nav_limit",
+            "label": "导航栏目条数",
+            "type": "number",
+            "default": "8",
+            "hint": "顶部导航最多显示的顶层栏目个数，超出的自动收进「更多栏目」下拉。栏目少时不用管。"
+        },
+        {
+            "name": "cat_chips",
+            "label": "首页栏目胶囊条数",
+            "type": "number",
+            "default": "8",
+            "hint": "首页站点简介下面那排栏目入口显示几个，0 或留空按默认 8 个。"
+        },
+        {
+            "name": "home_pins",
+            "label": "首页置顶条数",
+            "type": "number",
+            "default": "3",
+            "hint": "首页顶部置顶条显示几条，填 0 则不显示置顶条。"
+        }
+    ]
 }

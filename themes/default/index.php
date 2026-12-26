@@ -3,9 +3,9 @@
 // 空白内容站首页：站点名 + 简介 + 栏目入口 + 文章列表（支持排序 / 分页 / 置顶）
 // 所有内容都来自后台（站点设置 / 栏目 / 文章），模板内不写死演示文案
 $feedRows   = feed_sort_apply(array_values((array) ($homeArticles ?? $articles ?? [])), 'home');
-$pins       = array_slice(array_values((array) ($sticky ?? [])), 0, 3);
+$pins       = array_slice(array_values((array) ($sticky ?? [])), 0, max(0, (int) theme_setting('home_pins', 3)));
 $intro      = trim((string) setting('site_description', ''));
-$catList    = array_slice(array_values((array) $nav), 0, 8);
+$catList    = array_slice(array_values((array) $nav), 0, max(1, (int) theme_setting('cat_chips', 8)));
 $curPage    = (int) ($page ?? 1);
 $totalRows  = (int) ($total ?? count($feedRows));
 $pageSize   = (int) ($size ?? 10);

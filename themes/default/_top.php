@@ -5,9 +5,10 @@ $logo       = setting('site_logo', '');
 $slogan     = setting('site_slogan', '');
 $seoTitle   = $seoTitle ?? $siteName;
 $nav        = $nav ?? [];
-// 栏目多时导航只列前 8 个，其余收进「更多栏目」，避免一行塞不下换行
-$navMain    = array_slice((array) $nav, 0, 8);
-$navRest    = array_slice((array) $nav, 8);
+// 栏目多时导航只列前几个，其余收进「更多栏目」，避免一行塞不下换行（条数可在模板设置里改）
+$navLimit   = max(1, (int) theme_setting('nav_limit', 8));
+$navMain    = array_slice((array) $nav, 0, $navLimit);
+$navRest    = array_slice((array) $nav, $navLimit);
 $pages      = $pages ?? \think\facade\Db::name('page')->where('status', 1)->order('id asc')->select()->toArray();
 $curLang    = current_lang();
 ?>
