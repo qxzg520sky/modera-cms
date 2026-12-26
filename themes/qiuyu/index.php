@@ -48,7 +48,7 @@ require __DIR__ . '/_top.php';
 <div class="qy-wrap qy-layout">
   <div class="qy-content">
 
-    <?php if (!empty($qySticky)): ?>
+    <?php if (!empty($qySticky) && max(1, (int) ($page ?? 1)) === 1): ?>
       <?php $stickyFirst = $qySticky[0]; ?>
       <article class="qy-sticky-card">
         <a class="qy-sticky-media" href="<?= qy_post_url((int) $stickyFirst['id']) ?>">
@@ -63,6 +63,10 @@ require __DIR__ . '/_top.php';
           <a class="qy-more" href="<?= qy_post_url((int) $stickyFirst['id']) ?>">读这一篇 <i>→</i></a>
         </div>
       </article>
+    <?php endif; ?>
+
+    <?php if (($page ?? 1) <= 1 && function_exists('feed_sort_tabs')): ?>
+    <div style="margin:0 0 16px"><?= feed_sort_tabs() ?></div>
     <?php endif; ?>
 
     <div class="qy-post-list">

@@ -36,6 +36,9 @@ require __DIR__ . '/_top.php';
 </div>
 
 <div class="cx-list">
+  <?php if (function_exists('feed_sort_tabs')): ?>
+  <div style="margin:0 0 18px"><?= feed_sort_tabs() ?></div>
+  <?php endif; ?>
   <?php foreach ($cxList as $i => $a): $aid = (int) $a['id']; ?>
   <article class="cx-list-item">
     <div class="cx-list-no"><?= sprintf('%02d', $i + 1) ?></div>

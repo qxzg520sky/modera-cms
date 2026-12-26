@@ -19,6 +19,13 @@ if (count($cxRecommend) < 4) {
     $cxRecommend = cx_random(4);
 }
 $cxSort = (($sort ?? 'new') === 'hot') ? 'hot' : 'new';
+$cxFeed = function_exists('feed_sort_current') ? feed_sort_current() : 'new';
+$cxFeedLabel = [
+    'pz'     => 'FOR YOU / 按兴趣排',
+    'hot'    => 'HOT / 按热度排',
+    'follow' => 'FOLLOWING / 关注的作者',
+    'new'    => 'LATEST / 最新笔记',
+][$cxFeed] ?? 'LATEST / 最新笔记';
 $cxSortUrls = is_array($sortUrls ?? null) ? $sortUrls : [
     'new' => lang_path('/'),
     'hot' => lang_path('/') . '?sort=hot',
@@ -115,14 +122,13 @@ require __DIR__ . '/_top.php';
 
 <section class="cx-feed-head" id="cxFeed">
   <div>
-    <span class="cx-eyebrow"><?= $cxSort === 'hot' ? 'HOT / 按热度排' : 'LATEST / 最新笔记' ?></span>
-    <h2><?= $cxSort === 'hot' ? '被读得最多的那些字，先翻到这一页。' : '潮水刚退，岸上还留着这些字。' ?></h2>
+    <span class="cx-eyebrow"><?= e($cxFeedLabel) ?></span>
+    <h2><?= $cxFeed === 'hot' ? '被读得最多的那些字，先翻到这一页。' : ($cxFeed === 'follow' ? '你关注的作者，最近又写下了这些。' : '潮水刚退，岸上还留着这些字。') ?></h2>
   </div>
   <div class="cx-feed-side">
-    <div class="cx-sort" role="group" aria-label="文章排序">
-      <a class="<?= $cxSort === 'new' ? 'is-on' : '' ?>" href="<?= e($cxSortUrls['new'] . '#cxFeed') ?>"<?= $cxSort === 'new' ? ' aria-current="page"' : '' ?>>最新</a>
-      <a class="<?= $cxSort === 'hot' ? 'is-on' : '' ?>" href="<?= e($cxSortUrls['hot'] . '#cxFeed') ?>"<?= $cxSort === 'hot' ? ' aria-current="page"' : '' ?>>热度</a>
-    </div>
+    <?php if (function_exists('feed_sort_tabs')): ?>
+    <div style="margin-right:10px"><?= feed_sort_tabs() ?></div>
+    <?php endif; ?>
     <a class="cx-archive-link" href="<?= cx_page_url('m-archive') ?>">全部归档 <i>→</i></a>
   </div>
 </section>

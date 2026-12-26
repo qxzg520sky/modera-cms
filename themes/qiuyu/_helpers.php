@@ -78,7 +78,7 @@ if (!function_exists('qy_author')) {
     function qy_author(): string
     {
         $name = trim(qy_setting('author_name', ''));
-        return $name !== '' ? $name : '李琦';
+        return $name !== '' ? $name : '转眼天涯';
     }
 }
 

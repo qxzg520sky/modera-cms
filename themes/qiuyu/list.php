@@ -38,6 +38,9 @@ require __DIR__ . '/_top.php';
     </div>
 
     <div class="qy-post-list qy-post-list-page">
+      <?php if (function_exists('feed_sort_tabs')): ?>
+      <div style="margin:0 0 18px"><?= feed_sort_tabs() ?></div>
+      <?php endif; ?>
       <?php foreach ($qyListPosts as $idx => $a):
         $cid = (int) ($a['category_id'] ?? 0);
         $cover = trim((string) ($a['cover'] ?? ''));

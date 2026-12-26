@@ -1,150 +1,150 @@
 {
-  "name": "qiuyu",
-  "title": "秋屿手记 · 暖纸双栏博客模板",
-  "version": "1.0.0",
-  "author": "Modera CMS",
-  "description": "向「秋記 Autumn」这类暖纸个人博客致敬的双栏主题：米灰纸面、砖红栏目块、宋体标题、左文右栏，首页大图与博主简介、建站历程、最新发布、标签云、网站统计并排；分类页、文章页、单页和搜索统一版式，桌面与手机自适应。支持后台改刊名、刊头图、博主资料、侧栏手记、导航和代码注入。",
-  "screenshot": "screenshot.png",
-  "config": [
-    {
-      "name": "brand_name",
-      "label": "刊名",
-      "type": "text",
-      "default": "秋屿手记",
-      "hint": "留空读取系统站点名称。"
-    },
-    {
-      "name": "brand_en",
-      "label": "英文刊名",
-      "type": "text",
-      "default": "AUTUMN NOTES"
-    },
-    {
-      "name": "logo",
-      "label": "Logo 图片",
-      "type": "image",
-      "default": "",
-      "hint": "留空显示「秋」字印章。建议透明 PNG 或 SVG。"
-    },
-    {
-      "name": "hero_image",
-      "label": "首页刊头图",
-      "type": "image",
-      "default": "/theme/assets/img/autumn-field.webp",
-      "hint": "建议 1440×720 以上横幅图，留空使用主题自带秋野图。"
-    },
-    {
-      "name": "hero_kicker",
-      "label": "刊头小字",
-      "type": "text",
-      "default": "AUTUMN · NOTES FROM A SMALL CITY"
-    },
-    {
-      "name": "hero_title",
-      "label": "刊头主句",
-      "type": "text",
-      "default": "在平凡的日子里，发现不凡的瞬间，便是生活的精彩所在。"
-    },
-    {
-      "name": "hero_sub",
-      "label": "刊头副句",
-      "type": "text",
-      "default": "写建站，也写日子。记录技术取舍、镜头里的光，以及小城里值得被记下的人和事。"
-    },
-    {
-      "name": "author_name",
-      "label": "博主姓名",
-      "type": "text",
-      "default": "李琦"
-    },
-    {
-      "name": "author_job",
-      "label": "博主身份",
-      "type": "text",
-      "default": "独立开发者 / 建站笔记作者"
-    },
-    {
-      "name": "author_location",
-      "label": "所在地",
-      "type": "text",
-      "default": "甘肃 · 酒泉"
-    },
-    {
-      "name": "author_since",
-      "label": "开始建站年份",
-      "type": "text",
-      "default": "2003"
-    },
-    {
-      "name": "author_bio",
-      "label": "博主简介",
-      "type": "textarea",
-      "default": "在西北小城写代码，也拍照片。白天折腾服务器与模板，晚上读书写字。相信慢一点的东西更耐看。"
-    },
-    {
-      "name": "author_avatar",
-      "label": "博主头像",
-      "type": "image",
-      "default": "",
-      "hint": "留空显示主题自带的「秋」字印章头像。"
-    },
-    {
-      "name": "note_title",
-      "label": "侧栏手记标题",
-      "type": "text",
-      "default": "建站历程"
-    },
-    {
-      "name": "note_text",
-      "label": "侧栏手记正文",
-      "type": "textarea",
-      "default": "2003 年第一次摸到互联网，XP 是当时的主操作系统，热血传奇、梦幻西游是网吧里的共同记忆。\n后来有了自己的第一台服务器，开始把踩过的坑一条条写下来。"
-    },
-    {
-      "name": "note_sign",
-      "label": "侧栏手记落款",
-      "type": "text",
-      "default": "儒有不宝金玉，而忠信以为宝。 ——《礼记》"
-    },
-    {
-      "name": "footer_quote",
-      "label": "页脚每日一句",
-      "type": "text",
-      "default": "麦浪刺破晨光，农人弯腰拾起金黄。"
-    },
-    {
-      "name": "custom_navs",
-      "label": "自定义导航",
-      "type": "textarea",
-      "default": "首页 | / | _self\n分类 | /p/m-categories | _self\n归档 | /p/m-archive | _self\n关于 | /p/m-about | _self",
-      "hint": "一行一条：标题 | 链接 | 打开方式。不填则自动使用首页、分类、归档、关于。"
-    },
-    {
-      "name": "ad_header",
-      "label": "页头广告 / 公告",
-      "type": "code",
-      "default": ""
-    },
-    {
-      "name": "inject_head",
-      "label": "head 注入",
-      "type": "code",
-      "default": "",
-      "hint": "输出在 </head> 前，适合统计代码、字体或 meta 验证。"
-    },
-    {
-      "name": "inject_footer",
-      "label": "footer 注入",
-      "type": "code",
-      "default": "",
-      "hint": "输出在 </body> 前。"
-    },
-    {
-      "name": "footer_note",
-      "label": "页脚版权说明",
-      "type": "text",
-      "default": "",
-      "hint": "留空自动使用系统版权设置。"
-    }
-  ]
+    "name": "qiuyu",
+    "title": "秋屿手记 · 暖纸双栏博客模板",
+    "version": "1.0.4",
+    "author": "Modera CMS",
+    "description": "向「秋記 Autumn」这类暖纸个人博客致敬的双栏主题：米灰纸面、砖红栏目块、宋体标题、左文右栏，首页大图与博主简介、建站历程、最新发布、标签云、网站统计并排；分类页、文章页、单页和搜索统一版式，桌面与手机自适应。支持后台改刊名、刊头图、博主资料、侧栏手记、导航和代码注入。",
+    "screenshot": "screenshot.png",
+    "config": [
+        {
+            "name": "brand_name",
+            "label": "刊名",
+            "type": "text",
+            "default": "秋屿手记",
+            "hint": "留空读取系统站点名称。"
+        },
+        {
+            "name": "brand_en",
+            "label": "英文刊名",
+            "type": "text",
+            "default": "AUTUMN NOTES"
+        },
+        {
+            "name": "logo",
+            "label": "Logo 图片",
+            "type": "image",
+            "default": "",
+            "hint": "留空显示「秋」字印章。建议透明 PNG 或 SVG。"
+        },
+        {
+            "name": "hero_image",
+            "label": "首页刊头图",
+            "type": "image",
+            "default": "/theme/assets/img/autumn-field.webp",
+            "hint": "建议 1440×720 以上横幅图，留空使用主题自带秋野图。"
+        },
+        {
+            "name": "hero_kicker",
+            "label": "刊头小字",
+            "type": "text",
+            "default": "AUTUMN · NOTES FROM A SMALL CITY"
+        },
+        {
+            "name": "hero_title",
+            "label": "刊头主句",
+            "type": "text",
+            "default": "在平凡的日子里，发现不凡的瞬间，便是生活的精彩所在。"
+        },
+        {
+            "name": "hero_sub",
+            "label": "刊头副句",
+            "type": "text",
+            "default": "写建站，也写日子。记录技术取舍、镜头里的光，以及小城里值得被记下的人和事。"
+        },
+        {
+            "name": "author_name",
+            "label": "博主姓名",
+            "type": "text",
+            "default": "转眼天涯"
+        },
+        {
+            "name": "author_job",
+            "label": "博主身份",
+            "type": "text",
+            "default": "独立开发者 / 建站笔记作者"
+        },
+        {
+            "name": "author_location",
+            "label": "所在地",
+            "type": "text",
+            "default": "甘肃 · 酒泉"
+        },
+        {
+            "name": "author_since",
+            "label": "开始建站年份",
+            "type": "text",
+            "default": "2003"
+        },
+        {
+            "name": "author_bio",
+            "label": "博主简介",
+            "type": "textarea",
+            "default": "在西北小城写代码，也拍照片。白天折腾服务器与模板，晚上读书写字。相信慢一点的东西更耐看。"
+        },
+        {
+            "name": "author_avatar",
+            "label": "博主头像",
+            "type": "image",
+            "default": "",
+            "hint": "留空显示主题自带的「秋」字印章头像。"
+        },
+        {
+            "name": "note_title",
+            "label": "侧栏手记标题",
+            "type": "text",
+            "default": "建站历程"
+        },
+        {
+            "name": "note_text",
+            "label": "侧栏手记正文",
+            "type": "textarea",
+            "default": "2003 年第一次摸到互联网，XP 是当时的主操作系统，热血传奇、梦幻西游是网吧里的共同记忆。\n后来有了自己的第一台服务器，开始把踩过的坑一条条写下来。"
+        },
+        {
+            "name": "note_sign",
+            "label": "侧栏手记落款",
+            "type": "text",
+            "default": "儒有不宝金玉，而忠信以为宝。 ——《礼记》"
+        },
+        {
+            "name": "footer_quote",
+            "label": "页脚每日一句",
+            "type": "text",
+            "default": "麦浪刺破晨光，农人弯腰拾起金黄。"
+        },
+        {
+            "name": "custom_navs",
+            "label": "自定义导航",
+            "type": "textarea",
+            "default": "首页 | / | _self\n分类 | /p/m-categories | _self\n归档 | /p/m-archive | _self\n关于 | /p/m-about | _self",
+            "hint": "一行一条：标题 | 链接 | 打开方式。不填则自动使用首页、分类、归档、关于。"
+        },
+        {
+            "name": "ad_header",
+            "label": "页头广告 / 公告",
+            "type": "code",
+            "default": ""
+        },
+        {
+            "name": "inject_head",
+            "label": "head 注入",
+            "type": "code",
+            "default": "",
+            "hint": "输出在 </head> 前，适合统计代码、字体或 meta 验证。"
+        },
+        {
+            "name": "inject_footer",
+            "label": "footer 注入",
+            "type": "code",
+            "default": "",
+            "hint": "输出在 </body> 前。"
+        },
+        {
+            "name": "footer_note",
+            "label": "页脚版权说明",
+            "type": "text",
+            "default": "",
+            "hint": "留空自动使用系统版权设置。"
+        }
+    ]
 }

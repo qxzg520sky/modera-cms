@@ -78,7 +78,7 @@ if (!function_exists('cx_author')) {
     function cx_author(): string
     {
         $name = trim(cx_setting('author_name', ''));
-        return $name !== '' ? $name : '李琦';
+        return $name !== '' ? $name : '转眼天涯';
     }
 }
 
@@ -292,7 +292,24 @@ if (!function_exists('cx_nav_items')) {
                 ];
             }
         }
-        return $items ?: cx_default_navs();
+        $items = $items ?: cx_default_navs();
+        if (setting('docs_enabled', '1') === '1' && setting('docs_nav_show', '1') === '1') {
+            $hasDocs = false;
+            foreach ($items as $item) {
+                if (rtrim((string) parse_url((string) $item['url'], PHP_URL_PATH), '/') === '/docs') {
+                    $hasDocs = true;
+                    break;
+                }
+            }
+            if (!$hasDocs) {
+                $items[] = [
+                    'name'   => (string) setting('docs_title', '资料库'),
+                    'url'    => '/docs',
+                    'target' => '_self',
+                ];
+            }
+        }
+        return $items;
     }
 }
 
