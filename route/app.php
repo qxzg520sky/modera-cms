@@ -66,6 +66,13 @@ if ($plPage !== 'p') {
 Route::get('search', 'Index/search');
 
 // 文档库：列表 / 详情 / 下载 / 文件内嵌 / 定时索引入口
+// 兼容单数 /doc，统一 301 到 /docs，避免旧链接或手输地址 404
+Route::get('doc/:slug', function ($slug) {
+    return redirect('/docs/' . rawurlencode((string) $slug), 301);
+})->pattern(['slug' => '[A-Za-z0-9\-_]+']);
+Route::get('doc', function () {
+    return redirect('/docs', 301);
+});
 // 具体路由必须排在 /docs 前面，否则 /docs 会先吃掉 /docs/xxx 这种两段地址
 Route::get('docs/refresh', 'Docs/refresh');
 Route::get('docs/download/:id', 'Docs/download')->pattern(['id' => '\d+']);

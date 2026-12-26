@@ -35,6 +35,17 @@
 .docs-card-foot a.ghost{color:#66798f}
 .docs-empty{grid-column:1/-1;background:#fff;border:1px dashed #d5e1f0;border-radius:14px;padding:52px 20px;text-align:center;color:#8b9bb0}
 .docs-empty b{display:block;color:#33475b;font-size:16px;margin-bottom:6px}
+
+/* 文档不存在/未公开：不再是裸文字，保持资料库的卡片风格 */
+.docs-missing{max-width:760px;margin:0 auto;background:#fff;border:1px solid #e2eaf4;border-radius:22px;padding:64px 48px 58px;text-align:center;box-shadow:0 26px 70px rgba(23,44,74,.10)}
+.docs-missing-icon{width:88px;height:88px;margin:0 auto 24px;border-radius:26px;display:grid;place-items:center;color:#2563eb;background:linear-gradient(145deg,#eff6ff,#dbeafe);border:1px solid #cfe0f7}
+.docs-missing-icon svg{width:44px;height:44px}
+.docs-missing-kicker{font-size:11px;letter-spacing:.24em;font-weight:800;color:#8aa2bd;margin-bottom:12px}
+.docs-missing h1{margin:0 0 14px;font-size:32px;line-height:1.3;letter-spacing:-.4px;color:#16283f}
+.docs-missing p{margin:0 auto;max-width:520px;font-size:14px;line-height:1.95;color:#6f8096}
+.docs-missing-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:30px}
+.docs-missing-actions .docs-btn{padding:11px 20px;border-radius:10px;text-decoration:none}
+.docs-missing-actions .docs-btn.primary{box-shadow:0 10px 24px rgba(27,100,216,.22)}
 .docs-pager{display:flex;justify-content:center;gap:8px;margin:28px 0 10px;flex-wrap:wrap}
 .docs-pager a,.docs-pager span{display:inline-block;min-width:36px;padding:7px 12px;text-align:center;background:#fff;border:1px solid #e2e9f4;border-radius:6px;color:#4a5a72;font-size:14px}
 .docs-pager a:hover{border-color:#2563eb;color:#2563eb}
@@ -100,5 +111,5 @@ html,body.docs-body{margin:0;padding:0}
 .docs-shell-main{min-height:70vh}
 .docs-shell-foot{border-top:1px solid #e1eaf5;margin-top:40px;padding:22px 20px;text-align:center;font-size:12px;color:#8b9bb0;background:#fff}
 @media(max-width:1000px){.docs-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.docs-detail-body{grid-template-columns:1fr}.docs-side{order:2}}
-@media(max-width:640px){.docs-page,.docs-detail{padding:16px 12px 4px}.docs-hero{padding:26px 22px;border-radius:16px}.docs-hero h1{font-size:26px}.docs-grid{grid-template-columns:1fr}.docs-article{padding:22px 20px}.docs-detail-head{padding:22px 20px}.docs-detail-head h1{font-size:22px}.docs-shell-in{padding:12px 14px}.docs-shell-nav{gap:12px;font-size:12px}.docs-brand-txt i{display:none}}
+@media(max-width:640px){.docs-page,.docs-detail{padding:16px 12px 4px}.docs-hero{padding:26px 22px;border-radius:16px}.docs-hero h1{font-size:26px}.docs-grid{grid-template-columns:1fr}.docs-article{padding:22px 20px}.docs-detail-head{padding:22px 20px}.docs-detail-head h1{font-size:22px}.docs-shell-in{padding:12px 14px}.docs-shell-nav{gap:12px;font-size:12px}.docs-brand-txt i{display:none}.docs-missing{padding:44px 22px 38px;border-radius:18px}.docs-missing h1{font-size:24px}.docs-missing-icon{width:72px;height:72px;margin-bottom:18px}.docs-missing-icon svg{width:36px;height:36px}}
 </style>

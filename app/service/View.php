@@ -58,7 +58,7 @@ class View
                 if (function_exists('plugin_filter')) {
                     $html = plugin_filter('theme_output', $html);
                 }
-                // 全站 RSS：head 补发现链接，页尾右下角补固定订阅按钮（不改任何主题文件）
+                // 全站 RSS：head 补发现链接；模板未写 helper 时兜底补页脚入口
                 $html = RssService::inject($html);
                 return $html;
             }

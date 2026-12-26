@@ -73,7 +73,7 @@ class Docs extends BaseController
         }
         $doc = DocLibrary::findPublic($slug);
         if (!$doc) {
-            return response('文档不存在或未公开', 404);
+            return $this->missing();
         }
 
         Db::name('attachment')->where('id', (int) $doc['id'])->inc('doc_views')->update();
@@ -84,6 +84,11 @@ class Docs extends BaseController
         $html = '';
         if ($mode === 'markdown') {
             $html = \app\service\Markdown::toHtml($text);
+        } elseif (in_array(strtolower((string) $doc['ext']), ['docx', 'xlsx', 'doc', 'xls', 'csv'], true)
+            && strpos($text, "\t") !== false) {
+            // Office / CSV 抽出来的制表符文本按表格渲染，避免整页都是纯文本参数行。
+            $html = DocLibrary::textToHtml($text);
+            $mode = 'table';
         }
 
         $catName = (string) ($doc['category_name'] ?? '');
@@ -115,32 +120,41 @@ class Docs extends BaseController
 
     public function download(int $id = 0)
     {
-        $doc = DocLibrary::findPublic((string) $id);
+        $doc = DocLibrary::findPublicById($id);
         if (!$doc) {
-            return response('文档不存在或未公开', 404);
+            return $this->missing();
+        }
+        if (class_exists('\plugins\member\service\Member') && \plugins\member\service\Member::contentLocked('doc', (int) $doc['id'])) {
+            // 未登录或未购买：回到详情页，展示登录/购买入口，避免直接 403 让人无从下手
+            return redirect(DocLibrary::url($doc));
         }
         try {
             $abs = DocLibrary::absolutePath($doc);
         } catch (\Throwable $e) {
-            return response($e->getMessage(), 404);
+            return $this->missing('文件不见了', '文档记录还在，但服务器上的原文件找不到了，可能已经被移动或删除。');
         }
         Db::name('attachment')->where('id', $id)->inc('doc_downloads')->update();
         $name = (string) ($doc['name'] ?? ('document-' . $id . '.' . $doc['ext']));
         $name = str_replace(['/', '\\', '"'], '_', $name);
-        return download($abs, $name);
+        // 部分环境没装 fileinfo，ThinkPHP 的 download() 会因 finfo_open 未定义直接 500；
+        // 文档下载统一按二进制流返回，绕开 MIME 探测。
+        return download($abs, $name)->mimeType('application/octet-stream');
     }
 
     /** PDF 等浏览器可直接内嵌的文件，用于详情页 iframe */
     public function file(int $id = 0)
     {
-        $doc = DocLibrary::findPublic((string) $id);
+        $doc = DocLibrary::findPublicById($id);
         if (!$doc) {
-            return response('文档不存在或未公开', 404);
+            return $this->missing();
+        }
+        if (class_exists('\plugins\member\service\Member') && \plugins\member\service\Member::contentLocked('doc', (int) $doc['id'])) {
+            return redirect(DocLibrary::url($doc));
         }
         try {
             $abs = DocLibrary::absolutePath($doc);
         } catch (\Throwable $e) {
-            return response($e->getMessage(), 404);
+            return $this->missing('文件不见了', '文档记录还在，但服务器上的原文件找不到了，可能已经被移动或删除。');
         }
         $size = (int) @filesize($abs);
         if ($size > 30 * 1024 * 1024) {
@@ -168,6 +182,34 @@ class Docs extends BaseController
         $limit = max(1, min(2000, (int) $this->request->get('limit', '500')));
         $result = DocLibrary::rebuildAll($force, $limit);
         return json(['ok' => true, 'data' => $result]);
+    }
+
+    /**
+     * 文档不存在 / 未公开 / 会员专享：统一走主题化提示页，不再返回裸文字。
+     */
+    private function missing(
+        string $title = '',
+        string $text = '',
+        int $status = 404,
+        string $buttonText = '',
+        string $buttonUrl = ''
+    ) {
+        $title = $title !== '' ? $title : '这份资料暂时不在这儿';
+        $text  = $text !== '' ? $text : '可能是还没公开、已经被删除，或者链接里的编号不对。回资料库重新找一下。';
+        $html = View::theme('docs-missing', [
+            'nav'         => $this->nav(),
+            'pages'       => $this->pages(),
+            'docsTitle'   => DocLibrary::title(),
+            'docsIntro'   => DocLibrary::intro(),
+            'seoTitle'    => $title . ' - ' . DocLibrary::title() . ' - ' . setting('site_name', ''),
+            'seoKeywords' => setting('site_keywords', ''),
+            'seoDesc'     => $text,
+            'errorTitle'  => $title,
+            'errorText'   => $text,
+            'errorButtonText' => $buttonText !== '' ? $buttonText : '返回资料库',
+            'errorButtonUrl'  => $buttonUrl !== '' ? $buttonUrl : lang_path('/docs'),
+        ]);
+        return response($html, $status);
     }
 
     private function categoriesWithCounts(): array

@@ -13,7 +13,11 @@
       <?php if (!empty($doc['doc_indexed_at'])): ?><span>更新于 <?= e(substr((string) $doc['doc_indexed_at'], 0, 10)) ?></span><?php endif; ?>
     </div>
     <div class="docs-detail-actions">
-      <a class="docs-btn primary" href="<?= e(\app\service\DocLibrary::downloadUrl($doc)) ?>">下载原文件</a>
+      <?php if (!empty($doc['__member_locked'])): ?>
+        <a class="docs-btn primary" href="/member/login?redirect=<?= rawurlencode((string) request()->url()) ?>">登录会员阅读</a>
+      <?php else: ?>
+        <a class="docs-btn primary" href="<?= e(\app\service\DocLibrary::downloadUrl($doc)) ?>">下载原文件</a>
+      <?php endif; ?>
       <a class="docs-btn" href="/docs">返回资料库</a>
     </div>
   </section>
@@ -29,7 +33,7 @@
         <?php if (trim((string) $docText) === ''): ?>
         <p class="docs-empty-body">这个 PDF 没有文字层，浏览器里可以直接翻页查看；需要摘录内容请下载后处理。</p>
         <?php endif; ?>
-      <?php elseif ($renderMode === 'markdown' && trim((string) $docHtml) !== ''): ?>
+      <?php elseif (in_array($renderMode, ['markdown', 'table'], true) && trim((string) $docHtml) !== ''): ?>
         <div class="docs-content"><?= $docHtml ?></div>
       <?php elseif (trim((string) $docText) !== ''): ?>
         <div class="docs-plain"><?= e((string) $docText) ?></div>
