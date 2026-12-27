@@ -74,11 +74,32 @@
 .docs-content code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em;background:#eef4fb;padding:2px 5px;border-radius:4px}
 .docs-content pre code{background:none;padding:0;color:inherit}
 .docs-content img{max-width:100%;height:auto;border-radius:8px}
+.docs-content{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
+.docs-content h2{font-size:22px;font-weight:700}
+.docs-content h3{font-size:17px;font-weight:600}
 .docs-content hr{border:0;border-top:1px solid #e6edf6;margin:24px 0}
 .docs-content table{width:100%;border-collapse:collapse;margin:0 0 16px;font-size:13px}
 .docs-content th,.docs-content td{border:1px solid #e1e9f3;padding:8px 10px;text-align:left}
 .docs-content th{background:#f4f8fd}
 .md-table-wrap{overflow:auto}
+/* 富预览：Word/Excel/PPT 转出来的结构 */
+.docs-rich .dr-table-wrap{overflow:auto;margin:0 0 16px;border:1px solid #e4ecf6;border-radius:10px}
+.docs-rich .dr-table-wrap table{margin:0}
+.docs-rich .dr-fig{margin:16px 0;text-align:center}
+.docs-rich .dr-fig img{max-width:100%;height:auto;border-radius:9px;box-shadow:0 6px 20px rgba(30,60,90,.08)}
+.docs-rich p.dr-li{position:relative;padding-left:1.2em}
+.docs-rich p.dr-li:before{content:"·";position:absolute;left:.4em;color:#5c8fb8;font-weight:700}
+.docs-rich p.dr-center{text-align:center}
+.docs-rich p.dr-right{text-align:right}
+.docs-rich .dr-trunc{margin:0 0 14px;padding:10px 12px;font-size:12.5px;color:#8a6b3a;background:#fdf7ec;border-radius:8px}
+.docs-rich h2{scroll-margin-top:90px}
+.docs-rich .dr-sheet-title{margin-top:28px}
+.docs-rich .dr-slide{border:1px solid #e4ecf6;border-radius:12px;padding:16px 18px;margin:0 0 16px;background:linear-gradient(180deg,#fbfdff,#f6f9fd)}
+.docs-rich .dr-slide-no{font-size:11px;letter-spacing:.1em;color:#8ea4be;text-transform:uppercase;margin-bottom:8px}
+.docs-rich .dr-slide-text p{margin:0 0 8px}
+.docs-rich .dr-slide-text p:first-child{font-size:16px;font-weight:700;color:#14243c}
+.docs-rich .dr-slide-imgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.docs-rich .dr-slide-imgs .dr-fig{margin:0}
 .docs-plain{white-space:pre-wrap;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;font-size:14px;line-height:2;color:#33475b}
 .docs-side{display:flex;flex-direction:column;gap:14px}
 .docs-side-card{background:#fff;border:1px solid #e2eaf4;border-radius:14px;padding:18px}

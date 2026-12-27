@@ -167,7 +167,11 @@ if ($bestKey !== '') {
   </div>
   <nav class="nav">
     <div class="nav-search-box">
-      <input type="search" id="navSearch" class="nav-search" placeholder="搜索后台菜单…" autocomplete="off">
+      <div class="nav-search-field">
+        <svg class="nav-search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.4"></circle><path d="m16 16 4 4"></path></svg>
+        <input type="search" id="navSearch" class="nav-search" placeholder="搜索后台菜单" autocomplete="off" aria-label="搜索后台菜单">
+        <kbd class="nav-search-kbd" aria-hidden="true">/</kbd>
+      </div>
     </div>
     <?php foreach ($navGroups as $navGroupName => $navMenuItems): ?>
       <div class="nav-section" data-nav-section="<?= e($navGroupName) ?>">

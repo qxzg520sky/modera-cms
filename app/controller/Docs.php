@@ -80,15 +80,34 @@ class Docs extends BaseController
         $doc['doc_views'] = (int) ($doc['doc_views'] ?? 0) + 1;
 
         $text = DocLibrary::fullText($doc);
-        $mode = DocLibrary::renderMode((string) $doc['ext']);
+        $ext  = strtolower((string) $doc['ext']);
+        $mode = DocLibrary::renderMode($ext);
         $html = '';
+        $toc  = [];
+        $richError = '';
+
         if ($mode === 'markdown') {
             $html = \app\service\Markdown::toHtml($text);
-        } elseif (in_array(strtolower((string) $doc['ext']), ['docx', 'xlsx', 'doc', 'xls', 'csv'], true)
-            && strpos($text, "\t") !== false) {
-            // Office / CSV 抽出来的制表符文本按表格渲染，避免整页都是纯文本参数行。
-            $html = DocLibrary::textToHtml($text);
+        } elseif ($mode === 'pdf') {
+            // PDF 走 iframe，正文不动
+        } elseif (\app\service\DocRender::supports($ext)) {
+            // Word / Excel / PPT：解析成带标题、表格、图片的 HTML
+            $render = \app\service\DocRender::render($doc);
+            if (!empty($render['ok'])) {
+                $mode = 'rich';
+                $html = (string) $render['html'];
+                $toc  = (array) $render['toc'];
+            } else {
+                $richError = (string) ($render['error'] ?? '');
+                $html = DocRender::plainHtml($text, $ext);
+                $mode = 'text';
+            }
+        } elseif ($ext === 'csv') {
+            $html = \app\service\DocRender::plainHtml($text, 'csv');
             $mode = 'table';
+        } else {
+            $html = \app\service\DocRender::plainHtml($text, $ext);
+            $mode = 'text';
         }
 
         $catName = (string) ($doc['category_name'] ?? '');
@@ -109,6 +128,8 @@ class Docs extends BaseController
             'docTitle'    => DocLibrary::titleOf($doc),
             'docText'     => $text,
             'docHtml'     => $html,
+            'docToc'      => $toc,
+            'richError'   => $richError,
             'renderMode'  => $mode,
             'related'     => $related,
             'categories'  => $this->categoriesWithCounts(),

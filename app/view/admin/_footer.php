@@ -82,6 +82,20 @@
         if (q !== '') sec.classList.remove('is-collapsed');
       });
     });
+    // 按 / 聚焦菜单搜索，Esc 清空并失焦
+    document.addEventListener('keydown', function (e) {
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      var typing = /^(INPUT|TEXTAREA|SELECT)$/.test(tag) || (document.activeElement && document.activeElement.isContentEditable);
+      if (e.key === '/' && !typing) {
+        e.preventDefault();
+        input.focus();
+        input.select();
+      } else if (e.key === 'Escape' && document.activeElement === input) {
+        input.value = '';
+        input.dispatchEvent(new Event('input'));
+        input.blur();
+      }
+    });
   }
 })();
 

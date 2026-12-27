@@ -341,6 +341,31 @@ class DocExtractor
         throw new RuntimeException($warning);
     }
 
+    /** 供文档富预览用的 LibreOffice 可执行文件；找不到返回空串 */
+    public static function sofficePath(): string
+    {
+        static $cached = null;
+        if ($cached !== null) {
+            return $cached;
+        }
+        $bin = self::which('soffice');
+        if ($bin === '') {
+            $bin = self::which('libreoffice');
+        }
+        if ($bin === '' && DIRECTORY_SEPARATOR === '\\') {
+            foreach ([
+                'C:\\Program Files\\LibreOffice\\program\\soffice.exe',
+                'C:\\Program Files (x86)\\LibreOffice\\program\\soffice.exe',
+            ] as $guess) {
+                if (is_file($guess)) {
+                    $bin = $guess;
+                    break;
+                }
+            }
+        }
+        return $cached = $bin;
+    }
+
     private static function which(string $cmd): string
     {
         $path = @shell_exec('command -v ' . escapeshellarg($cmd) . ' 2>/dev/null');
