@@ -81,11 +81,16 @@ class Index extends BaseController
         $size = (int) setting('article_page_size', 10);
         $size = $size > 0 ? $size : 10;
 
-        // 首页排序：默认按发布时间（id），?sort=hot 按阅读量；只接受白名单，避免 SQL 注入
-        $sort     = strtolower(trim((string) $this->request->get('sort', '')));
-        $sort     = $sort === 'hot' ? 'hot' : 'new';
-        $sortOrder = function_exists('feed_sort_order') ? feed_sort_order('id desc') : ($sort === 'hot' ? 'views desc, id desc' : 'id desc');
-        $sortQuery = $sort === 'hot' ? '?sort=hot' : '';
+        // 首页排序：按兴趣 / 最新 / 热门 / 关注，档位统一交给 FeedSort 判断
+        // （没装千人千面时没有「按兴趣」，自动落到「最新」；最新按发布时间，不看 id）
+        $feedSort = function_exists('feed_sort_current') ? feed_sort_current() : 'new';
+        if (!in_array($feedSort, ['pz', 'new', 'hot', 'follow'], true)) {
+            $feedSort = 'new';
+        }
+        $sortOrder = $feedSort === 'hot' ? 'views desc, id desc' : 'create_time desc, id desc';
+        // 翻页、排序条都沿用当前档位，避免第 2 页跳回默认档
+        $sortQuery = ['pz' => '', 'new' => '?feed=new', 'hot' => '?sort=hot', 'follow' => '?sort=follow'][$feedSort];
+        $sort      = $feedSort === 'hot' ? 'hot' : 'new';   // 兼容仍读 $sort 的老主题
 
         $homeBuild = static fn () => Db::name('article')->where('status', 1)->where('is_top', 0);
         $total = (int) $homeBuild()->count();
@@ -110,10 +115,13 @@ class Index extends BaseController
             'total'        => $total,
             'pagerBase'    => lang_path('/') . $sortQuery,
             'sort'         => $sort,
+            'sortKey'      => $feedSort,
             'sortQuery'    => $sortQuery,
             'sortUrls'     => [
-                'new' => lang_path('/'),
-                'hot' => lang_path('/') . '?sort=hot',
+                'pz'     => lang_path('/'),
+                'new'    => lang_path('/') . '?feed=new',
+                'hot'    => lang_path('/') . '?sort=hot',
+                'follow' => lang_path('/') . '?sort=follow',
             ],
             'pages'        => $pages,
             'seoTitle'     => setting('site_name', '企业网站'),
