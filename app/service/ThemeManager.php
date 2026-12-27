@@ -89,6 +89,10 @@ class ThemeManager
      */
     public static function shotStamp(string $name): string
     {
+        static $cache = [];
+        if (isset($cache[$name])) {
+            return $cache[$name];
+        }
         if (!preg_match('/^[A-Za-z0-9_\-]{2,40}$/', $name)) {
             return '';
         }
@@ -97,7 +101,7 @@ class ThemeManager
             return '';
         }
         $hash = @md5_file($file);
-        return $hash !== false ? substr($hash, 0, 10) : (string) filemtime($file);
+        return $cache[$name] = ($hash !== false ? substr($hash, 0, 10) : (string) filemtime($file));
     }
 
     public static function thumbnail(string $name, int $width = 480, int $height = 300): string

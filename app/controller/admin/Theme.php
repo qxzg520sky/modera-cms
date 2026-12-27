@@ -13,7 +13,7 @@ class Theme extends Base
         $list = ThemeManager::scan();
         // 缩略图改为按需生成：列表首屏只输出地址，由浏览器 lazy 加载时逐个请求并缓存，
         // 避免一次打开后台就要同步生成 50 张 WebP 导致首屏 4~5 秒。
-        // URL 必须带截图版本（mtime），否则主题换了 screenshot.png 后浏览器会继续用旧缓存图。
+        // URL 必须带截图内容版本，否则主题换了 screenshot.png 后浏览器会继续用旧缓存图。
         foreach ($list as &$item) {
             $name = (string) $item['name'];
             $ver = ThemeManager::shotStamp($name);
