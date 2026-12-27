@@ -32,6 +32,11 @@ class ThemeManager
         $list = [];
         foreach (glob($dir . '/*', GLOB_ONLYDIR) as $path) {
             $name = basename($path);
+            // 跳过手工备份目录（chaoxi.bak-20261227 之类），它们带着同一份 theme.json，
+            // 不排除就会被当成第二个主题列出来，而且名字带点还删不掉
+            if (PluginManager::isBackupDir($name)) {
+                continue;
+            }
             $json = $path . '/theme.json';
             try {
                 $meta = is_file($json) ? (json_decode((string) file_get_contents($json), true) ?: []) : [];
