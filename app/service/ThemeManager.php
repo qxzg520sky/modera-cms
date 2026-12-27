@@ -83,6 +83,23 @@ class ThemeManager
      * 生成后台列表用的轻量缩略图（480×300 WebP，顶部裁切）。
      * 返回 public 下的访问路径；无原图或 GD 不可用时返回空字符串。
      */
+    /**
+     * 主题截图版本号。用内容哈希而不是 filemtime，避免换图时保留了旧时间戳
+     * （解压 / cp -p 都会带走 mtime）导致缩略图和浏览器缓存都不刷新。
+     */
+    public static function shotStamp(string $name): string
+    {
+        if (!preg_match('/^[A-Za-z0-9_\-]{2,40}$/', $name)) {
+            return '';
+        }
+        $file = root_path() . 'themes/' . $name . '/screenshot.png';
+        if (!is_file($file)) {
+            return '';
+        }
+        $hash = @md5_file($file);
+        return $hash !== false ? substr($hash, 0, 10) : (string) filemtime($file);
+    }
+
     public static function thumbnail(string $name, int $width = 480, int $height = 300): string
     {
         if (!preg_match('/^[A-Za-z0-9_\-]{2,40}$/', $name)) {
@@ -96,7 +113,10 @@ class ThemeManager
         if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
             return '';
         }
-        $stamp = (string) filemtime($srcFile);
+        $stamp = self::shotStamp($name);
+        if ($stamp === '') {
+            $stamp = (string) filemtime($srcFile);
+        }
         $file  = $dir . '/' . $name . '-' . $stamp . '-' . $width . 'x' . $height . '.webp';
         if (is_file($file) && filesize($file) > 0) {
             return '/uploads/theme-thumbs/' . basename($file);
