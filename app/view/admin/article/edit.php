@@ -120,11 +120,11 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
 
   <aside class="at-side">
     <div class="at-tabs">
-      <button type="button" class="at-tab <?= empty($contentMedia) ? 'on' : '' ?>" data-pane="opt">选项</button>
-      <button type="button" class="at-tab <?= !empty($contentMedia) ? 'on' : '' ?>" data-pane="att">附件<?php if (!empty($contentMedia)): ?><span class="cnt"><?= count($contentMedia) ?></span><?php endif; ?></button>
+      <button type="button" class="at-tab on" data-pane="opt">选项</button>
+      <button type="button" class="at-tab" data-pane="att">附件<?php if (!empty($contentMedia)): ?><span class="cnt"><?= count($contentMedia) ?></span><?php endif; ?></button>
     </div>
 
-    <div class="at-pane <?= empty($contentMedia) ? 'on' : '' ?>" id="at-pane-opt">
+    <div class="at-pane on" id="at-pane-opt">
       <div class="at-box">
         <h4>发布</h4>
         <div class="at-field">
@@ -177,7 +177,7 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
       </div>
     </div>
 
-    <div class="at-pane <?= !empty($contentMedia) ? 'on' : '' ?>" id="at-pane-att">
+    <div class="at-pane" id="at-pane-att">
       <div class="at-box">
         <h4>媒体库</h4>
         <?= media_picker_button('content') ?>
@@ -350,7 +350,8 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
     out.push({url: url, name: name, ext: ext, type: type});
   }
   function mediaFromHtml(html) {
-    var doc = new DOMParser().parseFromString(html || '', 'text/html');
+    html = String(html || '');
+    var doc = new DOMParser().parseFromString(html, 'text/html');
     var out = [], seen = {};
     doc.querySelectorAll('img[src]').forEach(function (img) {
       addMedia(out, seen, img.getAttribute('src'), img.getAttribute('alt'), 'image');
@@ -361,6 +362,14 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
     });
     doc.querySelectorAll('video[src]').forEach(function (v) { addMedia(out, seen, v.getAttribute('src'), '', 'video'); });
     doc.querySelectorAll('audio[src]').forEach(function (a) { addMedia(out, seen, a.getAttribute('src'), '', 'audio'); });
+    // Markdown 编辑器（Vditor）模式：正文是 ![](url) / [](url)
+    var md;
+    var reImg = /!\[([^\]]*)\]\(\s*([^)\s]+)/g;
+    while ((md = reImg.exec(html)) !== null) addMedia(out, seen, md[2], md[1], 'image');
+    var reLink = /\[([^\]]*)\]\(\s*([^)\s]+)/g;
+    while ((md = reLink.exec(html)) !== null) {
+      if (mediaFileExts.indexOf(mediaExt(md[2])) !== -1) addMedia(out, seen, md[2], md[1], '');
+    }
     return out.slice(0, 80);
   }
   function renderMedia(items) {
@@ -420,6 +429,8 @@ $publishVal = !empty($r['create_time']) ? date('Y-m-d\TH:i', strtotime((string) 
     form.addEventListener('input', scheduleMediaScan);
     form.addEventListener('change', scheduleMediaScan);
     form.addEventListener('submit', scanMedia);
+    // 编辑器初始化完成后同步一次，避免服务端渲染与编辑器内容不一致
+    setTimeout(scanMedia, 400);
   }
   function insertHtml(item) {
     var url = esc(item.url), name = item.name || '';

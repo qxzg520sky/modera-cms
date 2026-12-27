@@ -89,7 +89,96 @@ class Article extends Base
             'cats'               => Db::name('category')->order('sort asc, id asc')->select()->toArray(),
             'attachments'        => $attachments,
             'articleCategoryIds' => $articleCategoryIds,
+            'contentMedia'       => $this->scanContentMedia((string) ($row['content'] ?? '')),
         ]);
+    }
+
+    /**
+     * 从正文 HTML 里抽出实际引用的图片/视频/音频/附件，供后台「正文媒体」展示。
+     * 只在渲染时解析，不落库，正文删掉对应项就自动消失。
+     */
+    private function scanContentMedia(string $html): array
+    {
+        if (trim($html) === '') {
+            return [];
+        }
+        $out  = [];
+        $seen = [];
+        $add  = static function (string $url, string $name, string $type) use (&$out, &$seen): void {
+            $url = trim(html_entity_decode($url, ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+            if ($url === '' || preg_match('/^(data|javascript|mailto|tel):/i', $url) || isset($seen[$url])) {
+                return;
+            }
+            $seen[$url] = 1;
+            $ext  = strtolower((string) pathinfo((string) parse_url($url, PHP_URL_PATH), PATHINFO_EXTENSION));
+            if ($type === '') {
+                $type = match (true) {
+                    in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'avif'], true) => 'image',
+                    in_array($ext, ['mp4', 'mov', 'webm', 'm4v', 'avi', 'mkv'], true)                   => 'video',
+                    in_array($ext, ['mp3', 'wav', 'm4a', 'ogg', 'flac'], true)                         => 'audio',
+                    default                                                                             => 'file',
+                };
+            }
+            if ($name === '') {
+                $name = $ext !== '' ? rawurldecode(basename((string) parse_url($url, PHP_URL_PATH))) : $url;
+            }
+            $name = trim((string) preg_replace('/\s+/u', ' ', strip_tags($name)));
+            $name = (string) preg_replace('/^\[附件\]\s*/u', '', $name);
+            if ($name === '') {
+                $name = '媒体文件';
+            }
+            $out[] = ['url' => $url, 'name' => mb_substr($name, 0, 80), 'ext' => $ext, 'type' => $type];
+        };
+
+        if (preg_match_all('/<img\b[^>]*>/i', $html, $m)) {
+            foreach ($m[0] as $tag) {
+                if (!preg_match('/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $tag, $s)) {
+                    continue;
+                }
+                $alt = preg_match('/\balt\s*=\s*["\']([^"\']*)["\']/i', $tag, $a) ? $a[1] : '';
+                $add($s[1], $alt, 'image');
+            }
+        }
+
+        if (preg_match_all('/<(video|audio)\b([^>]*)>/i', $html, $m, PREG_SET_ORDER)) {
+            foreach ($m as $hit) {
+                if (!preg_match('/\bsrc\s*=\s*["\']([^"\']+)["\']/i', $hit[2], $s)) {
+                    continue;
+                }
+                $add($s[1], '', strtolower($hit[1]));
+            }
+        }
+
+        $fileExts = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip', 'rar', '7z', 'txt', 'csv', 'md', 'mp4', 'mov', 'webm', 'mp3', 'wav', 'm4a'];
+        if (preg_match_all('/<a\b([^>]*)>(.*?)<\/a>/is', $html, $m, PREG_SET_ORDER)) {
+            foreach ($m as $hit) {
+                if (!preg_match('/\bhref\s*=\s*["\']([^"\']+)["\']/i', $hit[1], $s)) {
+                    continue;
+                }
+                $ext = strtolower((string) pathinfo((string) parse_url($s[1], PHP_URL_PATH), PATHINFO_EXTENSION));
+                if (!in_array($ext, $fileExts, true)) {
+                    continue;
+                }
+                $add($s[1], strip_tags($hit[2]), '');
+            }
+        }
+
+        // Markdown 编辑器（Vditor）模式：正文存的是 ![](url) / [](url)
+        if (preg_match_all('/!\[([^\]]*)\]\(\s*([^)\s]+)/u', $html, $m, PREG_SET_ORDER)) {
+            foreach ($m as $hit) {
+                $add($hit[2], $hit[1], 'image');
+            }
+        }
+        if (preg_match_all('/\[([^\]]*)\]\(\s*([^)\s]+)/u', $html, $m, PREG_SET_ORDER)) {
+            foreach ($m as $hit) {
+                $ext = strtolower((string) pathinfo((string) parse_url($hit[2], PHP_URL_PATH), PATHINFO_EXTENSION));
+                if (in_array($ext, $fileExts, true)) {
+                    $add($hit[2], $hit[1], '');
+                }
+            }
+        }
+
+        return array_slice($out, 0, 80);
     }
 
     public function save()
