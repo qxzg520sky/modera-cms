@@ -32,7 +32,7 @@ class ModuleMarket
     }
 
     /** 主题包必须包含的基础页面与样式，防止残缺包导致前台裸 HTML */
-    private const REQUIRED_THEME_FILES = ['index.php', 'list.php', 'article.php', 'page.php', 'style.css'];
+    private const REQUIRED_THEME_FILES = ['index.php', 'list.php', 'article.php', 'page.php'];
 
     /**
      * 扫描模块仓库里的 zip 包
@@ -197,6 +197,10 @@ class ModuleMarket
                     $missing[] = $required;
                 }
             }
+            // 样式文件命名各主题不一样（style.css / pc.css+m.css / assets/css/*.css），只要有 css 就算完整
+            if (!$missing && !self::hasStylesheet($src)) {
+                $missing[] = '样式文件（*.css）';
+            }
             if ($missing) {
                 self::removeDir($tmp);
                 return [false, '主题包不完整，缺少必需文件：' . implode('、', $missing)];
@@ -288,6 +292,24 @@ class ModuleMarket
             return [false, '删除失败'];
         }
         return [true, '模块包已删除'];
+    }
+
+    /** 主题包里是否存在任意 .css（根目录或子目录，最多下探三层） */
+    private static function hasStylesheet(string $dir, int $depth = 3): bool
+    {
+        foreach (scandir($dir) ?: [] as $item) {
+            if ($item === '.' || $item === '..') {
+                continue;
+            }
+            $path = $dir . DIRECTORY_SEPARATOR . $item;
+            if (is_file($path) && strtolower((string) pathinfo($item, PATHINFO_EXTENSION)) === 'css') {
+                return true;
+            }
+            if ($depth > 0 && is_dir($path) && self::hasStylesheet($path, $depth - 1)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static function copyDir(string $src, string $dst): bool
