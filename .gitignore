@@ -32,11 +32,10 @@ Thumbs.db
 # 在线更新用的核心包
 !/dist/modera-update.zip
 
-# ===== 核心仓库只收自带主题与插件，本地演示/市场内容不追踪 =====
+# ===== 核心仓库只收默认主题 default 与 example/market 插件，其余走应用市场 =====
 /themes/*
 !/themes/default/
-!/themes/shiqi/
-!/themes/suye/
+/plugins/seo/
 *.bak-*
 /public/_theme_legacy_*/
 # ===== 市场插件（分发走市场，不进核心仓库）=====

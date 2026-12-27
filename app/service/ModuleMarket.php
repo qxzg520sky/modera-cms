@@ -26,8 +26,8 @@ class ModuleMarket
     public static function core(): array
     {
         return [
-            'theme'  => ['default', 'shiqi', 'suye'],
-            'plugin' => ['example', 'market', 'seo'],
+            'theme'  => ['default'],
+            'plugin' => ['example', 'market'],
         ];
     }
 
