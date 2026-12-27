@@ -812,7 +812,19 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-ridge.zip",
       "size": 4733302,
       "sha256": "a919895793aa13bf6e4452d8c78dd04343ee1c0d38c74bedd2195c697a9b8658"
+    },
+    {
+      "type": "theme",
+      "name": "lumen",
+      "title": "Lumen · 设计师博客",
+      "version": "1.0.3",
+      "author": "转眼天涯",
+      "description": "面向个人设计师与空间写作者的博客主题：深色导航、大图轮播与双图推荐、图文日志流、热门排行、标签云、归档和友链侧栏；支持兴趣排序、最新、热门与关注切换，PC 与手机自适应。所有栏目、文章、图片、简介和联系方式均读取后台数据或模板设置。前台入口按插件状态自动增删：装了在线客服、AI 问答、商城、会员、多语言插件就出现对应入口与购物车数量，没装则整块不输出、不留空占位；站内搜索、RSS、返回顶部、社交与公众号、友情链接均在模板设置里开关。",
+      "file": "themes/theme-lumen.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-lumen.zip",
+      "size": 1152090,
+      "sha256": "4413a3432abed4eb9cbcfc5934e2f94d51ccc2d82f54ad1ddfd4e9eb86933b42"
     }
   ],
-  "updated_at": "2026-12-27 09:29:57"
+  "updated_at": "2026-12-27 09:46:08"
 }
