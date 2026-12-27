@@ -17,6 +17,31 @@ class PluginManager
     /** 兼容尚无 TEXT 字段的老库：单条描述最多保留 480 个字符 */
     private const DESC_SAFE_LENGTH = 480;
 
+    /**
+     * 判断一个目录名是不是「插件备份/临时目录」，扫描和启用都要跳过。
+     * 插件目录里常见 xx.bak-20261225、xx.old、_backup 这种手工备份，
+     * 它们同样带 plugin.json，不排除就会被当成第二个插件注册并一起执行钩子。
+     */
+    public static function isBackupDir(string $name): bool
+    {
+        if ($name === '' || $name === '.' || $name === '..') {
+            return true;
+        }
+        // 隐藏目录、下划线开头（_market/_backup 之类）
+        if (preg_match('/^[._]/', $name) === 1) {
+            return true;
+        }
+        // xx.bak / xx.bak-20261225 / xx.old / xx.backup / xx.copy / xx.orig / xx.tmp
+        if (preg_match('/\.(bak|old|backup|copy|orig|tmp|save|swp)(?:[-._]|$)/i', $name) === 1) {
+            return true;
+        }
+        // xx-20261225 / xx_20261225 这类带日期后缀的目录
+        if (preg_match('/[-_]20\d{6}(?:[-_].*)?$/', $name) === 1) {
+            return true;
+        }
+        return false;
+    }
+
     /** 扫描插件目录并同步到数据库（单个插件异常不影响其他插件） */
     public static function scan(): array
     {
@@ -24,6 +49,9 @@ class PluginManager
         $list = [];
         foreach (glob($dir . '/*', GLOB_ONLYDIR) as $path) {
             $name = basename($path);
+            if (self::isBackupDir($name)) {
+                continue;
+            }
             $json = $path . '/plugin.json';
             if (!is_file($json)) {
                 continue;
@@ -88,9 +116,22 @@ class PluginManager
         static $cache = null;
         if ($cache === null) {
             try {
-                $cache = Db::name('plugin')->where('enabled', 1)->column('name');
+                $names = (array) Db::name('plugin')->where('enabled', 1)->column('name');
             } catch (\Throwable $e) {
-                $cache = [];
+                $names = [];
+            }
+            // 历史脏数据兜底：库里可能还留着 xx.bak-20261225 这种备份目录记录，
+            // 它们会让钩子跑两遍（比如两个「千人千面」同时输出）。这里按目录名过滤掉。
+            $cache = [];
+            foreach ($names as $name) {
+                $name = (string) $name;
+                if ($name === '' || self::isBackupDir($name)) {
+                    continue;
+                }
+                if (!is_dir(root_path() . 'plugins/' . $name)) {
+                    continue;
+                }
+                $cache[] = $name;
             }
         }
         return $cache;
