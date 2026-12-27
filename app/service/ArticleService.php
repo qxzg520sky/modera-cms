@@ -36,7 +36,27 @@ class ArticleService
             }
         }
 
-        $categoryId = (int) ($data['category_id'] ?? ($existing['category_id'] ?? 0));
+        // 多栏目：category_ids 按勾选顺序提交，第一个作为主栏目写进 article.category_id，
+        // 其余写进 article_category 透视表（列表、侧栏、RSS 都读这张表）。
+        // 未提交 category_ids 的调用方（AI 生成、采集、迁移）仍走单栏目的老逻辑。
+        $hasMulti = array_key_exists('category_ids', $data);
+        $catIds   = [];
+        if ($hasMulti) {
+            foreach ((array) $data['category_ids'] as $cid) {
+                $cid = (int) $cid;
+                if ($cid > 0 && !in_array($cid, $catIds, true)) {
+                    $catIds[] = $cid;
+                }
+            }
+            if ($catIds) {
+                $valid = array_map('intval', Db::name('category')->whereIn('id', $catIds)->column('id'));
+                $catIds = array_values(array_filter($catIds, static fn ($cid) => in_array($cid, $valid, true)));
+            }
+        }
+
+        $categoryId = $hasMulti
+            ? (int) ($catIds[0] ?? 0)
+            : (int) ($data['category_id'] ?? ($existing['category_id'] ?? 0));
         $category   = $categoryId > 0 ? Db::name('category')->where('id', $categoryId)->find() : null;
         if ($categoryId > 0 && !$category) {
             throw new \RuntimeException('请选择有效的文章栏目');
@@ -128,6 +148,17 @@ class ArticleService
             }
             $savedId = (int) Db::name('article')->insertGetId($row);
             $created = true;
+        }
+
+        if ($hasMulti) {
+            Db::name('article_category')->where('article_id', $savedId)->delete();
+            if ($catIds) {
+                $links = [];
+                foreach ($catIds as $idx => $cid) {
+                    $links[] = ['article_id' => $savedId, 'category_id' => $cid, 'sort_no' => $idx];
+                }
+                Db::name('article_category')->insertAll($links);
+            }
         }
 
         self::clearCaches();

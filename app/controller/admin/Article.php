@@ -22,7 +22,9 @@ class Article extends Base
                 $q->whereLike('title', '%' . $kw . '%');
             }
             if ($catId > 0) {
-                $q->where('category_id', $catId);
+                // 多栏目：主栏目与副栏目都算命中
+                $p = (string) config('database.connections.mysql.prefix');
+                $q->whereRaw("(`category_id` = {$catId} OR `id` IN (SELECT `article_id` FROM `{$p}article_category` WHERE `category_id` = {$catId}))");
             }
             return $q;
         };
@@ -70,12 +72,23 @@ class Article extends Base
             $a['size_text'] = \app\controller\admin\Attachment::sizeText((int) $a['size']);
         }
         unset($a);
+
+        // 已归属栏目（多选）：优先读透视表，老文章兜底读主栏目
+        $articleCategoryIds = [];
+        if ($id) {
+            $articleCategoryIds = array_map('intval', Db::name('article_category')->where('article_id', $id)->order('sort_no asc, category_id asc')->column('category_id'));
+            if (!$articleCategoryIds && (int) ($row['category_id'] ?? 0) > 0) {
+                $articleCategoryIds = [(int) $row['category_id']];
+            }
+        }
+
         return $this->view('article/edit', [
-            'active'      => 'article',
-            'pageTitle'   => $id ? '编辑文章' : '发布文章',
-            'row'         => $row ?: [],
-            'cats'        => Db::name('category')->order('sort asc, id asc')->select()->toArray(),
-            'attachments' => $attachments,
+            'active'             => 'article',
+            'pageTitle'          => $id ? '编辑文章' : '发布文章',
+            'row'                => $row ?: [],
+            'cats'               => Db::name('category')->order('sort asc, id asc')->select()->toArray(),
+            'attachments'        => $attachments,
+            'articleCategoryIds' => $articleCategoryIds,
         ]);
     }
 
@@ -83,9 +96,12 @@ class Article extends Base
     {
         $id   = (int) $this->request->post('id', 0);
         $wasNew = $id === 0;
+        // 多栏目：category_ids[] 按勾选顺序提交，第一个就是主栏目
+        $catIds = array_values(array_unique(array_filter(array_map('intval', (array) $this->request->post('category_ids', [])))));
         $data = [
             'id'              => $id,
-            'category_id'     => (int) $this->request->post('category_id', 0),
+            'category_id'     => $catIds ? $catIds[0] : (int) $this->request->post('category_id', 0),
+            'category_ids'    => $catIds,
             'title'           => trim((string) $this->request->post('title', '')),
             'slug'            => trim((string) $this->request->post('slug', '')),
             'cover'           => trim((string) $this->request->post('cover', '')),
