@@ -824,7 +824,19 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-lumen.zip",
       "size": 1152090,
       "sha256": "4413a3432abed4eb9cbcfc5934e2f94d51ccc2d82f54ad1ddfd4e9eb86933b42"
+    },
+    {
+      "type": "theme",
+      "name": "quarto",
+      "title": "Quarto 四开本 · 技术博客模板",
+      "version": "1.0.0",
+      "author": "转眼天涯",
+      "description": "像翻一本技术刊物那样读博客的原创双栏主题：墨蓝顶栏 #0a0f1c、冷灰纸面 #eef1f6、电光蓝 #2f6bff 与青色点缀，衬线标题配等宽元信息，不铺米色、不做大字报。首页整幅头图（标题、说明、双按钮、文章数/栏目数/总阅读指标）、大图头条 + 双图荐读、频道分类 chips、最新笔记列表（按兴趣 / 最新 / 热门 / 关注四档切换，翻页保持当前档位，第二页起不再重复头条位）、右侧博主名片、分类目录、热门阅读 01-05、标签云、归档与订阅卡。分类页带刊头，文章页有阅读进度条、自动目录、代码复制、上一篇下一篇与评论区，单页、搜索结果沿用同一版式。所有栏目、文章、图片、简介、联系方式均读后台数据或模板设置；会员、商城、AI 问答、在线客服、多语言等前台入口按插件是否启用来增删，没装就整块不输出；桌面、平板、手机同一套自适应模板；内置 6 张原创配图与几何字标。",
+      "file": "themes/theme-quarto.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-quarto.zip",
+      "size": 1431714,
+      "sha256": "c1887f2e0965e75801c39f186c85cc308f0dc1e1d88f7f9b7aa76f0bfc2cb9c7"
     }
   ],
-  "updated_at": "2026-12-27 17:48:37"
+  "updated_at": "2026-12-28 08:12:31"
 }
