@@ -184,13 +184,13 @@
       "type": "plugin",
       "name": "ai",
       "title": "AI 写作与知识库",
-      "version": "1.4.4",
+      "version": "1.4.5",
       "author": "Modera",
-      "description": "AI 写作、批量生成、站内知识库问答、定时发布，支持 n8n / 自动化 API；知识库会召回系统文档库里的公开文档；前台 /ai 带问题字数、提问冷却、每 IP 时/日次数、全站每日 token 预算、同问缓存和只答站内资料等防刷限制。1.4.4 重建知识库时自动排除会员专享文章与文档，避免 AI 问答把会员内容当公开资料答出来。",
+      "description": "后台接入 Ollama 或 OpenAI 兼容模型，支持单篇写作、单文档批量拆分多篇文章（草稿/发布/定时发布/后台队列）与站内知识库检索；批量生成改由服务端后台执行，关掉页面也能继续写；n8n / 自动化 API 新增采集入库接口，外部 RSS / 抓取条目可直接存为草稿，按来源链接去重，可选先让 AI 润色改写；前台 /ai 问答带多层防刷：问题字数、请求冷却、每 IP 时/日次数、全站每日 token 预算、同问缓存，可设置只回答站内资料。",
       "file": "plugins/plugin-ai.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-ai.zip",
-      "size": 87456,
-      "sha256": "6e986e36bd978ad920652c6e16474b50b665e145a973f13fca71300e40f75bf4"
+      "size": 89561,
+      "sha256": "bf06a81476b226e39f0969bdd687770b95d38f2d0151f5392e192cb6ec931c38"
     },
     {
       "type": "plugin",
@@ -862,5 +862,5 @@
       "sha256": "04ee38ebd68e002714245a5742965615f7542e140fafc64ca17301a295589eb0"
     }
   ],
-  "updated_at": "2026-12-31 15:49:09"
+  "updated_at": "2027-01-01 00:16:56"
 }
