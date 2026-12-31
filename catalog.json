@@ -535,13 +535,13 @@
       "type": "plugin",
       "name": "market",
       "title": "应用市场",
-      "version": "1.3.6",
+      "version": "1.3.7",
       "author": "Modera",
-      "description": "在线浏览并下载安装 Modera 插件与模板；自动比对云端版本，已安装模块可一键在线升级，升级前自动备份旧版。模板缩略图随插件一起打包，后台直接显示模板效果，不依赖外部演示站或网络。程序默认只带 default 模板和 example 插件，其余模块从应用市场按需获取。1.3.6 同步市场目录：豆坊机械 doufang 1.0.0（豆制品加工设备企业模板），并补齐 lumen、quarto 的卡片缩略图。",
+      "description": "在线浏览并下载安装 Modera 插件与模板；自动比对云端版本，已安装模块可一键在线升级，升级前自动备份旧版。模板缩略图随插件一起打包，后台直接显示模板效果，不依赖外部演示站或网络。程序默认只带 default 模板和 example 插件，其余模块从应用市场按需获取。1.3.7 同步市场目录：黑讯 blacknews 1.0.0（新闻门户模板）；1.3.6 曾同步豆坊机械 doufang 1.0.0 并补齐 lumen、quarto 的卡片缩略图。",
       "file": "plugins/plugin-market.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-market.zip",
-      "size": 2004711,
-      "sha256": "8060c96afd1e463ec57786a490f0f36d1fc0a86c790fc19be43a46f3c1d71c79"
+      "size": 2044254,
+      "sha256": "663a9bf04f9928a20be7b515bd60e1983960d1a2be24f0db2accc69ef129dd3c"
     },
     {
       "type": "theme",
@@ -848,7 +848,19 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-doufang.zip",
       "size": 2463977,
       "sha256": "aae7502e05a15e08a67ae7682f1679b503f0232f43082f44242b7722806c9e70"
+    },
+    {
+      "type": "theme",
+      "name": "blacknews",
+      "title": "黑讯 · 新闻门户网站模板",
+      "version": "1.0.0",
+      "author": "转眼天涯",
+      "description": "为新闻门户、行业媒体与资讯博客做的主题：墨黑 + 报橙 + 纯白，版式取自经典 Enews 新闻模板（深色顶条与主导航、报头加广告位、日期块快讯跑马灯、大图头条配右侧三条、带分类标签的文章卡网格、热门/最新选项卡侧栏、编号热榜、图集横排、深色页脚），换成更克制的字号与更密的信息节奏，不用米色底。栏目板块、头条、热榜、图集全部读后台栏目与文章，板块数量随栏目自动增减；模板设置里能改站名、口号、快讯、广告位、标签云、订阅说明与代码注入。电脑、平板、手机共用同一套响应式模板，中英文可切换，客服、AI 问答、商城、会员入口按插件是否启用条件渲染。",
+      "file": "themes/theme-blacknews.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-blacknews.zip",
+      "size": 2543501,
+      "sha256": "1fa2fd9e32bce8cc3cbfef9a1e855d4bd20db148ebf7a6dbae66cec3a65a5629"
     }
   ],
-  "updated_at": "2026-12-31 14:58:41"
+  "updated_at": "2026-12-31 15:40:00"
 }
