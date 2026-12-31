@@ -535,13 +535,13 @@
       "type": "plugin",
       "name": "market",
       "title": "应用市场",
-      "version": "1.3.5",
+      "version": "1.3.6",
       "author": "Modera",
-      "description": "在线浏览并下载安装 Modera 插件与模板；自动比对云端版本，已安装模块可一键在线升级，升级前自动备份旧版。模板缩略图随插件一起打包，后台直接显示模板效果，不依赖外部演示站或网络。程序默认只带 default 模板和 example 插件，其余模块从应用市场按需获取。1.3.4 更新 Pulse 浮光志 1.0.3 缩略图，并同步轮播插件 1.1.1 修复。",
+      "description": "在线浏览并下载安装 Modera 插件与模板；自动比对云端版本，已安装模块可一键在线升级，升级前自动备份旧版。模板缩略图随插件一起打包，后台直接显示模板效果，不依赖外部演示站或网络。程序默认只带 default 模板和 example 插件，其余模块从应用市场按需获取。1.3.6 同步市场目录：豆坊机械 doufang 1.0.0（豆制品加工设备企业模板），并补齐 lumen、quarto 的卡片缩略图。",
       "file": "plugins/plugin-market.zip",
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/plugins/plugin-market.zip",
-      "size": 1894126,
-      "sha256": "ef2d1ec0536cc538bc81c201120a6f13fef7fdc6bb9c37edf2e14de28f5787db"
+      "size": 2004711,
+      "sha256": "8060c96afd1e463ec57786a490f0f36d1fc0a86c790fc19be43a46f3c1d71c79"
     },
     {
       "type": "theme",
@@ -836,7 +836,19 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-quarto.zip",
       "size": 1431714,
       "sha256": "c1887f2e0965e75801c39f186c85cc308f0dc1e1d88f7f9b7aa76f0bfc2cb9c7"
+    },
+    {
+      "type": "theme",
+      "name": "doufang",
+      "title": "豆坊机械 · 豆制品加工设备企业模板",
+      "version": "1.0.0",
+      "author": "转眼天涯",
+      "description": "豆制品加工设备企业站模板：墨青 + 冷白 + 工业黄，版式取自机械设备企业站（顶条热线、品牌头与站内搜索、带下拉的主导航、全宽轮播、搜索与公告跑马灯、六宫格快速导航、按系列切换的产品网格、工艺流程横排、车间实力、新闻双栏、案例与证书、友情链接与深色页脚、右侧悬浮），标题克制、信息密度高，不做大字报。产品、新闻、案例、证书、工艺全部读后台栏目与文章，模板设置里能改品牌、电话、地址、指标、公告与代码注入。电脑、平板、手机共用同一套响应式模板，中英文可切换，客服、AI 问答、商城、会员入口按插件是否启用条件渲染。",
+      "file": "themes/theme-doufang.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-doufang.zip",
+      "size": 2463976,
+      "sha256": "bb53c008c7058f3ec7adbdcbbe6cb61785fd561abe67dbdbc8159826b5b6aaab"
     }
   ],
-  "updated_at": "2026-12-28 08:12:31"
+  "updated_at": "2026-12-31 14:42:30"
 }
