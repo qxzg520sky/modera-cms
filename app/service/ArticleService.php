@@ -103,6 +103,7 @@ class ArticleService
             'seo_title'       => trim((string) ($data['seo_title'] ?? ($existing['seo_title'] ?? ''))),
             'seo_keywords'    => trim((string) ($data['seo_keywords'] ?? ($existing['seo_keywords'] ?? ''))),
             'seo_description' => trim((string) ($data['seo_description'] ?? ($existing['seo_description'] ?? ''))),
+            'external_url'    => trim((string) ($data['external_url'] ?? ($existing['external_url'] ?? ''))),
             'allow_comment'   => ((int) ($data['allow_comment'] ?? ($existing['allow_comment'] ?? 1)) === 1) ? 1 : 0,
             'update_time'     => $now,
         ];

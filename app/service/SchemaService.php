@@ -11,7 +11,7 @@ use think\facade\Db;
  */
 class SchemaService
 {
-    public const VERSION = 8;
+    public const VERSION = 9;
 
     public static function ensure(): void
     {
@@ -107,6 +107,15 @@ class SchemaService
                 $cols = Db::query("SHOW COLUMNS FROM `{$p}article` LIKE 'allow_comment'");
                 if (!$cols) {
                     Db::execute("ALTER TABLE `{$p}article` ADD COLUMN `allow_comment` tinyint(3) NOT NULL DEFAULT '1' AFTER `is_top`");
+                }
+            } catch (\Throwable $e) {
+            }
+
+            // 采集/来源追踪：记录原文链接，AI 插件采集入库接口按它去重。
+            try {
+                $cols = Db::query("SHOW COLUMNS FROM `{$p}article` LIKE 'external_url'");
+                if (!$cols) {
+                    Db::execute("ALTER TABLE `{$p}article` ADD COLUMN `external_url` varchar(255) NOT NULL DEFAULT '' AFTER `cover`");
                 }
             } catch (\Throwable $e) {
             }

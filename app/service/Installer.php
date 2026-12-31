@@ -313,6 +313,7 @@ class Installer
   `title` varchar(200) NOT NULL DEFAULT '',
   `slug` varchar(120) NOT NULL DEFAULT '',
   `cover` varchar(255) NOT NULL DEFAULT '',
+  `external_url` varchar(255) NOT NULL DEFAULT '',
   `summary` varchar(500) NOT NULL DEFAULT '',
   `content` longtext,
   `author` varchar(50) NOT NULL DEFAULT '',
