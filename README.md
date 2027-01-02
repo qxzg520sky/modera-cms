@@ -55,7 +55,7 @@ git clone https://gitee.com/51iqx/modera-cms.git
 
 ### 2. 配置站点
 
-Apache 直接把网站根目录设为 `public/`，项目自带 `.htaccess`。Nginx 使用：
+Apache 直接把网站根目录设为 `public/`，项目自带 `.htaccess`。规则用 ThinkPHP 官方兼容写法 `index.php?s=/$1`，直接读 `$_GET['s']` 取路由，不依赖服务器透传 PATH_INFO，在 mod_php、mod_fcgid/php-cgi、Apache+php-fpm 下都能跑。Nginx 使用：
 
 ```nginx
 root /path/to/modera-cms/public;
@@ -72,6 +72,46 @@ location ~ \.php$ {
     include fastcgi_params;
 }
 ```
+
+### 宝塔 Nginx：静态文件规则截胡动态资源怎么办
+
+宝塔默认生成的站点配置里，通常自带两段静态文件缓存规则：
+
+```nginx
+location ~ .*\.(gif|jpg|jpeg|png|bmp|swf)$ {
+    expires 30d;
+    error_log /dev/null;
+    access_log /dev/null;
+}
+
+location ~ .*\.(js|css)?$ {
+    expires 12h;
+    error_log /dev/null;
+    access_log /dev/null;
+}
+```
+
+这两段是**正则 location**，优先级高于普通的 `location /`。主题的 CSS、JS、图片由程序的 `/theme/:file` 路由动态输出，磁盘上并不存在 `public/theme/...`；请求被这两段当成静态文件直接去磁盘找，找不到就返回 404，表现为「首页能打开但没有样式」「部分链接 404」。
+
+判断方法：直接访问 `/theme/style.css` 是 404，而访问 `/index.php?s=/theme/style.css` 能正常返回 CSS，就是这两段静态规则截胡了，不是程序或主题文件损坏。
+
+处理办法二选一：
+
+1. **推荐：保留静态缓存块，给动态资源目录加前缀规则**。在宝塔「网站 → 设置 → 伪静态」里补一条 `^~` 前缀 location，匹配到后不再走后面的正则静态规则（插件动态资源目录按 `/shop/asset/`、`/kefu/asset/`、`/member/asset/` 同补）：
+
+    ```nginx
+    location ^~ /theme/ {
+        try_files $uri /index.php?s=$uri&$args;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?s=$uri&$args;
+    }
+    ```
+
+2. **兜底：把这两段静态规则注释或删除**，重载 Nginx。它们只负责设置 `expires` 缓存头和静默日志，删掉不影响网站功能；代价是真实静态文件少了缓存响应头。配置冲突一时难以排查时，用这个办法能先恢复访问。
+
+详细排障过程见 `doc-src/nginx-theme-404.md`。
 
 ### 3. 建库并配置 `.env`
 

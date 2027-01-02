@@ -3,7 +3,7 @@
   RewriteEngine On
   RewriteCond %{REQUEST_FILENAME} !-f
   RewriteCond %{REQUEST_FILENAME} !-d
-  RewriteRule ^(.*)$ index.php [QSA,L]
+  RewriteRule ^(.*)$ index.php?s=/$1 [QSA,PT,L]
 </IfModule>
 
 # BEGIN cache-plugin
