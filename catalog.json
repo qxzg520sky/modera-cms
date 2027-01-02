@@ -860,7 +860,19 @@
       "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-postwave.zip",
       "size": 3049973,
       "sha256": "e9b2ac2bb9c690e680fb44c230c95935066f7594e22e7eede57e00672c89702e"
+    },
+    {
+      "type": "theme",
+      "name": "mktlog",
+      "title": "营销日志 · 个人资讯博客模板",
+      "version": "1.0.0",
+      "author": "Modera CMS",
+      "description": "面向营销、运营与技术分享的个人资讯博客版式：上置 LOGO 与双段拼色导航，三图横幅卡片，左侧图文文章流配右侧个人名片、站长推荐、点击排行、标签云与友情链接；文章页面包屑、作者/时间/阅读数与上下篇、相关阅读；分类、搜索、单页统一版式，桌面双栏，平板手机自动单栏下沉。首页文章流支持千人千面排序，未启用插件时回落时间序。",
+      "file": "themes/theme-mktlog.zip",
+      "url": "https://gitee.com/51iqx/modera-cms/raw/market/themes/theme-mktlog.zip",
+      "size": 1288842,
+      "sha256": "512b5d876f1b288c91e73f089ee79e1077c75f5cac8e9c6edec6e5c7c6c54809"
     }
   ],
-  "updated_at": "2027-01-01 16:17:52"
+  "updated_at": "2027-01-02 12:07:50"
 }
